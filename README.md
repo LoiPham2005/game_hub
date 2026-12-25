@@ -102,10 +102,15 @@ Server quyết định mọi thứ: client chỉ gửi nước đi, nhận về 
 của người khác không bao giờ xuống trình duyệt. Mất mạng 60 giây trong ván vẫn giữ ghế; hết giờ hai
 lượt liền thì máy đánh hộ tới khi người chơi quay lại.
 
-**Thêm game mới**: viết `src/games/<id>/`, khai báo ở `catalog.ts` + `registry.ts`, thêm bàn chơi vào
-`src/components/games/boards/` và nhánh trong `Board` (`game-room.tsx`), hình trong `game-art.tsx`,
-bản dịch ở `games.json`. Sảnh, phòng, chat, xếp hạng, API dùng lại nguyên. TypeScript báo đỏ ở chỗ
-còn thiếu.
+**Thêm game mới**:
+
+1. `src/games/<id>/` — luật, máy chơi; khai báo ở `src/games/catalog.ts` và `registry.ts`.
+2. `src/components/games/boards/` — viết bàn chơi, thêm một dòng vào `boards/index.tsx`.
+3. `src/components/games/game-art.tsx` — thêm một mục `GAME_LOOKS`: màu hộp và tranh 400 × 300.
+4. `src/i18n/messages/{vi,en}/games.json` — `names`, `taglines`, `rules`, và `options` nếu có tuỳ chọn.
+
+Kệ game ở trang chủ, sảnh, phòng, chat, xếp hạng, API tự nhận game mới. Thiếu bước 1–3 thì
+TypeScript báo đỏ; thiếu nhãn `options` thì không, nhớ mở sảnh xem lại.
 
 **Giới hạn**: ván đang chơi nằm trong RAM nên khởi động lại game server là mất; game server chỉ chạy
 một bản. Tiến lên chưa có tới trắng và phạt thối 2.

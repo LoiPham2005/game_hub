@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { GameId } from "@/games/catalog";
 import type { RoomListing } from "@/games/protocol";
+import { GameThumb } from "./game-art";
 import { requestApi } from "./request-api";
 
 const REFRESH_MS = 4_000;
@@ -37,15 +38,21 @@ export function RoomList({ gameId }: { gameId?: GameId }) {
   }, [gameId]);
 
   if (rooms === null) return <div className="h-14" aria-busy="true" />;
-  if (rooms === "error") return <p className="text-muted">{t("rooms.unavailable")}</p>;
-  if (rooms.length === 0) return <p className="text-muted">{t("rooms.empty")}</p>;
+  if (rooms === "error" || rooms.length === 0) {
+    return (
+      <p className="rounded-token-lg border-2 border-dashed border-line px-5 py-8 text-center text-muted">
+        {t(rooms === "error" ? "rooms.unavailable" : "rooms.empty")}
+      </p>
+    );
+  }
 
   return (
-    <ul className="divide-y divide-line border-y border-line">
+    <ul className="panel divide-y divide-line !py-2">
       {rooms.map((room) => {
         const joinable = room.status !== "playing" && room.seated < room.capacity;
         return (
           <li key={room.roomId} className="flex items-center gap-4 py-3">
+            <GameThumb gameId={room.gameId} />
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold">
                 {room.hostName ? t("rooms.host", { name: room.hostName }) : t("rooms.noHost")}

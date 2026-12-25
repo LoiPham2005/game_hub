@@ -50,7 +50,7 @@ export default function GlobalError({
         style={{
           fontFamily: "system-ui, sans-serif",
           colorScheme: "light dark",
-          background: "light-dark(#f5f6fa, #0e1016)",
+          background: "light-dark(#f4f6fa, #10141c)",
           color: "light-dark(#181b29, #f0f1f6)",
           display: "flex",
           minHeight: "100vh",
@@ -79,7 +79,7 @@ export default function GlobalError({
               padding: "10px 18px",
               borderRadius: 10,
               border: "none",
-              background: "#5b5bd6",
+              background: "#1d4ea8",
               color: "#ffffff",
               fontWeight: 600,
               cursor: "pointer",

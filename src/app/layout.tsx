@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Be_Vietnam_Pro } from "next/font/google";
+import { Baloo_2, Be_Vietnam_Pro } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Header } from "@/components/layout/header";
@@ -15,6 +15,13 @@ const bodyFont = Be_Vietnam_Pro({
   display: "swap",
 });
 
+const headingFont = Baloo_2({
+  subsets: ["latin", "vietnamese"],
+  weight: ["700", "800"],
+  variable: "--font-heading",
+  display: "swap",
+});
+
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("common.metadata");
   return {
@@ -25,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 // Màu thanh trình duyệt trên điện thoại = màu nền trang (cùng giá trị với `--bg-color`).
-const THEME_COLOR = { light: "#ffffff", dark: "#101214" } as const;
+const THEME_COLOR = { light: "#f4f6fa", dark: "#10141c" } as const;
 
 export async function generateViewport(): Promise<Viewport> {
   const { themeMode } = await getPreferences();
@@ -52,7 +59,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       lang={locale}
       data-theme={themeMode}
       data-accent={accent}
-      className={bodyFont.variable}
+      className={`${bodyFont.variable} ${headingFont.variable}`}
       suppressHydrationWarning
     >
       <body className="flex min-h-screen flex-col justify-between">

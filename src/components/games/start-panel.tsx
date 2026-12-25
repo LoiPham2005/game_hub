@@ -48,13 +48,12 @@ export function StartPanel({ gameId }: { gameId: GameId }) {
     { length: game.maxPlayers - game.minPlayers + 1 },
     (_, i) => game.minPlayers + i,
   );
-  const optionLabel = (key: string, value: string | number) => {
-    if (key === "rule") return t(`options.rule.${value as "free" | "blocked"}`);
-    return t(`options.pieceCount.${String(value) as "2" | "4"}`);
-  };
+  // Nhãn nằm ở `options.<key>` trong games.json, nên game mới chỉ cần thêm bản dịch.
+  const optionLabel = (key: string, value: string | number) =>
+    t(`options.${key}.${value}` as "options.rule.label");
 
   return (
-    <div className="space-y-6">
+    <div className="panel grid gap-5">
       {capacities.length > 1 && (
         <Choice
           name="capacity"
@@ -68,7 +67,7 @@ export function StartPanel({ gameId }: { gameId: GameId }) {
         <Choice
           key={option.key}
           name={option.key}
-          label={t(`options.${option.key as "rule" | "pieceCount"}.label`)}
+          label={optionLabel(option.key, "label")}
           value={options[option.key]!}
           onChange={(value) => setOptions({ ...options, [option.key]: value })}
           items={option.values.map((value) => ({ value, label: optionLabel(option.key, value) }))}
@@ -92,7 +91,7 @@ export function StartPanel({ gameId }: { gameId: GameId }) {
         }))}
       />
 
-      <div className="grid gap-4 pt-2 sm:grid-cols-3">
+      <div className="grid gap-4 border-t border-line pt-5 sm:grid-cols-3">
         {(["solo", "quick", "custom"] as const).map((mode) => {
           const key = mode === "custom" ? "create" : mode;
           return (
@@ -136,11 +135,11 @@ function Choice<T extends string | number>({
   return (
     <fieldset>
       <legend className="mb-2 text-sm font-semibold">{label}</legend>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1 rounded-token-md bg-elevated p-1">
         {items.map((item) => (
           <label
             key={item.value}
-            className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-token-md border border-line px-4 font-medium has-checked:border-brand has-checked:bg-brand has-checked:text-on-brand has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand"
+            className="flex min-h-11 min-w-11 flex-1 cursor-pointer items-center justify-center rounded-token-sm px-3 text-center leading-tight font-semibold text-muted transition-colors hover:text-content has-checked:bg-surface has-checked:text-brand has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand"
           >
             <input
               type="radio"

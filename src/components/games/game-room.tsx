@@ -6,15 +6,11 @@ import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import type { CaroView } from "@/games/caro/game";
-import type { LudoView } from "@/games/ludo/game";
 import type { RoomSnapshot } from "@/games/protocol";
-import type { TienLenView } from "@/games/tienlen/game";
 import type { MoveErrorCode } from "@/games/types";
-import { CaroBoard } from "./boards/caro-board";
-import { LudoBoard } from "./boards/ludo-board";
-import { TienLenTable } from "./boards/tienlen-table";
+import { GAME_BOARDS } from "./boards";
 import { ChatBox } from "./chat-box";
+import { GameThumb } from "./game-art";
 import { SeatList } from "./seat-list";
 import { setMuted, useMuted } from "./sound";
 import { useGameRoom } from "./use-game-room";
@@ -78,7 +74,8 @@ export function GameRoom({ roomId }: { roomId: string }) {
 
   return (
     <main className="mx-auto max-w-6xl px-3 pt-4 sm:px-6 lg:px-8">
-      <header className="mb-3 flex items-center gap-2">
+      <header className="mb-4 flex items-center gap-2">
+        <GameThumb gameId={snapshot.gameId} className="mr-1 size-11" />
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-xl font-extrabold">{t(`names.${snapshot.gameId}`)}</h1>
           <p className="text-sm text-muted" aria-live="polite">
@@ -122,13 +119,13 @@ export function GameRoom({ roomId }: { roomId: string }) {
         )}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem] lg:grid-rows-[auto_1fr]">
+      <div className="grid gap-4 lg:gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr]">
         <div className="min-w-0 max-lg:order-2 lg:row-span-2">
           {snapshot.status !== "playing" && <Controls snapshot={snapshot} send={send} />}
           {snapshot.game && <Board snapshot={snapshot} onMove={onMove} />}
         </div>
         <SeatList snapshot={snapshot} send={send} />
-        <div className="order-3 lg:col-start-2">
+        <div className="panel order-3 self-start lg:col-start-2">
           <ChatBox
             messages={chat}
             youId={snapshot.you.playerId}
@@ -143,20 +140,16 @@ export function GameRoom({ roomId }: { roomId: string }) {
 function Board({ snapshot, onMove }: { snapshot: RoomSnapshot; onMove: (move: unknown) => void }) {
   const game = snapshot.game!;
   const you = snapshot.you.seat;
-  const props = {
-    snapshot,
-    you,
-    active: snapshot.status === "playing" && you !== null && game.turnSeat === you,
-    onMove,
-  };
-  switch (snapshot.gameId) {
-    case "caro":
-      return <CaroBoard {...props} view={game.view as CaroView} />;
-    case "ludo":
-      return <LudoBoard {...props} view={game.view as LudoView} />;
-    case "tienlen":
-      return <TienLenTable {...props} view={game.view as TienLenView} />;
-  }
+  const GameBoard = GAME_BOARDS[snapshot.gameId];
+  return (
+    <GameBoard
+      snapshot={snapshot}
+      you={you}
+      active={snapshot.status === "playing" && you !== null && game.turnSeat === you}
+      onMove={onMove}
+      view={game.view}
+    />
+  );
 }
 
 function StatusLine({ snapshot }: { snapshot: RoomSnapshot }) {
@@ -198,7 +191,7 @@ function Controls({
   const allReady = players.every((seat) => seat.ready || seat.playerId === hostId);
 
   return (
-    <section className="mb-5 border-y border-line py-5 text-center">
+    <section className="panel mb-5 text-center">
       {snapshot.result ? (
         <Result snapshot={snapshot} />
       ) : (

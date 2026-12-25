@@ -31,9 +31,9 @@
   --font-sans:
     var(--font-body), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
     Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
 }
 
 /*
@@ -59,24 +59,24 @@
 :root {
   color-scheme: light dark;
 
-  --bg-color: light-dark(#ffffff, #101214);
-  --surface-color: light-dark(#ffffff, #191c20);
-  --surface-hover: light-dark(#f0f1ee, #262a2f);
-  --border-color: light-dark(#dcddd8, #343a41);
-  --text-main: light-dark(#16181a, #f2f2ef);
-  --text-muted: light-dark(#5d6266, #a5abb0);
+  --bg-color: light-dark(#f4f6fa, #10141c);
+  --surface-color: light-dark(#ffffff, #1a202b);
+  --surface-hover: light-dark(#e8edf5, #262e3b);
+  --border-color: light-dark(#d8dfe9, #323c4b);
+  --text-main: light-dark(#141b29, #eef2f8);
+  --text-muted: light-dark(#566174, #a3aec0);
   --danger-color: #e5484d;
   --danger-hover: #d13438;
   --success-color: #1fa463;
   --warning-color: #f2a516;
-  --card-shadow:
-    0 10px 25px -5px light-dark(rgb(24 27 41 / 0.08), rgb(0 0 0 / 0.3)),
-    0 8px 10px -6px light-dark(rgb(24 27 41 / 0.06), rgb(0 0 0 / 0.3));
+  --card-shadow: 0 1px 2px light-dark(rgb(20 27 41 / 0.05), rgb(0 0 0 / 0.3));
 
   /* Hover và màu phụ suy ra từ màu chủ đạo: đổi accent là đổi theo, không
      phải khai báo lại 5 lần. Trộn với màu chữ nên nền sáng thì tối đi, nền
      tối thì sáng lên — đúng chiều "nổi" ở cả hai chế độ. */
   --primary-hover: color-mix(in oklab, var(--primary-color), var(--text-main) 15%);
+  /* Cạnh dưới của nút và hộp game: tạo độ dày như một quân cờ. */
+  --primary-edge: color-mix(in oklab, var(--primary-color), #000 30%);
   --accent-color: color-mix(in oklab, var(--primary-color), var(--text-muted) 35%);
 
   /* Chữ trên nền màu chủ đạo. Flutter dùng trắng cho cả hai chế độ, nhưng màu
@@ -151,6 +151,8 @@
   --color-warning: var(--warning-color);
 
   --font-sans: var(--font-sans);
+  --font-display: var(--font-heading), var(--font-sans);
+  --color-brand-edge: var(--primary-edge);
 
   --radius-token-sm: var(--radius-sm);
   --radius-token-md: var(--radius-md);
@@ -193,6 +195,15 @@
     min-height: 100vh;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading), var(--font-sans);
+    font-weight: 700;
+    line-height: 1.2;
+    text-wrap: balance;
   }
 
   /*
@@ -247,11 +258,23 @@
     margin-bottom: 24px;
   }
 
+  /* Như `.card` nhưng không tự thêm lề dưới — dùng trong lưới. */
+  .panel {
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+  }
+  @media (min-width: 640px) {
+    .panel {
+      padding: 24px;
+    }
+  }
+
   /* Tiêu đề trang, dùng chung cho các màn quản trị. */
   .page-title {
-    font-size: 1.75rem;
+    font-size: 2.25rem;
     font-weight: 800;
-    letter-spacing: -0.02em;
     margin-top: 4px;
   }
 

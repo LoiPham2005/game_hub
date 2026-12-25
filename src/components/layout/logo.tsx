@@ -1,43 +1,36 @@
 import Link from "next/link";
-import { Dices } from "lucide-react";
 import { cn } from "@/lib/cn";
 
-interface LogoProps {
-  className?: string;
-  size?: "sm" | "md" | "lg";
-  showText?: boolean;
-  title?: string;
-  href?: string;
+/**
+ * Chữ G đi như đường chạy trên bàn cờ, quân vàng đứng ở góc.
+ *
+ * Màu cố định, không theo màu chủ đạo người dùng chọn: logo phải giống hệt icon trên tab
+ * (`src/app/icon.svg`). Sửa hình ở đây thì sửa cả file đó và các PNG trong `public/icons`.
+ */
+export function LogoMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+      <rect width="64" height="64" rx="15" fill="#1d4ea8" />
+      <path
+        d="M33 17H26a9 9 0 0 0-9 9v12a9 9 0 0 0 9 9h12a9 9 0 0 0 9-9v-4H35"
+        fill="none"
+        stroke="#fff"
+        strokeWidth="8.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="47" cy="17" r="7" fill="#ffc42e" />
+    </svg>
+  );
 }
 
-export function Logo({
-  className,
-  size = "md",
-  showText = true,
-  title = "Góc Chơi",
-  href = "/",
-}: LogoProps) {
-  const sizes = {
-    sm: { icon: "h-4 w-4", box: "p-1.5 rounded-lg", text: "text-base font-bold" },
-    md: { icon: "h-5 w-5", box: "p-2 rounded-xl", text: "text-lg font-bold" },
-    lg: { icon: "h-6 w-6", box: "p-2.5 rounded-xl", text: "text-xl font-extrabold" },
-  };
-
+export function Logo({ className }: { className?: string }) {
   return (
-    <Link
-      href={href}
-      className={cn("flex flex-none items-center gap-2.5 group select-none", className)}
-    >
-      <div
-        className={cn("flex items-center justify-center bg-brand text-on-brand", sizes[size].box)}
-      >
-        <Dices className={sizes[size].icon} />
-      </div>
-      {showText && (
-        <span className={cn("whitespace-nowrap tracking-tight text-content", sizes[size].text)}>
-          {title}
-        </span>
-      )}
+    <Link href="/" className={cn("flex flex-none items-center gap-2.5 select-none", className)}>
+      <LogoMark className="size-9" />
+      <span className="font-display text-xl leading-none font-extrabold whitespace-nowrap text-content">
+        Góc Chơi
+      </span>
     </Link>
   );
 }

@@ -26,7 +26,7 @@ export function GuestName({ initialName }: { initialName: string }) {
   }
 
   return (
-    <form onSubmit={(event) => void save(event)} className="max-w-md">
+    <form onSubmit={(event) => void save(event)} className="panel">
       <label htmlFor="guest-name" className="mb-1 block text-sm font-semibold">
         {t("label")}
       </label>
@@ -45,7 +45,7 @@ export function GuestName({ initialName }: { initialName: string }) {
           }}
           error={typeof status === "object" ? status.error : undefined}
         />
-        <Button type="submit" variant="outline" disabled={status === "saving"}>
+        <Button type="submit" variant="outline" className="h-11" disabled={status === "saving"}>
           {t(status === "saved" ? "saved" : "save")}
         </Button>
       </div>

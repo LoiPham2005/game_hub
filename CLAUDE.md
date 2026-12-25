@@ -30,7 +30,10 @@ khung nền, vẫn đúng.
 - **Game server chỉ chạy MỘT bản, ván nằm trong RAM.** `docker/deploy.sh` chỉ thay container khi image
   game đổi; đừng scale nó.
 - Lệnh `move` gửi kèm `ply`: nước gửi trễ của lượt trước bị bỏ qua thay vì đánh nhầm sang lượt sau.
-- Màu từng game ở `src/app/games.css`; `page.tsx` và nút vẫn chỉ dùng token chung.
+- Màu và tranh từng game ở `GAME_LOOKS` (`src/components/games/game-art.tsx`), bàn chơi ở `boards/index.tsx`;
+  `page.tsx` và nút chỉ dùng token chung. Các bước thêm game: README.
+- Logo có ở ba chỗ phải khớp nhau: `src/components/layout/logo.tsx`, `src/app/icon.svg`, và các ảnh
+  `favicon.ico`, `apple-icon.png`, `public/icons/*`.
 
 **Đọc [README.md](README.md) trước khi làm bất cứ gì** — nó đã giải thích rất kỹ kiến trúc bảo
 mật (Server Action là endpoint công khai, kiểm quyền nhiều lớp độc lập), RBAC lai code/database,

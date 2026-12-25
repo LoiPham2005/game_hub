@@ -1,4 +1,4 @@
-/* Bàn chơi và mảng màu của từng game. Nút, ô nhập, thẻ chung vẫn dùng component trong ui/. */
+/* Bàn chơi và hộp game. Nút, ô nhập, thẻ chung vẫn dùng component trong ui/. */
 
 :root {
   /* Màu ghế 1..4: xuyên suốt tên người chơi, quân caro, ngựa. */
@@ -15,54 +15,48 @@
   --mat-edge: #a92f22;
 }
 
-/* --- Mảng màu game ở trang chủ ------------------------------------------- */
+/* --- Hộp game ------------------------------------------------------------- */
 
-.game-field {
-  position: relative;
-  isolation: isolate;
+/* Màu đến từ `gameStyle()` trong components/games/game-art.tsx, không khai báo theo từng game. */
+.game-shelf {
+  display: grid;
+  /* Tự chia cột: thêm game thì kệ tự xuống hàng, không phải sửa layout. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 1.5rem;
+}
+.game-box {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 11.5rem;
-  /* Điện thoại: chữ nửa trái, hình nửa phải — chữ không bao giờ đè lên hình. */
-  padding: 1.25rem 52% 1.25rem 1.25rem;
   overflow: hidden;
-  color: #fff;
+  border-radius: var(--radius-lg);
+  background: var(--surface-color);
+  box-shadow:
+    0 0 0 1px var(--border-color),
+    0 6px 0 var(--game-edge);
+  color: var(--text-main);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
 }
-.game-field svg.art {
-  position: absolute;
-  z-index: -1;
-  inset: 0 0 0 auto;
-  width: 50%;
-  height: 100%;
-  transition: transform 0.4s ease;
-}
-a.game-field:hover svg.art {
-  transform: scale(1.03);
-}
-a.game-field:focus-visible {
-  outline: 4px solid var(--text-main);
-  outline-offset: -6px;
-}
-.game-caro {
-  background: #1d4ea8;
-}
-.game-ludo {
-  background: #f3b21b;
-  color: #221803;
-}
-.game-tienlen {
-  background: #b92c22;
-}
-@media (min-width: 768px) {
-  .game-field {
-    justify-content: flex-end;
-    min-height: 29rem;
-    padding: 2rem max(1.25rem, 6%);
+@media (min-width: 640px) {
+  .game-box {
+    flex-direction: column;
   }
-  .game-field svg.art {
-    width: 100%;
-  }
+}
+.game-box:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 0 0 1px var(--border-color),
+    0 10px 0 var(--game-edge);
+}
+.game-box:active {
+  transform: translateY(3px);
+  box-shadow:
+    0 0 0 1px var(--border-color),
+    0 3px 0 var(--game-edge);
+}
+.game-box:focus-visible {
+  outline: 3px solid var(--primary-color);
+  outline-offset: 4px;
 }
 
 /* --- Ghế và đồng hồ --------------------------------------------------------- */
@@ -221,7 +215,7 @@ a.game-field:focus-visible {
   gap: 0.75rem;
   /* Cột phải co được, không thì lá bài rộng đẩy mặt chiếu tràn khung. */
   grid-template-columns: minmax(0, 1fr);
-  min-height: min(38rem, calc(100dvh - 17.5rem));
+  min-height: min(38rem, calc(100dvh - 21rem));
   padding: 1.25rem 0.9rem;
   border: 10px solid var(--mat-edge);
   border-radius: 6px;
@@ -336,7 +330,7 @@ a.game-field:focus-visible {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .game-field svg.art,
+  .game-box,
   .ludo-piece,
   .playing-card,
   .caro-board svg *,

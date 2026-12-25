@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { Settings } from "lucide-react";
+import { Settings, Trophy } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/auth";
 import { apiPath } from "@/lib/api/version";
 import { Logo } from "@/components/layout/logo";
+import { NavLink } from "@/components/layout/nav-link";
 import { Button } from "@/components/ui/button";
 import { permissionService } from "@/services/permission.service";
 
@@ -21,6 +22,8 @@ type AdminRoute = "/users" | "/roles";
 export async function Header() {
   const [user, t] = await Promise.all([getCurrentUser(), getTranslations("common.nav")]);
 
+  const displayName = user?.fullName ?? user?.email ?? user?.username ?? "";
+
   // Chỉ hiện mục quản trị cho người thật sự vào được. Link dẫn tới trang 404
   // không phải "bảo mật kém" (trang vẫn tự kiểm quyền), nhưng là giao diện tệ:
   // người dùng bấm vào thứ trông như dùng được rồi nhận trang không tìm thấy.
@@ -34,7 +37,7 @@ export async function Header() {
   const adminEntry: AdminRoute | null = canSeeUsers ? "/users" : canSeeRoles ? "/roles" : null;
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-line bg-canvas/85 backdrop-blur-md">
+    <header className="sticky top-0 z-40 w-full border-b border-line bg-surface">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-8">
           <Logo />
@@ -58,11 +61,16 @@ export async function Header() {
         </div>
 
         <div className="flex items-center gap-1 sm:gap-3">
+          <Button asChild size="icon-sm" variant="ghost" className="md:hidden">
+            <Link href="/leaderboard" aria-label={t("leaderboard")} title={t("leaderboard")}>
+              <Trophy className="size-5" aria-hidden />
+            </Link>
+          </Button>
           {/* Ai cũng vào được, kể cả chưa đăng nhập — giao diện và ngôn ngữ
               không gắn với tài khoản. */}
           <Button asChild size="icon-sm" variant="ghost">
             <Link href="/settings" aria-label={t("settings")} title={t("settings")}>
-              <Settings className="size-4" aria-hidden />
+              <Settings className="size-5" aria-hidden />
             </Link>
           </Button>
           {user ? (
@@ -71,9 +79,15 @@ export async function Header() {
                   chỗ người ta tìm khi nghi ngờ tài khoản bị đăng nhập lạ. */}
               <Link
                 href="/sessions"
-                className="hidden text-sm text-muted transition-colors hover:text-content sm:inline"
+                className="flex items-center gap-2 text-sm font-medium text-content hover:text-brand max-sm:hidden"
               >
-                {user.fullName ?? user.email}
+                <span
+                  className="flex size-8 flex-none items-center justify-center rounded-full bg-brand font-bold text-on-brand uppercase"
+                  aria-hidden="true"
+                >
+                  {displayName.charAt(0)}
+                </span>
+                <span className="max-w-32 truncate">{displayName}</span>
               </Link>
               <form action={apiPath("/auth/logout")} method="POST">
                 <Button size="sm" variant="outline" type="submit">
@@ -86,7 +100,8 @@ export async function Header() {
               <Button asChild size="sm" variant="ghost">
                 <Link href="/login">{t("login")}</Link>
               </Button>
-              <Button asChild size="sm">
+              {/* Màn hẹp không đủ chỗ; trang đăng nhập đã có link sang đăng ký. */}
+              <Button asChild size="sm" className="max-sm:hidden">
                 <Link href="/register">{t("register")}</Link>
               </Button>
             </>
@@ -94,22 +109,5 @@ export async function Header() {
         </div>
       </div>
     </header>
-  );
-}
-
-function NavLink({
-  href,
-  children,
-}: {
-  href: "/" | "/leaderboard" | "/history" | "/users" | "/roles";
-  children: React.ReactNode;
-}) {
-  return (
-    <Link
-      href={href}
-      className="rounded-token-md px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-elevated hover:text-content"
-    >
-      {children}
-    </Link>
   );
 }

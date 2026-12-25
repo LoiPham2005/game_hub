@@ -1,17 +1,52 @@
+import type { CSSProperties, ReactNode } from "react";
 import type { GameId } from "@/games/catalog";
+import { cn } from "@/lib/cn";
 
-/** Tranh minh hoạ của từng game, cắt tràn mép mảng màu. */
-export function GameArt({ gameId }: { gameId: GameId }) {
-  const Art = { caro: CaroArt, ludo: LudoArt, tienlen: TienLenArt }[gameId];
+type GameLook = {
+  /** Màu hộp game. */
+  color: string;
+  /** Cùng tông, đậm hơn: cạnh dưới của hộp. */
+  edge: string;
+  /** Màu chữ đọc được trên `color`. */
+  ink: string;
+  /** Tranh trong khung 400 × 300. Phần quan trọng nằm giữa ô 300 × 300 vì ảnh nhỏ bị cắt vuông. */
+  Art: () => ReactNode;
+};
+
+/** Diện mạo từng game. Mọi màn hình (kệ game, sảnh, phòng, xếp hạng) đều lấy từ đây. */
+export const GAME_LOOKS: Record<GameId, GameLook> = {
+  caro: { color: "#1d4ea8", edge: "#143a80", ink: "#ffffff", Art: CaroArt },
+  ludo: { color: "#f3b21b", edge: "#c98f0c", ink: "#221803", Art: LudoArt },
+  tienlen: { color: "#b92c22", edge: "#851b13", ink: "#ffffff", Art: TienLenArt },
+};
+
+export function gameStyle(gameId: GameId): CSSProperties {
+  const { color, edge, ink } = GAME_LOOKS[gameId];
+  return { "--game": color, "--game-edge": edge, "--game-ink": ink } as CSSProperties;
+}
+
+export function GameArt({ gameId, className }: { gameId: GameId; className?: string }) {
+  const { Art, color } = GAME_LOOKS[gameId];
   return (
     <svg
-      className="art"
-      viewBox="0 0 400 460"
-      preserveAspectRatio="xMidYMin slice"
+      viewBox="0 0 400 300"
+      preserveAspectRatio="xMidYMid slice"
+      style={{ background: color }}
+      className={cn("block", className)}
       aria-hidden="true"
     >
       <Art />
     </svg>
+  );
+}
+
+/** Ảnh vuông nhỏ đứng cạnh tên game trong danh sách. */
+export function GameThumb({ gameId, className }: { gameId: GameId; className?: string }) {
+  return (
+    <GameArt
+      gameId={gameId}
+      className={cn("size-12 flex-none rounded-token-sm ring-1 ring-line", className)}
+    />
   );
 }
 
@@ -28,7 +63,7 @@ function CaroArt() {
     [4, 4, "o"],
   ];
   return (
-    <g transform="translate(62 -52) rotate(9)">
+    <g transform="translate(112 -44) rotate(9)">
       <rect x="10" y="12" width={cell * 6} height={cell * 6} fill="#143a80" />
       <rect width={cell * 6} height={cell * 6} fill="#fbfaf2" />
       {Array.from({ length: 5 }, (_, i) => (
@@ -116,14 +151,14 @@ function TienLenArt() {
     { rank: "A", suit: "♠", red: false },
   ];
   return (
-    <g transform="translate(196 560)">
+    <g transform="translate(200 572) scale(1.05)">
       {cards.map((card, i) => (
         <g key={card.rank} transform={`rotate(${(i - 2) * 13})`}>
           <rect
             x="-52"
             y="-470"
             width="104"
-            height="150"
+            height="240"
             rx="11"
             fill="#fffefa"
             stroke="#851b13"

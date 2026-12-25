@@ -172,7 +172,7 @@ function OptionButton({
       disabled={disabled}
       onClick={onSelect}
       className={cn(
-        "flex h-10 cursor-pointer items-center justify-center gap-2 rounded-token-md border text-sm font-medium transition-colors disabled:cursor-wait disabled:opacity-60",
+        "flex min-h-11 cursor-pointer items-center justify-center gap-x-2 px-2 py-2 leading-tight max-sm:flex-col max-sm:gap-y-1 rounded-token-md border text-sm font-medium transition-colors disabled:cursor-wait disabled:opacity-60",
         "focus-visible:ring-2 focus-visible:ring-brand/60 focus-visible:outline-none",
         selected
           ? "border-brand bg-brand/10 text-brand"

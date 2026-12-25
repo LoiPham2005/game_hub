@@ -1,6 +1,14 @@
 import { getTranslations } from "next-intl/server";
 import type { GameId } from "@/games/catalog";
+import { cn } from "@/lib/cn";
 import { matchService } from "@/services/match.service";
+
+/** Huy chương vàng, bạc, đồng cho ba hạng đầu. */
+const MEDALS: Record<number, string> = {
+  1: "bg-[#ffc42e] text-[#3d2a00]",
+  2: "bg-[#c9d1dc] text-[#232b38]",
+  3: "bg-[#dd9a62] text-[#3a1c05]",
+};
 
 export async function LeaderboardTable({
   gameId,
@@ -31,11 +39,23 @@ export async function LeaderboardTable({
         {rows.map((row) => (
           <tr
             key={row.userId}
-            className={`border-b border-line ${row.userId === youId ? "font-bold text-brand" : ""}`}
+            className={cn(
+              "border-b border-line last:border-0",
+              row.userId === youId && "font-bold text-brand",
+            )}
           >
-            <td className="py-2.5 pr-3">{row.rank}</td>
-            <td className="max-w-40 truncate py-2.5 pr-3">{row.name}</td>
-            <td className="py-2.5 pr-3 text-right">{row.rating}</td>
+            <td className="py-2.5 pr-3">
+              <span
+                className={cn(
+                  "inline-flex size-7 items-center justify-center rounded-full text-sm font-bold",
+                  MEDALS[row.rank],
+                )}
+              >
+                {row.rank}
+              </span>
+            </td>
+            <td className="w-full max-w-0 truncate py-2.5 pr-3 font-medium">{row.name}</td>
+            <td className="py-2.5 pr-3 text-right font-bold">{row.rating}</td>
             <td className="py-2.5 text-right">{Math.round((row.won / row.played) * 100)}%</td>
           </tr>
         ))}

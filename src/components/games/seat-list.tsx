@@ -30,13 +30,17 @@ export function SeatList({ snapshot, send }: { snapshot: RoomSnapshot; send: Sen
   };
 
   return (
-    <div>
-      <ul className="grid grid-cols-2 gap-x-4 lg:grid-cols-1">
+    <div className="panel max-lg:p-3">
+      <ul className="grid grid-cols-2 gap-1 lg:grid-cols-1">
         {seats.map((seat, index) => {
           const style = { "--seat": seatColor(index) } as CSSProperties;
           const onTurn = game?.turnSeat === index;
           return (
-            <li key={index} className="border-b border-line py-2.5" style={style}>
+            <li
+              key={index}
+              className={`min-w-0 rounded-token-md px-2.5 py-2 ${onTurn ? "bg-elevated" : ""}`}
+              style={style}
+            >
               <div className="flex min-h-9 items-center gap-2">
                 <span className="seat-dot" aria-hidden="true" />
                 {seat ? (

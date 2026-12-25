@@ -1,7 +1,8 @@
+import { Clock, Users } from "lucide-react";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { GameArt } from "@/components/games/game-art";
+import { GameArt, gameStyle } from "@/components/games/game-art";
 import { GuestName } from "@/components/games/guest-name";
 import { RoomList } from "@/components/games/room-list";
 import { GAMES } from "@/games/catalog";
@@ -17,37 +18,50 @@ export default async function HomePage() {
   const guest = user ? null : await verifyGuest(store.get(GUEST_COOKIE_NAME)?.value);
 
   return (
-    <main>
-      <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 lg:px-8">
-        <h1 className="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">
-          {t("home.title")}
-        </h1>
-        {!user && <p className="mt-2 text-muted">{t("home.subtitle")}</p>}
+    <main className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 sm:pt-12 lg:px-8">
+      <div className="mb-8 grid items-end gap-6 sm:mb-10 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-12">
+        <div>
+          <h1 className="text-4xl leading-[1.1] font-extrabold sm:text-5xl">{t("home.title")}</h1>
+          {!user && <p className="mt-3 text-lg text-muted">{t("home.subtitle")}</p>}
+        </div>
+        {!user && <GuestName initialName={guest?.name ?? ""} />}
       </div>
 
-      <div className="grid md:grid-cols-3">
+      <div className="game-shelf">
         {GAMES.map((game) => (
-          <Link key={game.id} href={`/games/${game.id}`} className={`game-field game-${game.id}`}>
-            <GameArt gameId={game.id} />
-            <h2 className="text-3xl font-extrabold tracking-tight">{t(`names.${game.id}`)}</h2>
-            <p className="mt-1 font-medium">{t(`taglines.${game.id}`)}</p>
-            <p className="mt-1 text-sm font-medium">
-              {game.minPlayers === game.maxPlayers
-                ? t("home.playersExact", { count: game.minPlayers })
-                : t("home.players", { min: game.minPlayers, max: game.maxPlayers })}
-              , {t("home.minutes", { minutes: game.minutes })}
-            </p>
+          <Link
+            key={game.id}
+            href={`/games/${game.id}`}
+            className="game-box"
+            style={gameStyle(game.id)}
+          >
+            <GameArt gameId={game.id} className="w-32 flex-none sm:aspect-[4/3] sm:w-full" />
+            <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
+              <h2 className="text-xl font-extrabold sm:text-2xl">{t(`names.${game.id}`)}</h2>
+              <p className="mt-1 mb-3 text-muted max-sm:text-sm sm:mb-4">
+                {t(`taglines.${game.id}`)}
+              </p>
+              <p className="mt-auto flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold">
+                <span className="flex items-center gap-1.5">
+                  <Users className="size-4" aria-hidden="true" />
+                  {game.minPlayers === game.maxPlayers
+                    ? t("home.playersExact", { count: game.minPlayers })
+                    : t("home.players", { min: game.minPlayers, max: game.maxPlayers })}
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <Clock className="size-4" aria-hidden="true" />
+                  {t("home.minutes", { minutes: game.minutes })}
+                </span>
+              </p>
+            </div>
           </Link>
         ))}
       </div>
 
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 pt-10 sm:px-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:px-8">
-        <section>
-          <h2 className="mb-3 text-xl font-bold">{t("home.openRooms")}</h2>
-          <RoomList />
-        </section>
-        {!user && <GuestName initialName={guest?.name ?? ""} />}
-      </div>
+      <section className="mt-14">
+        <h2 className="mb-4 text-2xl">{t("home.openRooms")}</h2>
+        <RoomList />
+      </section>
     </main>
   );
 }
