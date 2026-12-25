@@ -13,8 +13,25 @@ import {
 } from "@/games/protocol";
 import type { LudoView } from "@/games/ludo/game";
 import type { MoveErrorCode } from "@/games/types";
+import type { LiveFeed } from "./boards/types";
 import { requestApi } from "./request-api";
 import { playSound } from "./sound";
+
+function createLiveFeed(): LiveFeed {
+  let latest: unknown = null;
+  const listeners = new Set<() => void>();
+  return {
+    latest: () => latest,
+    push: (view) => {
+      latest = view;
+      for (const listener of listeners) listener();
+    },
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  };
+}
 
 export type ConnectionStatus = "connecting" | "online" | "reconnecting" | "replaced" | "gone";
 export type RoomNotice = { id: number; code: RoomErrorCode | MoveErrorCode };
@@ -29,8 +46,8 @@ function playSnapshotSound(previous: RoomSnapshot | null, next: RoomSnapshot): v
     return;
   }
   if (previous.game.ply === next.game.ply) return;
-  // Bida phát tiếng theo từng va chạm, Ma Sói theo từng cảnh: bàn chơi tự lo.
-  if (next.gameId === "billiards" || next.gameId === "werewolf") return;
+  // Bida phát tiếng theo từng va chạm, Ma Sói theo từng cảnh, bom theo khung hình: bàn chơi tự lo.
+  if (["billiards", "werewolf", "bomber"].includes(next.gameId)) return;
   if (next.gameId === "ludo") {
     const before = previous.game.view as LudoView;
     const after = next.game.view as LudoView;
@@ -50,6 +67,7 @@ export function useGameRoom(roomId: string) {
   const [status, setStatus] = useState<ConnectionStatus>("connecting");
   const [chat, setChat] = useState<ChatMessage[]>([]);
   const [pranks, setPranks] = useState<PrankEvent[]>([]);
+  const [live] = useState(createLiveFeed);
   const [notice, setNotice] = useState<RoomNotice | null>(null);
   const [attempt, setAttempt] = useState(0);
   const roomRef = useRef<Room | null>(null);
@@ -86,9 +104,11 @@ export function useGameRoom(roomId: string) {
           retries = 0;
           playSnapshotSound(latest, next);
           latest = next;
+          if (next.game) live.push(next.game.view);
           setSnapshot(next);
           setStatus("online");
         });
+        room.onMessage(SERVER_MESSAGES.frame, (view: unknown) => live.push(view));
         room.onMessage(SERVER_MESSAGES.chat, (message: ChatMessage) =>
           // Vào lại phòng thì server gửi lại lịch sử, lọc theo id để không bị lặp.
           setChat((list) =>
@@ -124,7 +144,7 @@ export function useGameRoom(roomId: string) {
       void roomRef.current?.leave(false);
       roomRef.current = null;
     };
-  }, [roomId, attempt]);
+  }, [roomId, attempt, live]);
 
   useEffect(() => {
     if (!notice) return;
@@ -148,5 +168,5 @@ export function useGameRoom(roomId: string) {
     setAttempt((value) => value + 1);
   }, []);
 
-  return { snapshot, status, chat, pranks, notice, send, leave, reconnect };
+  return { snapshot, status, chat, pranks, live, notice, send, leave, reconnect };
 }

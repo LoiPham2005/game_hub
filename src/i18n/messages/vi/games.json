@@ -6,7 +6,8 @@
     "chess": "Cờ vua",
     "xiangqi": "Cờ tướng",
     "billiards": "Bida 8 bi",
-    "werewolf": "Ma Sói"
+    "werewolf": "Ma Sói",
+    "bomber": "Đặt Bom"
   },
   "taglines": {
     "caro": "Năm quân thẳng hàng là thắng",
@@ -15,7 +16,8 @@
     "chess": "Chiếu hết vua đối phương là thắng",
     "xiangqi": "Xe, pháo, mã sang sông bắt tướng",
     "billiards": "Dọn hết bi của mình rồi hạ số 8",
-    "werewolf": "Đêm sói cắn, ngày cả làng tìm sói"
+    "werewolf": "Đêm sói cắn, ngày cả làng tìm sói",
+    "bomber": "Đặt bom, phá thùng, sống tới cuối cùng"
   },
   "home": {
     "title": "Rủ bạn vào chơi, hoặc đấu với máy",
@@ -83,6 +85,12 @@
       "45": "45 giây",
       "90": "90 giây",
       "180": "3 phút"
+    },
+    "arena": {
+      "label": "Sân chơi",
+      "garden": "Vườn cỏ",
+      "snow": "Tuyết",
+      "volcano": "Núi lửa"
     }
   },
   "rules": {
@@ -132,6 +140,14 @@
       "4": "Bỏ phiếu: ai nhiều phiếu nhất bị thiêu. Hoà phiếu hoặc phiếu trắng nhiều hơn thì không ai bị.",
       "5": "Dân thắng khi hết sói. Sói thắng khi số sói bằng số người còn lại. Chú hề thắng một mình nếu bị làng thiêu.",
       "6": "Người chết thấy hết vai và chỉ nhắn được với nhau. Ban đêm chỉ sói nhắn được với nhau."
+    },
+    "bomber": {
+      "1": "Phá thùng để tìm đồ, đặt bom để hạ đối thủ. Ai sống cuối cùng thì thắng.",
+      "2": "Máy tính: đi bằng phím mũi tên hoặc WASD, đặt bom bằng phím cách. Điện thoại: kéo cần bên trái để đi, bấm nút bên phải để đặt bom.",
+      "3": "Bom nổ sau 2,5 giây, lửa lan theo hàng ngang và dọc. Tường chặn được lửa, thùng thì vỡ. Lửa chạm quả bom khác thì quả đó nổ theo.",
+      "4": "Đồ nhặt được: thêm bom 💣, lửa dài hơn 🔥, chạy nhanh hơn 👟, đá bom 🦵 (đi thẳng vào quả bom), khiên 🛡️ đỡ một lần trúng lửa.",
+      "5": "Sau 2 phút đá rơi từ ngoài vào, sân nhỏ dần. Gần cuối còn có bom từ trời rơi xuống.",
+      "6": "Người bị loại đánh rơi đồ ra sân, và vẫn ném cà chua được vào người còn sống."
     }
   },
   "friends": {
@@ -380,31 +396,38 @@
     "roles": {
       "wolf": {
         "name": "Ma Sói",
-        "about": "Mỗi đêm cùng đồng bọn cắn một người. Ban ngày giả làm dân."
+        "about": "Mỗi đêm cùng đồng bọn cắn một người. Ban ngày giả làm dân.",
+        "how": "Ban đêm bấm vào một người rồi bấm Cắn. Cả bầy nên chọn cùng một người; chọn khác nhau thì người được nhiều sói chọn hơn bị cắn. Chat ban đêm chỉ sói đọc được."
       },
       "seer": {
         "name": "Tiên tri",
-        "about": "Mỗi đêm soi một người để biết có phải sói không."
+        "about": "Mỗi đêm soi một người để biết có phải sói không.",
+        "how": "Ban đêm bấm vào một người rồi bấm Soi, biết kết quả ngay. Nói ra thì làng tin, nhưng sói cũng biết để cắn bạn."
       },
       "guard": {
         "name": "Bảo vệ",
-        "about": "Mỗi đêm che chở một người khỏi sói, không che một người hai đêm liền."
+        "about": "Mỗi đêm che chở một người khỏi sói, không che một người hai đêm liền.",
+        "how": "Ban đêm bấm vào người bạn nghĩ sói sẽ cắn, chọn chính mình cũng được. Người đó không chết vì sói đêm ấy, nhưng vẫn chết nếu trúng độc."
       },
       "witch": {
         "name": "Phù thuỷ",
-        "about": "Có một bình cứu người vừa bị cắn và một bình độc, mỗi bình dùng một lần."
+        "about": "Có một bình cứu người vừa bị cắn và một bình độc, mỗi bình dùng một lần.",
+        "how": "Bạn thức sau sói và thấy ai vừa bị cắn. Bấm Cứu để dùng bình cứu; bấm vào một người trên sân để đầu độc. Có thể giữ cả hai bình cho đêm sau."
       },
       "hunter": {
         "name": "Thợ săn",
-        "about": "Khi chết được bắn theo một người, trừ khi chết vì độc."
+        "about": "Khi chết được bắn theo một người, trừ khi chết vì độc.",
+        "how": "Bạn không phải làm gì ban đêm. Khi bị sói cắn hoặc bị làng thiêu, bạn được chọn một người để bắn trước khi đi."
       },
       "jester": {
         "name": "Chú hề",
-        "about": "Thắng một mình nếu bị cả làng bỏ phiếu thiêu."
+        "about": "Thắng một mình nếu bị cả làng bỏ phiếu thiêu.",
+        "how": "Hãy cư xử đáng ngờ để bị bỏ phiếu. Chết vì sói, vì độc hay vì súng thì không tính thắng."
       },
       "villager": {
         "name": "Dân làng",
-        "about": "Không có phép gì. Quan sát, bàn bạc và bỏ phiếu tìm ra sói."
+        "about": "Không có phép gì. Quan sát, bàn bạc và bỏ phiếu tìm ra sói.",
+        "how": "Ban đêm bạn ngủ. Ban ngày nghe xem ai nói mâu thuẫn, xem ai bỏ phiếu cho ai, rồi bỏ phiếu thiêu người bạn nghi nhất."
       }
     },
     "roleCount": "{count, plural, =1 {{role}} other {# {role}}}",
@@ -521,7 +544,9 @@
         "seenGood": "Đã soi: không phải sói",
         "innocent": "Tôi vô tội"
       }
-    }
+    },
+    "roleGuide": "Chức năng từng vai",
+    "showRoles": "Xem chức năng từng vai"
   },
   "pranks": {
     "throw": "Ném đồ",
@@ -542,6 +567,34 @@
       "cry": "Khóc",
       "shock": "Hoảng hốt",
       "kiss": "Hôn gió"
+    }
+  },
+  "rulesTitle": "Luật chơi {game}",
+  "closeRules": "Đóng luật chơi",
+  "bomber": {
+    "shrink": "Sân đang thu hẹp!",
+    "rain": "Coi chừng bom rơi!",
+    "go": "CHẠY!",
+    "win": "{name} thắng!",
+    "draw": "Hoà!",
+    "killed": "{killer} hạ {victim}",
+    "self": "{victim} tự nổ mình",
+    "crushed": "{victim} bị đá đè",
+    "sky": "{victim} trúng bom trời",
+    "you": "Bạn",
+    "out": "Đã bị loại",
+    "stats": "{bombs} bom, lửa dài {fire}, tốc độ {speed}",
+    "bomb": "Đặt bom",
+    "stick": "Cần điều khiển",
+    "keys": "Mũi tên hoặc WASD để đi, phím cách để đặt bom",
+    "ghost": "Bạn đã bị loại. Ném đồ trêu người còn sống trong lúc chờ nhé!",
+    "board": "Sân đặt bom",
+    "items": {
+      "bombs": "+1 bom",
+      "fire": "Lửa dài hơn",
+      "speed": "Chạy nhanh hơn",
+      "kick": "Đá được bom",
+      "shield": "Có khiên"
     }
   }
 }

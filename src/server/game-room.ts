@@ -44,6 +44,10 @@ const TURN_GRACE_MS = 700;
 const QUICK_WAIT_MS = 20_000;
 const QUICK_FULL_MS = 3_000;
 const MISSED_TURNS_UNTIL_AWAY = 2;
+/** Game chạy liên tục: ngần này không bấm gì thì máy chơi hộ. */
+const IDLE_UNTIL_AWAY_MS = 15_000;
+/** Server bị nghẽn thì chạy bù tối đa ngần này nhịp, hơn nữa thì bỏ. */
+const MAX_CATCH_UP_TICKS = 5;
 const MAX_CONNECTIONS = 24;
 const CHAT_HISTORY = 30;
 const CHAT_LIMIT = { count: 5, windowMs: 8_000 };
@@ -73,6 +77,7 @@ type SeatState = Omit<SeatView, keyof RoomScore | "out"> & {
   leaveTimer: NodeJS.Timeout | undefined;
   /** Đã rời phòng sau khi bị loại: không phải bỏ cuộc, nhưng xong ván thì trả ghế. */
   left: boolean;
+  lastMoveAt: number;
 };
 
 /** `heardBy`: người nghe được; `null` là cả phòng. */
@@ -93,7 +98,8 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
   override autoDispose = false;
   override maxClients = MAX_CONNECTIONS;
   override patchRate = null;
-  override maxMessagesPerSecond = 20;
+  /** Game chạy liên tục gửi một lệnh mỗi nhịp (20 lần một giây), chừa chỗ cho mạng dồn cục. */
+  override maxMessagesPerSecond = 60;
 
   private gameId!: GameId;
   private game!: AnyGame;
@@ -114,6 +120,7 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
   private phaseStartedAt = 0;
   private phaseMs = 0;
   private readonly phaseBots = new Map<number, NodeJS.Timeout>();
+  private tickLoop: NodeJS.Timeout | undefined;
   private startedAt = new Date();
   private roundCount = 0;
   private result: RoomResult | null = null;
@@ -168,7 +175,7 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
       clearTimeout(seat.leaveTimer);
       const { name, avatar } = auth;
       Object.assign(seat, { name, avatar, client, connected: true, away: false });
-      Object.assign(seat, { missedTurns: 0, left: false });
+      Object.assign(seat, { missedTurns: 0, left: false, lastMoveAt: Date.now() });
       if (previous && previous !== client) previous.leave(CLOSE_REPLACED);
       this.rescheduleTurn(index);
     } else if (this.status !== "playing" && !this.kicked.has(auth.playerId)) {
@@ -252,6 +259,7 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
       missedTurns: 0,
       leaveTimer: undefined,
       left: false,
+      lastMoveAt: 0,
     };
   }
 
@@ -268,6 +276,7 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
       missedTurns: 0,
       leaveTimer: undefined,
       left: false,
+      lastMoveAt: 0,
     };
     this.hostId ??= player.playerId;
   }
@@ -401,12 +410,17 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
         const error = this.play(seat, move);
         if (error) return this.fail(client, error);
         player.missedTurns = 0;
+        player.lastMoveAt = Date.now();
+        if (this.game.realtime && player.away) {
+          player.away = false;
+          this.sync();
+        }
       },
     );
 
     on(CLIENT_MESSAGES.back, z.object({}), (seat) => {
       if (seat === null) return;
-      Object.assign(this.seats[seat]!, { away: false, missedTurns: 0 });
+      Object.assign(this.seats[seat]!, { away: false, missedTurns: 0, lastMoveAt: Date.now() });
       this.rescheduleTurn(seat);
       this.sync();
     });
@@ -448,7 +462,8 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
     ]);
     on(CLIENT_MESSAGES.prank, prankSchema, (from, data, client) => {
       if (from === null) return;
-      if (this.isOut(from)) return this.fail(client, "prankFromGrave");
+      // Người chết trong Ma Sói phải im; game khác thì bị loại vẫn được ném đồ cho vui.
+      if (this.isOut(from) && this.game.chatRule) return this.fail(client, "prankFromGrave");
       const { playerId } = client.auth as GamePlayer;
       if (data.type === "face") {
         if (!this.allowRate(`prank:${playerId}`, PRANK_LIMIT)) {
@@ -495,7 +510,8 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
       () => {
         const from = this.seatOf(botId);
         const to = this.seatOf(playerId);
-        if (this.disposed || from === null || to === null || this.isOut(from)) return;
+        if (this.disposed || from === null || to === null) return;
+        if (this.isOut(from) && this.game.chatRule) return;
         if (pleased) return this.sendPrank({ type: "face", from, face: "kiss" });
         if (randomInt(100) < 35) return this.sendPrank({ type: "face", from, face: "tongue" });
         const item = THROWABLES[randomInt(THROWABLES.indexOf("rose"))]!;
@@ -540,6 +556,7 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
     for (const seat of players) {
       Object.assign(seat, { away: false, missedTurns: 0, forfeited: false, ready: seat.isBot });
       seat.left = false;
+      seat.lastMoveAt = Date.now();
     }
 
     this.gameState = this.game.createState({
@@ -562,7 +579,8 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
       clearTimeout(seat.leaveTimer);
       seat.leaveTimer = setTimeout(() => this.vacate(seat.playerId), RECONNECT_PLAYING_MS);
     }
-    if (this.game.phase) this.beginPhase();
+    if (this.game.realtime) this.beginTicking();
+    else if (this.game.phase) this.beginPhase();
     else this.beginTurn();
     this.sync();
   }
@@ -577,6 +595,8 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
       if (error instanceof IllegalMoveError) return error.code;
       throw error;
     }
+    // Lệnh chỉ mới xếp hàng, nhịp sau mới chạy và gửi khung hình mới.
+    if (this.game.realtime) return null;
     if (this.game.phase) {
       if (this.game.phase(this.gameState).pending.length === 0) this.closePhaseSoon();
       this.sync();
@@ -618,6 +638,7 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
 
   private stopClocks(): void {
     clearTimeout(this.turnTimer);
+    clearInterval(this.tickLoop);
     for (const timer of this.phaseBots.values()) clearTimeout(timer);
     this.phaseBots.clear();
   }
@@ -659,7 +680,10 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
 
   private isAutomated(seat: number): boolean {
     const player = this.seats[seat];
-    return Boolean(player && (player.isBot || player.away || player.forfeited));
+    if (!player) return false;
+    // Game chạy liên tục không chờ ai: rớt mạng là máy giữ hộ ngay.
+    const absent = this.game.realtime !== undefined && !player.connected;
+    return player.isBot || player.away || player.forfeited || absent;
   }
 
   private schedulePhaseBot(seat: number): void {
@@ -695,6 +719,67 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
     if (!isStale()) this.schedulePhaseBot(seat);
   }
 
+  // --- Game chạy liên tục ---------------------------------------------------------
+
+  private beginTicking(): void {
+    this.stopClocks();
+    const { tickMs } = this.game.realtime!;
+    let ticked = 0;
+    let startedAt = Date.now();
+    let endsAt: number | null = null;
+    // Đếm theo đồng hồ chứ không theo số lần gọi: `setInterval` trễ dần, để vậy ván sẽ chạy chậm.
+    this.tickLoop = setInterval(() => {
+      const now = Date.now();
+      let due = Math.floor((now - startedAt) / tickMs) - ticked;
+      if (due > MAX_CATCH_UP_TICKS) {
+        startedAt += (due - MAX_CATCH_UP_TICKS) * tickMs;
+        due = MAX_CATCH_UP_TICKS;
+      }
+      if (due <= 0) return;
+      ticked += due;
+      for (let i = 0; i < due; i++) this.tick();
+      this.broadcast(SERVER_MESSAGES.frame, this.game.viewFor(this.gameState, null));
+
+      if (endsAt === null && this.game.result(this.gameState)) endsAt = now + this.settleMs();
+      if (endsAt !== null && now >= endsAt) this.concludeIfOver();
+    }, tickMs);
+  }
+
+  private tick(): void {
+    const { realtime } = this.game;
+    if (!realtime) return;
+    const now = Date.now();
+    let changed = false;
+    this.seats.forEach((seat, index) => {
+      if (!seat || seat.isBot || seat.away || this.isOut(index)) return;
+      if (now - seat.lastMoveAt < IDLE_UNTIL_AWAY_MS) return;
+      seat.away = true;
+      changed = true;
+    });
+    for (const seat of realtime.idleSeats(this.gameState)) {
+      if (!this.isAutomated(seat)) continue;
+      const move = this.game.chooseMove({
+        state: this.gameState,
+        seat,
+        level: this.seats[seat]!.level ?? "medium",
+        rng: cryptoRng,
+      });
+      this.gameState = this.game.applyMove(this.gameState, seat, move, cryptoRng);
+    }
+    const outBefore = this.countOut();
+    this.gameState = realtime.tick(this.gameState, cryptoRng);
+    if (this.countOut() !== outBefore) {
+      changed = true;
+      const humansLeft = this.seats.some((s, index) => s && !s.isBot && !this.isOut(index));
+      if (!humansLeft) this.gameState = realtime.hurry(this.gameState);
+    }
+    if (changed) this.sync();
+  }
+
+  private countOut(): number {
+    return this.seats.filter((_, index) => this.isOut(index)).length;
+  }
+
   // --- Game đi lần lượt -------------------------------------------------------------
 
   /** `settleMs`: chờ trình duyệt chiếu xong nước vừa đi rồi mới tính giờ. */
@@ -725,6 +810,7 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
 
   /** Trạng thái của người đang tới lượt vừa đổi (vào lại, rời đi) thì đặt lại đồng hồ. */
   private rescheduleTurn(seat: number): void {
+    if (this.game.realtime) return;
     if (this.status === "playing" && this.game.phase) {
       if (this.game.phase(this.gameState).pending.includes(seat)) this.schedulePhaseBot(seat);
       return;

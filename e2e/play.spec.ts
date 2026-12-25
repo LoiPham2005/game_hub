@@ -70,3 +70,24 @@ test("ném cà chua và lè lưỡi trong phòng", async ({ page }) => {
   await page.getByRole("button", { name: "Lè lưỡi" }).click();
   await expect(flying.filter({ hasText: "😜" }).first()).toBeAttached();
 });
+
+test("khách chơi đặt bom với máy: đi, đặt bom, bị loại thì biết", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/games/bomber");
+  await page.getByRole("button", { name: "Chơi với máy" }).click();
+
+  await expect(page.getByRole("img", { name: "Sân đặt bom" })).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator(".bm-hud li")).toHaveCount(4);
+  const me = page.locator('.bm-anchor[data-seat-anchor="0"]');
+  await expect(page.locator(".bm-count")).toHaveText("CHẠY!", { timeout: 15_000 });
+  const left = () => me.evaluate((element) => parseFloat(element.style.left));
+  const start = await left();
+  await page.keyboard.down("ArrowRight");
+  await expect.poll(left).toBeGreaterThan(start + 3);
+  await page.keyboard.up("ArrowRight");
+
+  // Đứng yên trên quả bom của mình.
+  await page.keyboard.press("Space");
+  await expect(page.locator(".bm-feed")).toContainText("Bạn tự nổ mình", { timeout: 10_000 });
+  await expect(page.locator('.bm-hud li[data-you="true"]')).toHaveAttribute("data-alive", "false");
+});

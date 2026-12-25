@@ -57,6 +57,18 @@ describe("every game", () => {
       const level = BOT_LEVELS[seed % 2]!;
       let steps = 0;
       while (!game.result(state)) {
+        if (game.realtime) {
+          for (const seat of game.realtime.idleSeats(state)) {
+            const move = game.moveSchema.parse(game.chooseMove({ state, seat, level, rng }));
+            state = game.applyMove(state, seat, move, rng);
+          }
+          const before = JSON.stringify(state);
+          const next = game.realtime.tick(state, rng);
+          expect(JSON.stringify(state)).toBe(before);
+          state = next;
+          expect(++steps).toBeLessThan(5000);
+          continue;
+        }
         const pending = game.phase?.(state).pending;
         if (pending?.length === 0) {
           state = game.endPhase!(state, rng);

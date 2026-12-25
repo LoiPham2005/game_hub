@@ -6,7 +6,8 @@
     "chess": "Chess",
     "xiangqi": "Chinese chess",
     "billiards": "8-ball pool",
-    "werewolf": "Werewolf"
+    "werewolf": "Werewolf",
+    "bomber": "Bomb Party"
   },
   "taglines": {
     "caro": "Five in a row wins",
@@ -15,7 +16,8 @@
     "chess": "Checkmate the enemy king to win",
     "xiangqi": "Send chariot, cannon and horse across the river",
     "billiards": "Clear your balls, then sink the 8",
-    "werewolf": "Wolves bite at night, the village hunts them by day"
+    "werewolf": "Wolves bite at night, the village hunts them by day",
+    "bomber": "Drop bombs, break crates, be the last one alive"
   },
   "home": {
     "title": "Play with friends, or against the computer",
@@ -83,6 +85,12 @@
       "45": "45 seconds",
       "90": "90 seconds",
       "180": "3 minutes"
+    },
+    "arena": {
+      "label": "Arena",
+      "garden": "Garden",
+      "snow": "Snow",
+      "volcano": "Volcano"
     }
   },
   "rules": {
@@ -132,6 +140,14 @@
       "4": "Vote: whoever gets the most votes is burned. A tie, or more blank votes, spares everyone.",
       "5": "The village wins when no wolves are left. Wolves win when they match everyone else in number. The jester wins alone if the village burns them.",
       "6": "The dead see every role and can only chat with each other. At night only wolves can chat, among themselves."
+    },
+    "bomber": {
+      "1": "Break crates to find items and drop bombs on your rivals. The last player alive wins.",
+      "2": "Computer: move with the arrow keys or WASD, drop a bomb with Space. Phone: drag the stick on the left to move, tap the button on the right to drop a bomb.",
+      "3": "Bombs explode after 2.5 seconds and the fire spreads along rows and columns. Walls stop it, crates break, and other bombs it touches go off too.",
+      "4": "Items: extra bomb 💣, longer fire 🔥, faster run 👟, kick 🦵 (walk straight into a bomb), and a shield 🛡️ that blocks one hit.",
+      "5": "After 2 minutes rocks fall from the outside in and the arena shrinks. Near the end, bombs drop from the sky.",
+      "6": "Players who are out drop their items, and can still throw tomatoes at the living."
     }
   },
   "friends": {
@@ -380,31 +396,38 @@
     "roles": {
       "wolf": {
         "name": "Werewolf",
-        "about": "Bite someone with your pack each night. Act like a villager by day."
+        "about": "Bite someone with your pack each night. Act like a villager by day.",
+        "how": "At night tap a player, then Bite. Agree on one target: the player picked by most wolves is bitten. Only wolves can read the night chat."
       },
       "seer": {
         "name": "Seer",
-        "about": "Check one player each night to learn if they are a wolf."
+        "about": "Check one player each night to learn if they are a wolf.",
+        "how": "At night tap a player, then Check to learn the answer at once. Sharing it helps the village, but tells the wolves whom to bite."
       },
       "guard": {
         "name": "Guard",
-        "about": "Protect one player each night, never the same one twice in a row."
+        "about": "Protect one player each night, never the same one twice in a row.",
+        "how": "At night tap whoever you think the wolves will bite, even yourself. They survive the wolves that night, but not poison."
       },
       "witch": {
         "name": "Witch",
-        "about": "One potion heals a bitten player, one poisons. Each works once."
+        "about": "One potion heals a bitten player, one poisons. Each works once.",
+        "how": "You wake after the wolves and see who was bitten. Tap Save to heal them, or tap a player to poison them. You may keep both potions for later."
       },
       "hunter": {
         "name": "Hunter",
-        "about": "Shoots one player when dying, unless killed by poison."
+        "about": "Shoots one player when dying, unless killed by poison.",
+        "how": "You do nothing at night. When the wolves bite you or the village burns you, you may shoot one player before you go."
       },
       "jester": {
         "name": "Jester",
-        "about": "Wins alone if the village votes to burn them."
+        "about": "Wins alone if the village votes to burn them.",
+        "how": "Act suspicious so people vote for you. Dying to wolves, poison or a bullet does not count."
       },
       "villager": {
         "name": "Villager",
-        "about": "No special power. Watch, talk and vote to find the wolves."
+        "about": "No special power. Watch, talk and vote to find the wolves.",
+        "how": "You sleep at night. By day, listen for contradictions, see who votes for whom, and vote for your top suspect."
       }
     },
     "roleCount": "{count, plural, =1 {{role}} other {# × {role}}}",
@@ -521,7 +544,9 @@
         "seenGood": "Checked: not a wolf",
         "innocent": "I am innocent"
       }
-    }
+    },
+    "roleGuide": "What each role does",
+    "showRoles": "What each role does"
   },
   "pranks": {
     "throw": "Throw something",
@@ -542,6 +567,34 @@
       "cry": "Cry",
       "shock": "Shocked",
       "kiss": "Blow a kiss"
+    }
+  },
+  "rulesTitle": "How to play {game}",
+  "closeRules": "Close rules",
+  "bomber": {
+    "shrink": "The arena is shrinking!",
+    "rain": "Bombs from the sky!",
+    "go": "GO!",
+    "win": "{name} wins!",
+    "draw": "Draw!",
+    "killed": "{killer} got {victim}",
+    "self": "{victim} blew themselves up",
+    "crushed": "{victim} was crushed",
+    "sky": "{victim} was hit from the sky",
+    "you": "You",
+    "out": "Out",
+    "stats": "{bombs} bombs, fire {fire}, speed {speed}",
+    "bomb": "Drop bomb",
+    "stick": "Joystick",
+    "keys": "Arrow keys or WASD to move, Space to drop a bomb",
+    "ghost": "You are out. Throw things at the survivors while you wait!",
+    "board": "Bomb arena",
+    "items": {
+      "bombs": "+1 bomb",
+      "fire": "Longer fire",
+      "speed": "Faster",
+      "kick": "Kick bombs",
+      "shield": "Shield"
     }
   }
 }

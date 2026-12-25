@@ -88,6 +88,19 @@ export interface GameDefinition<State, Move, View, Options> {
   /** Đã bị loại: rời phòng không tính là bỏ cuộc. */
   isOut?(state: State, seat: number): boolean;
   chatRule?(state: State, seat: number | null): ChatRule;
+
+  /**
+   * Game chạy liên tục: phòng gọi `tick` đều đặn, không có lượt. `applyMove` chỉ xếp lệnh vào hàng
+   * chờ; mỗi nhịp phòng gửi `viewFor(state, null)` cho mọi người, nên game loại này không có bí mật.
+   */
+  realtime?: {
+    tickMs: number;
+    tick(state: State, rng: Rng): State;
+    /** Ghế đang cần lệnh mới; ghế nào do máy giữ thì phòng hỏi `chooseMove`. */
+    idleSeats(state: State): number[];
+    /** Không còn người thật nào trong cuộc: kết thúc ván cho nhanh. */
+    hurry(state: State): State;
+  };
 }
 
 export type AnyGame = GameDefinition<unknown, unknown, unknown, unknown>;

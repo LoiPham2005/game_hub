@@ -118,6 +118,8 @@ export const CLIENT_MESSAGES = {
 
 export const SERVER_MESSAGES = {
   room: "room",
+  /** Chỉ `view` của ván, cho game chạy liên tục: gửi mỗi nhịp nên phải nhẹ. */
+  frame: "frame",
   chat: "chat",
   prank: "prank",
   error: "error",

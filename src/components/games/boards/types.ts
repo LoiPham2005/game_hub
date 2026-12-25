@@ -1,5 +1,12 @@
 import type { RoomSnapshot } from "@/games/protocol";
 
+/** Khung hình của game chạy liên tục. Đi thẳng tới bàn chơi, không qua state của React. */
+export type LiveFeed = {
+  latest: () => unknown;
+  push: (view: unknown) => void;
+  subscribe: (listener: () => void) => () => void;
+};
+
 export type BoardProps<View, Move> = {
   view: View;
   snapshot: RoomSnapshot;
@@ -8,6 +15,7 @@ export type BoardProps<View, Move> = {
   /** Đang tới lượt mình và được phép đi. */
   active: boolean;
   onMove: (move: Move) => void;
+  live: LiveFeed;
 };
 
 /** Tên theo ghế; ván xong thì lấy từ kết quả vì ghế có thể đã đổi người. */

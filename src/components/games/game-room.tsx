@@ -10,10 +10,13 @@ import { Button } from "@/components/ui/button";
 import { useDialog } from "@/components/ui/dialog";
 import { GAME_CATALOG } from "@/games/catalog";
 import type { RoomSnapshot } from "@/games/protocol";
+import type { WerewolfView } from "@/games/werewolf/game";
 import type { MoveErrorCode } from "@/games/types";
 import { GAME_BOARDS } from "./boards";
+import type { LiveFeed } from "./boards/types";
 import { ChatBox } from "./chat-box";
 import { GameThumb } from "./game-art";
+import { RulesButton } from "./game-rules";
 import { InviteCard, useCopyLink } from "./invite-card";
 import { PrankBar } from "./prank-bar";
 import { PrankLayer } from "./prank-layer";
@@ -36,7 +39,8 @@ export function GameRoom({ roomId }: { roomId: string }) {
   const t = useTranslations("games");
   const router = useRouter();
   const dialog = useDialog();
-  const { snapshot, status, chat, pranks, notice, send, leave, reconnect } = useGameRoom(roomId);
+  const { snapshot, status, chat, pranks, live, notice, send, leave, reconnect } =
+    useGameRoom(roomId);
 
   const ply = snapshot?.game?.ply;
   const onMove = useCallback((move: unknown) => send("move", { ply, move }), [send, ply]);
@@ -95,6 +99,14 @@ export function GameRoom({ roomId }: { roomId: string }) {
             <StatusLine snapshot={snapshot} />
           </p>
         </div>
+        <RulesButton
+          gameId={snapshot.gameId}
+          myRole={
+            snapshot.gameId === "werewolf"
+              ? (snapshot.game?.view as WerewolfView | undefined)?.role
+              : null
+          }
+        />
         <CopyLink />
         <SoundToggle />
         <Button variant="outline" onClick={() => void exit()} aria-label={t("room.leave")}>
@@ -135,7 +147,7 @@ export function GameRoom({ roomId }: { roomId: string }) {
       <div className="grid gap-4 lg:gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_auto_1fr]">
         <div className="min-w-0 max-lg:order-2 lg:col-start-1 lg:row-span-3 lg:row-start-1">
           {snapshot.status !== "playing" && <Controls snapshot={snapshot} send={send} />}
-          {snapshot.game && <Board snapshot={snapshot} onMove={onMove} />}
+          {snapshot.game && <Board snapshot={snapshot} onMove={onMove} live={live} />}
         </div>
         <SeatList snapshot={snapshot} send={send} />
         <PrankBar snapshot={snapshot} send={send} />
@@ -152,7 +164,15 @@ export function GameRoom({ roomId }: { roomId: string }) {
   );
 }
 
-function Board({ snapshot, onMove }: { snapshot: RoomSnapshot; onMove: (move: unknown) => void }) {
+function Board({
+  snapshot,
+  onMove,
+  live,
+}: {
+  snapshot: RoomSnapshot;
+  onMove: (move: unknown) => void;
+  live: LiveFeed;
+}) {
   const game = snapshot.game!;
   const you = snapshot.you.seat;
   const GameBoard = GAME_BOARDS[snapshot.gameId];
@@ -162,6 +182,7 @@ function Board({ snapshot, onMove }: { snapshot: RoomSnapshot; onMove: (move: un
       you={you}
       active={snapshot.status === "playing" && you !== null && game.turnSeat === you}
       onMove={onMove}
+      live={live}
       view={game.view}
     />
   );

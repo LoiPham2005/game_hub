@@ -7,6 +7,7 @@ export const GAME_IDS = [
   "xiangqi",
   "billiards",
   "werewolf",
+  "bomber",
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
@@ -22,8 +23,10 @@ export type GameInfo = {
   maxPlayers: number;
   /** Số người chọn sẵn ở sảnh và khi ghép nhanh; không ghi thì lấy tối đa. */
   defaultPlayers?: number;
-  /** Game đông người theo phe: bàn tự vẽ người chơi, kết quả tính theo phe. */
+  /** Kết quả tính theo phe, không xếp hạng từng người. */
   party?: boolean;
+  /** Bàn tự vẽ người chơi nên lúc đang chơi không cần danh sách ghế. */
+  ownSeats?: boolean;
   minutes: number;
   options: readonly GameOptionField[];
 };
@@ -53,8 +56,17 @@ export const GAME_CATALOG: Record<GameId, GameInfo> = {
     maxPlayers: 12,
     defaultPlayers: 8,
     party: true,
+    ownSeats: true,
     minutes: 15,
     options: [{ key: "discussSeconds", values: [45, 90, 180], defaultValue: 90 }],
+  },
+  bomber: {
+    id: "bomber",
+    minPlayers: 2,
+    maxPlayers: 4,
+    ownSeats: true,
+    minutes: 3,
+    options: [{ key: "arena", values: ["garden", "snow", "volcano"], defaultValue: "garden" }],
   },
 };
 

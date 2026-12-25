@@ -1,7 +1,7 @@
 # Góc Chơi (game_hub)
 
 Web chơi game nhiều người: **caro**, **cờ vua**, **cờ tướng**, **bida 8 bi** (2 người), **cờ cá ngựa**,
-**tiến lên miền Nam** (2–4 người) và **ma sói** (5–12 người).
+**tiến lên miền Nam**, **đặt bom** (2–4 người) và **ma sói** (5–12 người).
 Chơi với người, với máy ba mức, hoặc trộn cả hai trong một phòng. Khách vào chơi không cần tài
 khoản; ván giữa các tài khoản đã đăng nhập thì tính điểm xếp hạng.
 
@@ -126,6 +126,11 @@ Ma sói: cả bàn cùng làm một lúc nên game khai báo `phase` và `endPha
 từng chặng. Kịch bản, số sói theo số người và thời gian mỗi chặng nằm ở `werewolf/logic.ts`. Mọi thứ gửi
 xuống trình duyệt phải qua `viewWerewolf`, máy cũng chỉ đọc cái đó, nên không ai thấy vai của người khác.
 `chatRule` quyết định ai nghe được ai: đêm chỉ sói nói với nhau, người chết chỉ nói với người chết.
+
+Đặt bom: game chạy liên tục nên khai báo `realtime` thay cho lượt; phòng chạy 20 nhịp mỗi giây và gửi mỗi nhịp một
+`frame`, chỉ gửi cả phòng khi có người bị loại. `frame` đi thẳng tới bàn chơi qua `live`, không qua state của React.
+Nhân vật của mình đi ngay khi bấm nhờ `bomber/predictor.ts` chạy lại đúng hàm `walk` của server, nên `walk` chỉ được
+dùng số nguyên. Hình trên sân vẽ bằng canvas trong `boards/bomber/`, không có tệp ảnh nào.
 
 **Ném đồ, làm mặt**: có ở mọi game (`prank-bar.tsx`, `prank-layer.tsx`), server chỉ chuyển tiếp và giới hạn
 số lần. Bàn chơi mới muốn đồ bay trúng chỗ nào thì đặt `data-seat-anchor={ghế}` ở đó. Thêm món: `THROWABLES`

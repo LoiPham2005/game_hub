@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import type { WerewolfView } from "@/games/werewolf/game";
 import { ROLES, type Statement } from "@/games/werewolf/logic";
+import { RulesButton } from "../../game-rules";
 import { RoleArt } from "../../werewolf-art";
 
 type Props = { view: WerewolfView; nameOf: (seat: number) => string };
@@ -13,7 +14,12 @@ export function VillageLog({ view, nameOf }: Props) {
   const days = Array.from({ length: view.day }, (_, index) => view.day - index);
   return (
     <section className="panel !p-3 sm:!p-4">
-      <h2 className="mb-2 font-bold">{t("deck")}</h2>
+      <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+        <h2 className="flex-1 font-bold">{t("deck")}</h2>
+        <RulesButton gameId="werewolf" myRole={view.role} size="sm">
+          {t("showRoles")}
+        </RulesButton>
+      </div>
       <ul className="flex flex-wrap gap-2 text-sm">
         {ROLES.map((role) => {
           const count = view.deck.filter((other) => other === role).length;

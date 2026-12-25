@@ -279,6 +279,9 @@
     background: var(--surface-color);
     color: var(--text-main);
   }
+  .app-dialog-wide {
+    width: min(38rem, calc(100vw - 24px));
+  }
   .app-dialog::backdrop {
     background: rgb(10 14 22 / 55%);
   }

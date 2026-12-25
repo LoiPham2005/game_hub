@@ -1,0 +1,239 @@
+/* Đặt Bom. Sân vẽ bằng canvas; ở đây là khung, chữ nổi và nút cho màn cảm ứng. */
+
+.bm-game {
+  --stage-width: min(100%, calc((100dvh - 17rem) * 920 / 820));
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  scroll-margin-top: 4.75rem;
+}
+.bm-stage {
+  position: relative;
+  container-type: inline-size;
+  overflow: hidden;
+  width: var(--stage-width);
+  min-width: min(100%, 20rem);
+  aspect-ratio: 920 / 820;
+  border-radius: var(--radius-lg);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.bm-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  font-family: inherit;
+}
+.bm-anchor {
+  position: absolute;
+  width: 6%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* --- Người chơi --------------------------------------------------------------- */
+
+.bm-hud {
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
+  width: var(--stage-width);
+  min-width: min(100%, 20rem);
+}
+.bm-hud ul {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+.bm-hud li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.5rem;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+.bm-hud li > svg {
+  outline: 3px solid var(--seat);
+}
+.bm-hud li[data-you="true"] {
+  box-shadow: inset 0 0 0 2px var(--seat);
+}
+.bm-hud li[data-alive="false"] {
+  opacity: 0.55;
+}
+.bm-hud li[data-alive="false"] > svg {
+  filter: grayscale(1);
+}
+.bm-stats {
+  display: flex;
+  gap: 0.35rem;
+  overflow: hidden;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bm-clock {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.9rem;
+  border-radius: var(--radius-md);
+  background: #171a28;
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.bm-clock[data-late="true"] {
+  background: #c62a1c;
+}
+@media (min-width: 640px) {
+  .bm-hud ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* --- Chữ nổi trên sân ----------------------------------------------------------- */
+
+.bm-headline {
+  position: absolute;
+  inset: 34% 0 auto;
+  padding-inline: 1rem;
+  color: #fff;
+  font-size: clamp(1.6rem, 9cqw, 4rem);
+  font-weight: 900;
+  line-height: 1.1;
+  text-align: center;
+  text-wrap: balance;
+  -webkit-text-stroke: 0.16em #171a28;
+  paint-order: stroke fill;
+  pointer-events: none;
+  animation: bm-pop 0.4s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.bm-count {
+  color: #ffd94a;
+  font-size: clamp(4rem, 24cqw, 11rem);
+}
+.bm-warning {
+  inset-block-start: 12%;
+  color: #ff6a4d;
+  font-size: clamp(1.4rem, 7cqw, 3.2rem);
+}
+.bm-result {
+  inset-block-start: 20%;
+}
+@keyframes bm-pop {
+  from {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+.bm-feed {
+  position: absolute;
+  inset: 0.6rem 0.6rem auto auto;
+  display: grid;
+  justify-items: end;
+  gap: 0.25rem;
+  pointer-events: none;
+}
+.bm-feed li {
+  padding: 0.2rem 0.7rem;
+  border-radius: 99px;
+  background: #171a28d9;
+  color: #fff;
+  font-size: clamp(0.75rem, 2.4cqw, 0.95rem);
+  font-weight: 700;
+  animation: bm-fade 4s forwards;
+}
+@keyframes bm-fade {
+  from {
+    opacity: 0;
+    transform: translateX(1rem);
+  }
+  6%,
+  85% {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* --- Điều khiển ------------------------------------------------------------------- */
+
+.bm-pad {
+  display: none;
+}
+.bm-keys,
+.bm-ghost {
+  color: var(--color-muted);
+  font-size: 0.95rem;
+  text-align: center;
+}
+@media (any-pointer: coarse) {
+  .bm-pad {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.25rem 1rem;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+}
+@media (pointer: coarse) {
+  .bm-keys {
+    display: none;
+  }
+}
+.bm-stick {
+  display: grid;
+  place-items: center;
+  width: 9rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-elevated);
+  box-shadow: inset 0 0 0 2px var(--color-line);
+  touch-action: none;
+}
+.bm-stick span {
+  width: 3.9rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-brand);
+  box-shadow: 0 4px 0 #0000002e;
+  pointer-events: none;
+}
+.bm-bomb {
+  display: grid;
+  place-items: center;
+  width: 7.25rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ff6a2f;
+  box-shadow: 0 6px 0 #b83d10;
+  font-size: 3.1rem;
+  line-height: 1;
+  touch-action: none;
+}
+.bm-bomb:active {
+  box-shadow: 0 1px 0 #b83d10;
+  transform: translateY(5px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bm-headline {
+    animation: none;
+  }
+}

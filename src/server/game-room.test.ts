@@ -3,6 +3,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { chooseBilliardsMove } from "@/games/billiards/bot";
 import type { BilliardsView } from "@/games/billiards/game";
 import type { TienLenView } from "@/games/tienlen/game";
+import type { BomberView } from "@/games/bomber/game";
 import type { CaroView } from "@/games/caro/game";
 import type { WerewolfView } from "@/games/werewolf/game";
 import {
@@ -267,6 +268,38 @@ describe("game room", () => {
     expect(after.status).toBe("playing");
     expect(after.seats[seat]!.forfeited).toBe(false);
   }, 30_000);
+
+  it("runs a bomb game live, and plays for whoever drops", async () => {
+    const { host, guest } = await startGame("bomber");
+    const frames: BomberView[] = [];
+    host.room.onMessage("frame", (view: BomberView) => frames.push(view));
+    const latest = () => frames.at(-1)!;
+    const reach = (check: () => boolean, timeout: number) =>
+      vi.waitFor(() => expect(frames.length > 0 && check()).toBe(true), { timeout, interval: 20 });
+
+    // Trong lúc đếm ngược chưa ai được đi.
+    await reach(() => latest().tick < 0, 1_000);
+    await reach(() => latest().tick >= 0, 5_000);
+    const [startX] = [latest().players[0]!.x];
+    const dir = startX === 0 ? 1 : 3;
+    for (let seq = 1; seq <= 4; seq++) host.move({ seq, dir, bomb: false, ticks: 1 });
+    await reach(() => latest().players[0]!.ack === 4, 1_000);
+    expect(Math.abs(latest().players[0]!.x - startX)).toBe(80);
+    host.move({ seq: 5, dir: 9, bomb: false, ticks: 1 });
+    await vi.waitFor(() => expect(host.errors).toContain("invalidMove"));
+
+    // Rớt mạng thì máy chơi hộ, ván vẫn chạy.
+    const before = latest().players[1]!.ack;
+    guest.room.connection.close();
+    await reach(() => latest().players[1]!.moving || latest().bombs.length > 0, 5_000);
+    expect(latest().players[1]!.ack).toBeGreaterThanOrEqual(before);
+
+    // Đứng trên bom của mình cho nổ: bị loại, ván xong, mọi người thấy kết quả.
+    host.move({ seq: 6, dir: null, bomb: true, ticks: 1 });
+    const done = await host.until((s) => s.status === "finished", 12_000);
+    expect(done.result?.places).toHaveLength(2);
+    expect(done.game?.view).toMatchObject({ overAt: expect.any(Number) as number });
+  }, 25_000);
 
   it("keeps a room score by player across rounds, seats and reloads", async () => {
     record.mockResolvedValue([0, 0]);

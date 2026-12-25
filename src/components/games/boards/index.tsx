@@ -22,4 +22,5 @@ export const GAME_BOARDS: Record<GameId, AnyBoard> = {
   xiangqi: erase(dynamic(() => import("./xiangqi-board").then((m) => m.XiangqiBoard))),
   billiards: erase(dynamic(() => import("./billiards-table").then((m) => m.BilliardsTable))),
   werewolf: erase(dynamic(() => import("./werewolf/werewolf-board").then((m) => m.WerewolfBoard))),
+  bomber: erase(dynamic(() => import("./bomber/bomber-board").then((m) => m.BomberBoard))),
 };

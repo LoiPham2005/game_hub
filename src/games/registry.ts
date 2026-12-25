@@ -1,4 +1,5 @@
 import { billiards } from "./billiards/game";
+import { bomber } from "./bomber/game";
 import { caro } from "./caro/game";
 import type { GameId } from "./catalog";
 import { chess } from "./chess/game";
@@ -24,4 +25,5 @@ export const GAME_REGISTRY: Record<GameId, AnyGame> = {
   xiangqi: erase(xiangqi),
   billiards: erase(billiards),
   werewolf: erase(werewolf),
+  bomber: erase(bomber),
 };

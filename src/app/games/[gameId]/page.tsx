@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { GameArt, gameStyle } from "@/components/games/game-art";
+import { GameRules } from "@/components/games/game-rules";
 import { LeaderboardTable } from "@/components/games/leaderboard-table";
 import { RoomList } from "@/components/games/room-list";
 import { StartPanel } from "@/components/games/start-panel";
@@ -22,11 +23,6 @@ export default async function GameLobbyPage({ params }: Props) {
   const { gameId } = await params;
   if (!isGameId(gameId)) notFound();
   const [session, t] = await Promise.all([getSession(), getTranslations("games")]);
-
-  // Kiểu của `t.raw` chỉ nhận khoá lá; ở đây cần cả nhóm để số dòng luật mỗi game tuỳ ý.
-  const rules = Object.values(
-    t.raw(`rules.${gameId}` as "rules.caro.1") as unknown as Record<string, string>,
-  );
 
   return (
     <main className="mx-auto max-w-6xl px-4 pt-4 sm:px-6 sm:pt-8 lg:px-8">
@@ -52,11 +48,7 @@ export default async function GameLobbyPage({ params }: Props) {
         <div className="grid gap-6">
           <section className="panel">
             <h2 className="mb-3 text-xl">{t("lobby.rules")}</h2>
-            <ul className="list-disc space-y-2 pl-5 marker:text-muted">
-              {rules.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
+            <GameRules gameId={gameId} />
           </section>
           <section className="panel">
             <div className="mb-3 flex items-baseline justify-between gap-4">

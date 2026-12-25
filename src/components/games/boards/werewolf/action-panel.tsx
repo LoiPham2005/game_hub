@@ -30,7 +30,8 @@ export function ActionPanel(props: Props) {
               {t("youAre", { role: t(`roles.${view.role}.name`) })}
             </h2>
           )}
-          <p className="text-[0.95rem]" aria-live="polite">
+          {view.role && <p className="text-sm text-muted">{t(`roles.${view.role}.about`)}</p>}
+          <p className="mt-1 font-medium" aria-live="polite">
             <Hint {...props} />
           </p>
         </div>

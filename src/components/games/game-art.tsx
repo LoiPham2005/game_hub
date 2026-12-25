@@ -24,6 +24,7 @@ export const GAME_LOOKS: Record<GameId, GameLook> = {
   xiangqi: { color: "#b9682a", edge: "#8a4a19", ink: "#ffffff", Art: XiangqiArt },
   billiards: { color: "#128079", edge: "#0a5a55", ink: "#ffffff", Art: BilliardsArt },
   werewolf: { color: "#2b2a63", edge: "#15153a", ink: "#ffffff", Art: WerewolfArt },
+  bomber: { color: "#ff8a3c", edge: "#b8470f", ink: "#2b1206", Art: BomberArt },
 };
 
 export function gameStyle(gameId: GameId): CSSProperties {
@@ -348,6 +349,70 @@ function WerewolfArt() {
       <g transform="translate(82 46) scale(1.18)">
         <WolfHead />
       </g>
+    </g>
+  );
+}
+
+function BomberArt() {
+  return (
+    <g>
+      <path
+        d="M448 190L310 207L393 319L267 259L276 398L203 280L135 401L137 262L15 328L92 212L-47 201L81 146L-30 61L108 84L60 -47L164 46L194 -90L231 44L330 -53L289 79L425 51L318 140Z"
+        fill="#ffab45"
+      />
+      <path
+        d="M370 213L293 222L315 296L245 263L223 337L182 271L124 321L125 244L49 254L92 190L22 157L93 127L52 62L128 74L128 -3L186 49L228 -16L248 59L318 27L295 101L371 112L312 162Z"
+        fill="#ffd257"
+      />
+      <path
+        d="M332 167L287 190L307 237L257 232L249 283L209 252L175 290L158 242L109 255L120 206L72 191L108 155L75 117L125 106L119 56L166 75L188 29L218 70L261 43L264 94L314 94L289 139Z"
+        fill="#fff3c2"
+      />
+      <path d="M0 262H400V300H0Z" fill="#5a9a3e" />
+      <path d="M0 262H400V272H0Z" fill="#7cc255" />
+      {[34, 318].map((x) => (
+        <g key={x} transform={`translate(${x} 216)`}>
+          <path d="M0 0H52V52H0Z" fill="#8a5426" />
+          <path d="M4 4H48V48H4Z" fill="#c88443" />
+          <path d="M8 4H16L48 36V44H40L4 12V4Z" fill="#a4662f" />
+          <path d="M0 0H52V7H0ZM0 45H52V52H0Z" fill="#9b5f2c" />
+        </g>
+      ))}
+      <ellipse cx="196" cy="268" rx="84" ry="10" fill="#2f5a22" />
+      <path
+        d="M238 96C250 60 282 58 292 76"
+        fill="none"
+        stroke="#7a5a36"
+        strokeWidth="9"
+        strokeLinecap="round"
+      />
+      <path
+        d="M325 88L307 89L313 107L298 95L290 111L289 93L271 99L283 84L267 76L285 75L279 57L294 69L302 53L303 71L321 65L309 80Z"
+        fill="#ff5a2a"
+      />
+      <path
+        d="M313 89L302 88L303 99L296 90L289 99L290 88L279 89L288 82L279 75L290 76L289 65L296 74L303 65L302 76L313 75L304 82Z"
+        fill="#fff3c2"
+      />
+      <circle cx="194" cy="182" r="86" fill="#1f2233" />
+      <path
+        d="M194 268A86 86 0 0 0 268 138A92 92 0 0 1 130 240A86 86 0 0 0 194 268Z"
+        fill="#12141f"
+      />
+      <path d="M212 90 256 110 246 134 202 114Z" fill="#464b66" />
+      <ellipse cx="156" cy="138" rx="24" ry="13" transform="rotate(-38 156 138)" fill="#ffffff" />
+      <circle cx="134" cy="168" r="6" fill="#ffffff" />
+      <path
+        d="M146 176 178 188M242 176 210 188"
+        stroke="#ff5a2a"
+        strokeWidth="9"
+        strokeLinecap="round"
+      />
+      <circle cx="168" cy="202" r="12" fill="#ffffff" />
+      <circle cx="220" cy="202" r="12" fill="#ffffff" />
+      <circle cx="171" cy="203" r="6" fill="#12141f" />
+      <circle cx="217" cy="203" r="6" fill="#12141f" />
+      <path d="M168 226Q194 250 220 226Z" fill="#ffffff" />
     </g>
   );
 }

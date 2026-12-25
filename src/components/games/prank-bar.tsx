@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Avatar } from "@/components/avatar";
+import { GAME_CATALOG } from "@/games/catalog";
 import { FACES, THROWABLES, type Face, type RoomSnapshot, type Throwable } from "@/games/protocol";
 import type { useGameRoom } from "./use-game-room";
 
@@ -28,7 +29,7 @@ const BUTTON =
 
 /** Ném đồ và làm mặt, có ở mọi game. Chỉ một đối thủ thì bấm là ném luôn, khỏi chọn người. */
 export function PrankBar({
-  snapshot: { seats, you },
+  snapshot: { gameId, seats, you },
   send,
 }: {
   snapshot: RoomSnapshot;
@@ -37,7 +38,8 @@ export function PrankBar({
   const t = useTranslations("games.pranks");
   const [item, setItem] = useState<Throwable | null>(null);
   const me = you.seat === null ? null : seats[you.seat];
-  if (!me || me.out) return null;
+  // Người chết trong Ma Sói phải im; game khác thì bị loại vẫn trêu được.
+  if (!me || (me.out && GAME_CATALOG[gameId].party)) return null;
 
   const targets = seats.flatMap((seat, index) => (seat && index !== you.seat ? [index] : []));
   const throwAt = (seat: number, thrown: Throwable) =>

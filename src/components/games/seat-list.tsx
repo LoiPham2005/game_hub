@@ -25,7 +25,7 @@ export function SeatList({ snapshot, send }: { snapshot: RoomSnapshot; send: Sen
   const canAddBot = isHost && idle && seats.includes(null);
 
   // Bàn đông người tự vẽ từng người rồi, liệt kê thêm lần nữa chỉ đẩy bàn xuống dưới.
-  if (!idle && GAME_CATALOG[snapshot.gameId].party) return null;
+  if (!idle && GAME_CATALOG[snapshot.gameId].ownSeats) return null;
 
   const emptySeats = seats.flatMap((seat, index) => (seat ? [] : [index]));
   const statusOf = (seat: SeatView) => {

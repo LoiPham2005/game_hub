@@ -16,7 +16,15 @@ type Effect =
   | "splat"
   | "thud"
   | "kiss"
-  | "raspberry";
+  | "raspberry"
+  | "explode"
+  | "plant"
+  | "crash"
+  | "shield"
+  | "whistle"
+  | "beep"
+  | "go"
+  | "pickup";
 type Sound = Note | Effect;
 
 /** [tần số Hz, bắt đầu s, dài s] — tổng hợp bằng WebAudio, không cần tệp âm thanh. */
@@ -279,6 +287,142 @@ const EFFECTS: Record<Effect, Layer[]> = {
         [0.2, 0],
         [0.24, 0.1],
         [0.4, 0],
+      ],
+    },
+  ],
+  explode: [
+    {
+      source: "noise",
+      pitch: [
+        [0, 3200],
+        [0.12, 900],
+        [0.7, 120],
+      ],
+      loudness: [
+        [0, 0.75],
+        [0.1, 0.5],
+        [0.75, 0],
+      ],
+    },
+    {
+      source: "sine",
+      pitch: [
+        [0, 150],
+        [0.35, 38],
+      ],
+      loudness: [
+        [0, 0.5],
+        [0.4, 0],
+      ],
+    },
+  ],
+  plant: [
+    {
+      source: "sine",
+      pitch: [
+        [0, 300],
+        [0.09, 130],
+      ],
+      loudness: [
+        [0, 0.22],
+        [0.11, 0],
+      ],
+    },
+  ],
+  crash: [
+    {
+      source: "noise",
+      pitch: [
+        [0, 700],
+        [0.25, 90],
+      ],
+      loudness: [
+        [0, 0.45],
+        [0.28, 0],
+      ],
+    },
+  ],
+  shield: [
+    {
+      source: "sine",
+      pitch: [
+        [0, 1180],
+        [0.35, 700],
+      ],
+      loudness: [
+        [0, 0.12],
+        [0.4, 0],
+      ],
+    },
+    {
+      source: "sine",
+      pitch: [
+        [0, 1770],
+        [0.35, 1060],
+      ],
+      loudness: [
+        [0, 0.1],
+        [0.4, 0],
+      ],
+    },
+  ],
+  whistle: [
+    {
+      source: "sine",
+      pitch: [
+        [0, 1700],
+        [0.45, 500],
+      ],
+      loudness: [
+        [0, 0],
+        [0.1, 0.06],
+        [0.45, 0],
+      ],
+    },
+  ],
+  beep: [
+    {
+      source: "square",
+      pitch: [[0, 440]],
+      loudness: [
+        [0, 0.07],
+        [0.16, 0],
+      ],
+    },
+  ],
+  go: [
+    {
+      source: "square",
+      pitch: [[0, 880]],
+      loudness: [
+        [0, 0.09],
+        [0.45, 0],
+      ],
+    },
+  ],
+  pickup: [
+    {
+      source: "triangle",
+      pitch: [[0, 660]],
+      loudness: [
+        [0, 0.13],
+        [0.12, 0],
+      ],
+    },
+    {
+      source: "triangle",
+      pitch: [[0.07, 830]],
+      loudness: [
+        [0.07, 0.13],
+        [0.19, 0],
+      ],
+    },
+    {
+      source: "triangle",
+      pitch: [[0.14, 1050]],
+      loudness: [
+        [0.14, 0.13],
+        [0.26, 0],
       ],
     },
   ],
