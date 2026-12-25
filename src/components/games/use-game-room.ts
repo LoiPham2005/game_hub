@@ -21,12 +21,15 @@ export type RoomNotice = { id: number; code: RoomErrorCode | MoveErrorCode };
 const RETRY_DELAYS_MS = [500, 1_000, 2_000, 3_000, 5_000, 5_000, 8_000, 8_000, 10_000];
 
 function playSnapshotSound(previous: RoomSnapshot | null, next: RoomSnapshot): void {
-  if (!previous?.game || !next.game || previous.game.ply === next.game.ply) return;
+  if (!previous?.game || !next.game) return;
   const seat = next.you.seat;
   if (next.status === "finished" && previous.status === "playing") {
     playSound(seat === null || next.result?.places[seat] === 1 ? "win" : "lose");
     return;
   }
+  if (previous.game.ply === next.game.ply) return;
+  // Bida tự phát tiếng theo từng va chạm trong lúc chiếu cú đánh.
+  if (next.gameId === "billiards") return;
   if (next.gameId === "ludo") {
     const before = previous.game.view as LudoView;
     const after = next.game.view as LudoView;

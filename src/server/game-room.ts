@@ -256,6 +256,9 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
       return;
     }
 
+    // Ván đã ngã ngũ, chỉ đang chờ chiếu nốt nước cuối: rời lúc này không đổi kết quả.
+    if (this.concludeIfOver()) return this.vacate(playerId);
+
     seat.forfeited = true;
     const remaining = this.seats.filter((s) => s && !s.forfeited);
     if (remaining.length === 1 || remaining.every((s) => s!.isBot)) {
@@ -454,14 +457,28 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
       throw error;
     }
     this.ply++;
-    const result = this.game.result(this.gameState);
-    if (result) {
-      void this.finish(this.demoteForfeited(result.places), "finished");
-    } else {
+    const settleMs = this.settleMs();
+    if (this.game.result(this.gameState) && settleMs > 0) {
+      clearTimeout(this.turnTimer);
+      this.turnEndsAt = null;
+      this.turnTimer = setTimeout(() => this.concludeIfOver(), settleMs);
+      this.sync();
+    } else if (!this.concludeIfOver()) {
       this.beginTurn();
       this.sync();
     }
     return null;
+  }
+
+  private settleMs(): number {
+    return this.game.settleMs?.(this.gameState) ?? 0;
+  }
+
+  private concludeIfOver(): boolean {
+    const result = this.game.result(this.gameState);
+    if (!result) return false;
+    void this.finish(this.demoteForfeited(result.places), "finished");
+    return true;
   }
 
   /** Người bỏ cuộc luôn xếp sau người ở lại, dù máy đánh thay có về trước. */
@@ -471,7 +488,8 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
     return keys.map((own) => 1 + keys.filter((other) => other < own).length);
   }
 
-  private beginTurn(): void {
+  /** `settleMs`: chờ trình duyệt chiếu xong nước vừa đi rồi mới tính giờ. */
+  private beginTurn(settleMs = this.settleMs()): void {
     clearTimeout(this.turnTimer);
     const seat = this.game.currentSeat(this.gameState);
     if (seat === null) return;
@@ -480,17 +498,20 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
 
     if (player.isBot || player.away || player.forfeited) {
       this.turnEndsAt = null;
-      const delay = 550 + randomInt(500);
+      const delay = settleMs + 550 + randomInt(500);
       this.turnTimer = setTimeout(() => void this.playAsBot(seat, ply), delay);
       return;
     }
     const total = this.game.turnSeconds * 1000;
-    this.turnEndsAt = Date.now() + total;
-    this.turnTimer = setTimeout(() => {
-      player.missedTurns++;
-      if (player.missedTurns >= MISSED_TURNS_UNTIL_AWAY) player.away = true;
-      void this.playAsBot(seat, ply);
-    }, total + TURN_GRACE_MS);
+    this.turnEndsAt = Date.now() + settleMs + total;
+    this.turnTimer = setTimeout(
+      () => {
+        player.missedTurns++;
+        if (player.missedTurns >= MISSED_TURNS_UNTIL_AWAY) player.away = true;
+        void this.playAsBot(seat, ply);
+      },
+      settleMs + total + TURN_GRACE_MS,
+    );
   }
 
   /** Trạng thái của người đang tới lượt vừa đổi (vào lại, rời đi) thì đặt lại đồng hồ. */
@@ -500,7 +521,7 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
     const automated = player.isBot || player.away || player.forfeited;
     // Đang chạy đồng hồ của người thật thì giữ nguyên — F5 không được cộng thêm giờ.
     if (!automated && this.turnEndsAt !== null) return;
-    this.beginTurn();
+    this.beginTurn(0);
   }
 
   private async playAsBot(seat: number, ply: number): Promise<void> {

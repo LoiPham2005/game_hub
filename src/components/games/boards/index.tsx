@@ -18,4 +18,7 @@ export const GAME_BOARDS: Record<GameId, AnyBoard> = {
   caro: erase(dynamic(() => import("./caro-board").then((m) => m.CaroBoard))),
   ludo: erase(dynamic(() => import("./ludo-board").then((m) => m.LudoBoard))),
   tienlen: erase(dynamic(() => import("./tienlen-table").then((m) => m.TienLenTable))),
+  chess: erase(dynamic(() => import("./chess-board").then((m) => m.ChessBoard))),
+  xiangqi: erase(dynamic(() => import("./xiangqi-board").then((m) => m.XiangqiBoard))),
+  billiards: erase(dynamic(() => import("./billiards-table").then((m) => m.BilliardsTable))),
 };

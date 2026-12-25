@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { Children, cloneElement, isValidElement, type ReactNode } from "react";
+import { Children, Fragment, cloneElement, isValidElement, type ReactNode } from "react";
 import { LogoMark } from "@/components/layout/logo";
 import { GAMES, type GameId } from "@/games/catalog";
 import { GAME_LOOKS } from "./game-art";
@@ -36,7 +36,7 @@ export function printableName(name: string): string {
 }
 
 /**
- * Thay component bằng thẻ mà nó trả về. Bộ vẽ ảnh báo lỗi khi gặp component nằm trong `<svg>`;
+ * Thay component và `<>` bằng thẻ bên trong. Bộ vẽ ảnh báo lỗi khi gặp chúng trong `<svg>`;
  * tranh game chỉ là hàm thuần, không dùng hook, nên gọi thẳng được.
  */
 function expand(node: ReactNode): ReactNode {
@@ -44,7 +44,8 @@ function expand(node: ReactNode): ReactNode {
   if (typeof node.type === "function") {
     return expand((node.type as (props: unknown) => ReactNode)(node.props));
   }
-  const children = Children.toArray(node.props.children).map(expand);
+  const children = Children.toArray(node.props.children).flatMap(expand);
+  if ((node.type as unknown) === Fragment) return children;
   return children.length ? cloneElement(node, undefined, ...children) : node;
 }
 

@@ -1,5 +1,7 @@
 import { Client, type Room } from "@colyseus/sdk";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { chooseBilliardsMove } from "@/games/billiards/bot";
+import type { BilliardsView } from "@/games/billiards/game";
 import type { TienLenView } from "@/games/tienlen/game";
 import type { CaroView } from "@/games/caro/game";
 import { CLOSE_REPLACED, PRESENCE_ROOM_ID, type RoomSnapshot } from "@/games/protocol";
@@ -69,9 +71,9 @@ async function join(roomId: string, id: string) {
   return player;
 }
 
-/** Hai người vào phòng caro và bắt đầu. */
-async function startCaro() {
-  const roomId = await createRoom({ gameId: "caro", mode: "custom" });
+/** Hai người vào phòng và bắt đầu. */
+async function startGame(gameId = "caro") {
+  const roomId = await createRoom({ gameId, mode: "custom" });
   const host = await join(roomId, "an");
   const guest = await join(roomId, "binh");
   guest.room.send("ready", { ready: true });
@@ -137,7 +139,7 @@ describe("game room", () => {
 
   it("plays a rated caro game to the end and records it", async () => {
     record.mockResolvedValue([16, -16]);
-    const { host, guest } = await startCaro();
+    const { host, guest } = await startGame();
 
     guest.move({ cell: 0 });
     await vi.waitFor(() => expect(guest.errors).toEqual(["notYourTurn"]));
@@ -162,9 +164,34 @@ describe("game room", () => {
     });
   });
 
+  it("waits for the balls to stop before the next turn and the final result", async () => {
+    record.mockResolvedValue([0, 0]);
+    const { host, guest } = await startGame("billiards");
+    const players = [host, guest];
+    const over = (s: RoomSnapshot) => s.game!.turnSeat === null;
+    while (!over(host.snapshot)) {
+      const { game } = host.snapshot;
+      const view = game!.view as BilliardsView;
+      if (view.lastShot) {
+        // Đồng hồ cộng thêm quãng bi lăn (trừ chút trễ của máy chạy test).
+        expect(game!.turnMsLeft! - game!.turnMsTotal).toBeGreaterThan(view.lastShot.durationMs);
+      }
+      players[view.turn]!.move(chooseBilliardsMove(view, "medium", Math.random));
+      await Promise.all(players.map((p) => p.until((s) => s.game!.ply > game!.ply)));
+    }
+    expect(host.snapshot).toMatchObject({ status: "playing", result: null });
+
+    // Người thua thoát ngay lúc bi còn lăn: vẫn là thua đủ ván, không phải bỏ cuộc.
+    const { winner } = host.snapshot.game!.view as BilliardsView;
+    await players[1 - winner!]!.room.leave(true);
+    const final = await players[winner!]!.until((s) => s.status === "finished");
+    expect(final.result).toMatchObject({ reason: "finished" });
+    expect(final.result!.places[winner!]).toBe(1);
+  }, 20_000);
+
   it("keeps a room score by player across rounds, seats and reloads", async () => {
     record.mockResolvedValue([0, 0]);
-    const { roomId, host, guest } = await startCaro();
+    const { roomId, host, guest } = await startGame();
     const scores = (s: RoomSnapshot) =>
       Object.fromEntries(s.seats.flatMap((p) => (p ? [[p.name, [p.wins, p.streak]]] : [])));
     /** `winner` đi năm quân thẳng hàng, người kia đi rải rác. */
@@ -280,7 +307,7 @@ describe("game room", () => {
       const [first, second] = [await goOnline("binh"), await goOnline("binh")];
       await first.room.leave();
       expect(await statusOf("binh")).toEqual({ status: "online", gameId: null });
-      const { guest } = await startCaro();
+      const { guest } = await startGame();
       await vi.waitFor(async () =>
         expect(await statusOf("binh")).toEqual({ status: "playing", gameId: "caro" }),
       );
@@ -334,7 +361,7 @@ describe("game room", () => {
   });
 
   it("gives the seat back on reload and closes the older tab", async () => {
-    const { roomId, host } = await startCaro();
+    const { roomId, host } = await startGame();
     host.move({ cell: 100 });
     const renamed = await signTicket({ ...user("an"), name: "An mới", avatar: "dragon" });
     const again = new Player(await new Client(BASE).joinById(roomId, { ticket: renamed }));
@@ -347,7 +374,7 @@ describe("game room", () => {
   });
 
   it("keeps the seat of a dropped player but forfeits a player who leaves", async () => {
-    const { roomId, host, guest } = await startCaro();
+    const { roomId, host, guest } = await startGame();
     void guest.room.leave(false);
     await host.until((s) => s.seats[1]?.connected === false && s.status === "playing");
     const back = await join(roomId, "binh");

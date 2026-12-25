@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-type Sound = "place" | "roll" | "kick" | "turn" | "win" | "lose";
+type Sound = "place" | "roll" | "kick" | "turn" | "win" | "lose" | "ball" | "rail" | "pocket";
 
 /** [tần số Hz, bắt đầu s, dài s] — tổng hợp bằng WebAudio, không cần tệp âm thanh. */
 const NOTES: Record<Sound, [number, number, number][]> = {
@@ -15,6 +15,12 @@ const NOTES: Record<Sound, [number, number, number][]> = {
   kick: [
     [240, 0, 0.08],
     [120, 0.08, 0.16],
+  ],
+  ball: [[1500, 0, 0.03]],
+  rail: [[170, 0, 0.06]],
+  pocket: [
+    [260, 0, 0.07],
+    [130, 0.06, 0.12],
   ],
   turn: [
     [660, 0, 0.09],
@@ -64,7 +70,8 @@ export function useMuted(): boolean {
   );
 }
 
-export function playSound(sound: Sound): void {
+/** `volume`: 0 tới 1. */
+export function playSound(sound: Sound, volume = 1): void {
   if (isMuted()) return;
   context ??= new AudioContext();
   // Trình duyệt chỉ cho phát sau khi người dùng đã chạm vào trang.
@@ -77,7 +84,7 @@ export function playSound(sound: Sound): void {
     const at = context.currentTime + start;
     oscillator.type = "triangle";
     oscillator.frequency.value = frequency;
-    gain.gain.setValueAtTime(0.16, at);
+    gain.gain.setValueAtTime(0.16 * volume, at);
     gain.gain.exponentialRampToValueAtTime(0.001, at + length);
     oscillator.connect(gain).connect(context.destination);
     oscillator.start(at);

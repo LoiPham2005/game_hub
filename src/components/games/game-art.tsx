@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { GameId } from "@/games/catalog";
 import { cn } from "@/lib/cn";
+import { ChessPiece } from "./chess-pieces";
 
 type GameLook = {
   /** Màu hộp game. */
@@ -18,6 +19,9 @@ export const GAME_LOOKS: Record<GameId, GameLook> = {
   caro: { color: "#1d4ea8", edge: "#143a80", ink: "#ffffff", Art: CaroArt },
   ludo: { color: "#f3b21b", edge: "#c98f0c", ink: "#221803", Art: LudoArt },
   tienlen: { color: "#b92c22", edge: "#851b13", ink: "#ffffff", Art: TienLenArt },
+  chess: { color: "#6a4ba3", edge: "#4c3379", ink: "#ffffff", Art: ChessArt },
+  xiangqi: { color: "#b9682a", edge: "#8a4a19", ink: "#ffffff", Art: XiangqiArt },
+  billiards: { color: "#128079", edge: "#0a5a55", ink: "#ffffff", Art: BilliardsArt },
 };
 
 export function gameStyle(gameId: GameId): CSSProperties {
@@ -188,6 +192,131 @@ function TienLenArt() {
           </g>
         </g>
       ))}
+    </g>
+  );
+}
+
+function ChessArt() {
+  const cell = 86;
+  return (
+    <g>
+      <g transform="translate(-20 84) rotate(-7)">
+        {Array.from({ length: 24 }, (_, i) => {
+          const [row, col] = [Math.floor(i / 6), i % 6];
+          return (
+            <rect
+              key={i}
+              x={col * cell}
+              y={row * cell}
+              width={cell}
+              height={cell}
+              fill={(row + col) % 2 ? "#8d72c0" : "#f1ebdf"}
+            />
+          );
+        })}
+      </g>
+      <g transform="translate(212 6) scale(3.2)">
+        <ChessPiece letter="q" />
+      </g>
+      <g transform="translate(66 34) scale(4.4)">
+        <ChessPiece letter="K" />
+      </g>
+      <g transform="translate(230 146) scale(3)">
+        <ChessPiece letter="P" />
+      </g>
+    </g>
+  );
+}
+
+/** Chữ trên quân cờ vẽ bằng nét, trong khung 100 × 100. */
+const XIANGQI_STROKES = {
+  general:
+    "M27 6L22 18M14 20V88M14 20H42V48H14M14 58H42V84H14M66 6V96M50 28V76M50 28H84V70Q84 76 76 74",
+  chariot: "M16 16H84M26 32H74V64H26ZM26 48H74M10 80H90M50 4V97",
+  horse:
+    "M24 8V58M24 8H80M24 25H76M24 41H76M51 8V58M24 58H84Q84 92 70 92L62 88M16 70L9 88M34 70L35 85M50 69L54 82M66 68L71 78",
+};
+
+function XiangqiDisc({
+  x,
+  y,
+  r,
+  color,
+  strokes,
+}: {
+  x: number;
+  y: number;
+  r: number;
+  color: string;
+  strokes: string;
+}) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <circle cy={r * 0.12} r={r} fill="#6b3d16" />
+      <circle r={r} fill="#f7dfae" />
+      <circle r={r * 0.84} fill="none" stroke={color} strokeWidth={r * 0.05} />
+      <g transform={`scale(${r * 0.0112}) translate(-50 -50)`}>
+        <path
+          d={strokes}
+          fill="none"
+          stroke={color}
+          strokeWidth="8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </g>
+    </g>
+  );
+}
+
+function XiangqiArt() {
+  return (
+    <g>
+      <g transform="rotate(6 200 150)">
+        <rect x="-60" y="-60" width="520" height="420" fill="#e9b872" />
+        <path
+          d="M-60 28H460M-60 116H460M-60 204H460M-60 292H460M24 -60V360M112 -60V360M200 -60V360M288 -60V360M376 -60V360M112 116L288 292M288 116L112 292"
+          fill="none"
+          stroke="#8a4a19"
+          strokeWidth="4"
+        />
+      </g>
+      <XiangqiDisc x={284} y={86} r={50} color="#22201d" strokes={XIANGQI_STROKES.horse} />
+      <XiangqiDisc x={152} y={138} r={80} color="#c4241b" strokes={XIANGQI_STROKES.general} />
+      <XiangqiDisc x={282} y={222} r={54} color="#c4241b" strokes={XIANGQI_STROKES.chariot} />
+    </g>
+  );
+}
+
+function BilliardsArt() {
+  const balls = [
+    { x: 262, y: 74, color: "#f4bd1a" },
+    { x: 308, y: 148, color: "#2458c5", striped: true },
+    { x: 222, y: 150, color: "#1b1b20" },
+    { x: 264, y: 226, color: "#d8342c", striped: true },
+  ];
+  return (
+    <g>
+      <circle cx="372" cy="22" r="58" fill="#0a3b38" />
+      <path d="M-30 262L70 196" stroke="#4a2a12" strokeWidth="19" strokeLinecap="round" />
+      <path d="M-30 262L64 200" stroke="#e5b877" strokeWidth="13" />
+      <path d="M58 204L72 195" stroke="#3d8bd4" strokeWidth="14" />
+      {balls.map(({ x, y, color, striped }) => (
+        <g key={x} transform={`translate(${x} ${y})`}>
+          <circle cx="5" cy="9" r="42" fill="#0a5a55" />
+          <circle r="42" fill={striped ? "#fffdf6" : color} />
+          {striped && <path d="M-33 -26A42 42 0 0 0 -33 26H33A42 42 0 0 0 33 -26Z" fill={color} />}
+          <circle r="20" fill="#fffdf6" />
+          {color === "#1b1b20" && (
+            <g fill="none" stroke="#1b1b20" strokeWidth="5">
+              <circle cy="-6" r="5.5" />
+              <circle cy="6.500" r="7" />
+            </g>
+          )}
+        </g>
+      ))}
+      <circle cx="117" cy="177" r="42" fill="#0a5a55" />
+      <circle cx="112" cy="168" r="42" fill="#fffdf6" />
     </g>
   );
 }

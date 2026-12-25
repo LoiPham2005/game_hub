@@ -1,8 +1,11 @@
+import { billiards } from "./billiards/game";
 import { caro } from "./caro/game";
 import type { GameId } from "./catalog";
+import { chess } from "./chess/game";
 import { ludo } from "./ludo/game";
 import { tienlen } from "./tienlen/game";
 import type { AnyGame, GameDefinition } from "./types";
+import { xiangqi } from "./xiangqi/game";
 
 /**
  * Xoá kiểu riêng của từng game để phòng chơi xử lý chung. An toàn vì state/move của một
@@ -16,4 +19,7 @@ export const GAME_REGISTRY: Record<GameId, AnyGame> = {
   caro: erase(caro),
   ludo: erase(ludo),
   tienlen: erase(tienlen),
+  chess: erase(chess),
+  xiangqi: erase(xiangqi),
+  billiards: erase(billiards),
 };

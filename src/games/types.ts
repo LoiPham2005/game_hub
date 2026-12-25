@@ -49,6 +49,8 @@ export interface GameDefinition<State, Move, View, Options> {
   viewFor(state: State, seat: number | null): View;
   chooseMove(input: { state: State; seat: number; level: BotLevel; rng: Rng }): Move;
   result(state: State): GameResult | null;
+  /** Số ms trình duyệt cần để chiếu xong nước vừa rồi; lượt sau và kết quả ván chờ hết quãng này. */
+  settleMs?(state: State): number;
 }
 
 export type AnyGame = GameDefinition<unknown, unknown, unknown, unknown>;

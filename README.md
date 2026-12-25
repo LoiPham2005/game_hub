@@ -1,6 +1,7 @@
 # Góc Chơi (game_hub)
 
-Web chơi game nhiều người: **caro** (2 người), **cờ cá ngựa** và **tiến lên miền Nam** (2–4 người).
+Web chơi game nhiều người: **caro**, **cờ vua**, **cờ tướng**, **bida 8 bi** (2 người), **cờ cá ngựa** và
+**tiến lên miền Nam** (2–4 người).
 Chơi với người, với máy ba mức, hoặc trộn cả hai trong một phòng. Khách vào chơi không cần tài
 khoản; ván giữa các tài khoản đã đăng nhập thì tính điểm xếp hạng.
 
@@ -112,6 +113,14 @@ lượt liền thì máy đánh hộ tới khi người chơi quay lại.
 
 Kệ game ở trang chủ, sảnh, phòng, chat, xếp hạng, API tự nhận game mới. Thiếu bước 1–3 thì
 TypeScript báo đỏ; thiếu nhãn `options` thì không, nhớ mở sảnh xem lại.
+
+Cờ vua và cờ tướng dùng chung bộ tìm nước `src/games/board-search.ts` và bàn `boards/piece-board.tsx`; mỗi
+môn chỉ viết `position.ts` (sinh nước đi, chấm điểm). Sửa luật đi quân thì chạy `board-games.test.ts`: nó
+đếm số thế cờ và so với con số chuẩn.
+
+Bida: server tính cú đánh, trình duyệt chạy lại cùng `billiards/physics.ts` để chiếu. File đó chỉ được dùng
+`+ - * /` và `Math.sqrt`, không thì hai bên lệch nhau. Game có nước đi cần thời gian chiếu thì khai báo
+`settleMs`; phòng sẽ chờ hết quãng đó mới tính giờ lượt sau và báo kết quả.
 
 **Link mời**: gửi link phòng qua Zalo, Messenger… thì hiện ảnh kèm tên chủ phòng (`opengraph-image.tsx`
 ở từng trang, vẽ bằng `components/games/share-image.tsx`). Cần đặt `APP_URL` đúng tên miền thật, nếu không

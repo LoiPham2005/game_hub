@@ -1,5 +1,5 @@
 /** Thông tin game an toàn cho trình duyệt — không kéo theo luật và bot vào bundle. */
-export const GAME_IDS = ["caro", "ludo", "tienlen"] as const;
+export const GAME_IDS = ["caro", "ludo", "tienlen", "chess", "xiangqi", "billiards"] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
 export type GameOptionField = {
@@ -32,6 +32,9 @@ export const GAME_CATALOG: Record<GameId, GameInfo> = {
     options: [{ key: "pieceCount", values: [2, 4], defaultValue: 2 }],
   },
   tienlen: { id: "tienlen", minPlayers: 2, maxPlayers: 4, minutes: 5, options: [] },
+  chess: { id: "chess", minPlayers: 2, maxPlayers: 2, minutes: 20, options: [] },
+  xiangqi: { id: "xiangqi", minPlayers: 2, maxPlayers: 2, minutes: 20, options: [] },
+  billiards: { id: "billiards", minPlayers: 2, maxPlayers: 2, minutes: 10, options: [] },
 };
 
 export const GAMES: readonly GameInfo[] = GAME_IDS.map((id) => GAME_CATALOG[id]);

@@ -2,12 +2,18 @@
   "names": {
     "caro": "Caro",
     "ludo": "Cờ cá ngựa",
-    "tienlen": "Tiến lên"
+    "tienlen": "Tiến lên",
+    "chess": "Cờ vua",
+    "xiangqi": "Cờ tướng",
+    "billiards": "Bida 8 bi"
   },
   "taglines": {
     "caro": "Năm quân thẳng hàng là thắng",
     "ludo": "Đổ xúc xắc, đá ngựa, về chuồng",
-    "tienlen": "Tiến lên miền Nam, hết bài trước là nhất"
+    "tienlen": "Tiến lên miền Nam, hết bài trước là nhất",
+    "chess": "Chiếu hết vua đối phương là thắng",
+    "xiangqi": "Xe, pháo, mã sang sông bắt tướng",
+    "billiards": "Dọn hết bi của mình rồi hạ số 8"
   },
   "home": {
     "title": "Rủ bạn vào chơi, hoặc đấu với máy",
@@ -89,6 +95,27 @@
       "2": "Đánh lẻ, đôi, ba lá, sảnh từ 3 lá, đôi thông. Chặn bằng bộ cùng loại lớn hơn.",
       "3": "Ba đôi thông hoặc tứ quý chặt được một lá 2. Tứ quý hoặc bốn đôi thông chặt được đôi 2.",
       "4": "Đã bỏ lượt thì chờ hết vòng. Chưa có luật tới trắng và phạt thối 2."
+    },
+    "chess": {
+      "1": "Quân trắng đi trước, mỗi ván mới hai bên đổi màu quân.",
+      "2": "Chiếu hết vua là thắng. Bấm vào quân để xem các ô đi được.",
+      "3": "Đủ luật nhập thành, bắt tốt qua đường và phong cấp.",
+      "4": "Hoà khi hết nước đi mà không bị chiếu, một thế lặp 3 lần, hoặc 50 nước liền không ăn quân, không đi tốt.",
+      "5": "Mỗi nước có 60 giây."
+    },
+    "xiangqi": {
+      "1": "Quân đỏ đi trước, mỗi ván mới hai bên đổi màu quân.",
+      "2": "Chiếu bí tướng là thắng. Bên hết nước đi cũng thua, dù không bị chiếu.",
+      "3": "Hai tướng không được nhìn thẳng mặt nhau.",
+      "4": "Chiếu mãi để lặp thế 3 lần thì thua; lặp mà không phải chiếu mãi thì hoà. 60 nước liền không ăn quân cũng hoà.",
+      "5": "Mỗi nước có 60 giây."
+    },
+    "billiards": {
+      "1": "Sau cú phá, ai đưa bi vào lỗ hợp lệ trước thì nhận nhóm đó: bi trơn 1–7 hoặc bi sọc 9–15.",
+      "2": "Đưa được bi của mình vào lỗ thì đánh tiếp. Hết bi của mình thì đánh số 8, vào là thắng.",
+      "3": "Số 8 vào lỗ khi chưa dọn hết bi, hoặc vào trong cú phạm lỗi, là thua.",
+      "4": "Lỗi: bi cái rơi lỗ, không chạm bi nào, chạm sai bi trước, hoặc sau khi chạm không có bi nào vào lỗ hay chạm băng. Đối thủ được đặt bi cái ở bất kỳ đâu.",
+      "5": "Mỗi cú có 45 giây."
     }
   },
   "friends": {
@@ -212,6 +239,77 @@
     "hand": "Bài của bạn",
     "table": "Bài trên chiếu",
     "lastPlace": "Hạng {place}, còn {count} lá"
+  },
+  "chess": {
+    "board": "Bàn cờ vua",
+    "cell": "{cell}, {piece}",
+    "empty": "trống",
+    "check": "Chiếu!",
+    "promote": "Phong tốt thành",
+    "captured": "Quân đã ăn",
+    "white": "quân trắng",
+    "black": "quân đen",
+    "pieces": {
+      "p": "tốt",
+      "n": "mã",
+      "b": "tượng",
+      "r": "xe",
+      "q": "hậu",
+      "k": "vua"
+    },
+    "endings": {
+      "checkmate": "Chiếu hết",
+      "stalemate": "Hết nước đi mà không bị chiếu",
+      "repetition": "Một thế lặp lại 3 lần",
+      "quiet": "50 nước liền không ăn quân, không đi tốt",
+      "material": "Không bên nào đủ quân để chiếu hết"
+    }
+  },
+  "xiangqi": {
+    "board": "Bàn cờ tướng",
+    "cell": "Hàng {row}, cột {col}, {piece}",
+    "red": "quân đỏ",
+    "black": "quân đen",
+    "pieces": {
+      "k": "tướng",
+      "a": "sĩ",
+      "b": "tượng",
+      "n": "mã",
+      "r": "xe",
+      "c": "pháo",
+      "p": "tốt"
+    },
+    "endings": {
+      "checkmate": "Chiếu bí",
+      "stalemate": "Hết nước đi",
+      "perpetual": "Chiếu mãi nên bị xử thua",
+      "repetition": "Một thế lặp lại 3 lần",
+      "quiet": "60 nước liền không ăn quân"
+    }
+  },
+  "billiards": {
+    "table": "Bàn bida. Phím mũi tên để xoay hướng ngắm.",
+    "shoot": "Đánh",
+    "power": "Lực",
+    "spin": "Đánh vào",
+    "draw": "Kéo",
+    "center": "Giữa",
+    "follow": "Đẩy",
+    "turnLeft": "Xoay ngắm sang trái",
+    "turnRight": "Xoay ngắm sang phải",
+    "solids": "Bi trơn",
+    "stripes": "Bi sọc",
+    "open": "Chưa chia bi",
+    "aim": "Kéo trên bàn để ngắm",
+    "place": "Kéo bi trắng để đặt chỗ, rồi ngắm",
+    "yours": "Đánh bi {balls}",
+    "waiting": "{name} đang ngắm",
+    "fouls": {
+      "scratch": "{name} làm bi cái rơi lỗ",
+      "noHit": "{name} không chạm bi nào",
+      "wrongBall": "{name} chạm sai bi trước",
+      "noRail": "{name} đánh không có bi nào chạm băng"
+    }
   },
   "moveErrors": {
     "notYourTurn": "Chưa tới lượt bạn",

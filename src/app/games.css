@@ -157,6 +157,264 @@
   }
 }
 
+/* --- Cờ vua, cờ tướng: bàn có quân để đi --------------------------------------------- */
+
+.board-frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  width: 100%;
+  max-width: var(--board-width);
+  min-width: 18rem;
+  margin-inline: auto;
+}
+.board-frame:has(.chess-board) {
+  --board-width: min(40rem, calc(100dvh - 17rem));
+}
+.board-frame:has(.xiangqi-board) {
+  --board-width: min(38rem, calc((100dvh - 17rem) * 0.9));
+}
+.piece-board {
+  position: relative;
+}
+.piece-grid {
+  position: relative;
+  display: grid;
+}
+.piece-grid button {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: default;
+  touch-action: manipulation;
+}
+.piece-grid button[data-movable="true"],
+.piece-grid button[data-target="true"] {
+  cursor: pointer;
+}
+.piece-grid button:focus-visible {
+  z-index: 2;
+  outline: 3px solid #1a2230;
+  outline-offset: -3px;
+}
+.piece-grid .piece {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.piece-grid .piece[style] {
+  z-index: 3;
+  animation: slide-piece 0.2s ease-out;
+}
+@keyframes slide-piece {
+  from {
+    transform: translate(var(--slide-x), var(--slide-y));
+  }
+}
+/* Ô đến được: chấm tròn, hoặc vòng quanh quân ăn được. */
+.piece-grid button[data-target="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 35%;
+  z-index: 2;
+  border-radius: 50%;
+  background: #1f8f4e;
+  pointer-events: none;
+}
+.piece-grid button[data-target="true"][data-piece]::after {
+  inset: 3%;
+  background: none;
+  border: 4px solid #1f8f4e;
+}
+
+.chess-board {
+  overflow: hidden;
+  border-radius: 6px;
+}
+.chess-board .light {
+  background: #f1ebdf;
+}
+.chess-board .dark {
+  background: #9a83c4;
+}
+.chess-board button[data-last="true"] {
+  background: #f3d774;
+}
+.chess-board button[aria-pressed="true"] {
+  background: #a5d68f;
+}
+.chess-board button[data-check="true"] {
+  background: #ee7a6b;
+}
+.chess-board .piece {
+  padding: 5%;
+}
+
+.xiangqi-board {
+  border-radius: 6px;
+  background: #ecc181;
+}
+
+.xiangqi-board .piece {
+  container-type: inline-size;
+  padding: 4%;
+}
+.xiangqi-icon {
+  container-type: inline-size;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+}
+.disc {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #f9e6bd;
+  color: #22201d;
+  box-shadow:
+    inset 0 0 0 1px #8a4a19,
+    0 2px 0 #8a4a19;
+  font-family: "Kaiti SC", "STKaiti", "KaiTi", "Noto Serif CJK SC", "Songti SC", serif;
+  font-size: 60cqw;
+  font-weight: 700;
+  line-height: 1;
+}
+.disc[data-side="red"] {
+  color: #c4241b;
+}
+.xiangqi-board button[data-last="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #2458c5;
+  opacity: 0.35;
+}
+.xiangqi-board button[aria-pressed="true"] .disc {
+  background: #c9ecb8;
+}
+.xiangqi-board button[data-check="true"] .disc {
+  background: #ffb3a6;
+}
+
+/* --- Bida ---------------------------------------------------------------------------- */
+
+.board-frame.billiards {
+  --board-width: 52rem;
+}
+.billiards-table {
+  display: block;
+  width: 100%;
+  max-height: calc(100dvh - 20rem);
+  min-height: 12rem;
+  border-radius: 10px;
+}
+.billiards-table[data-aiming="true"] {
+  cursor: crosshair;
+  touch-action: none;
+}
+.billiards-table:focus-visible {
+  outline: 3px solid var(--primary-color);
+  outline-offset: 2px;
+}
+.billiards-table text {
+  user-select: none;
+}
+.cue-halo {
+  cursor: grab;
+}
+.shot-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.shot-controls:disabled {
+  opacity: 0.5;
+}
+.shot-controls .power {
+  display: flex;
+  flex: 1 1 14rem;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.shot-controls input {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: 2rem;
+  accent-color: var(--primary-color);
+}
+.shot-controls .spin {
+  display: flex;
+  padding: 0.25rem;
+  border-radius: var(--radius-md);
+  background: var(--surface-hover);
+}
+.shot-controls .spin button {
+  min-height: 2.25rem;
+  padding-inline: 0.75rem;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.shot-controls .spin button[aria-pressed="true"] {
+  background: var(--surface-color);
+  color: var(--primary-color);
+}
+
+/* Điện thoại: bàn đứng, nút đánh nằm ngay bên phải để không phải cuộn trang giữa ngắm và đánh. */
+.billiards[data-upright="true"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.billiards[data-upright="true"]:has(.shot-controls) {
+  grid-template-columns: minmax(0, 1fr) 4.5rem;
+}
+.billiards[data-upright="true"] > :not(.billiards-table, .shot-controls) {
+  grid-column: 1 / -1;
+}
+.billiards[data-upright="true"] .billiards-table {
+  max-height: 62dvh;
+}
+.billiards[data-upright="true"] .shot-controls {
+  grid-column: 2;
+  grid-row: 2;
+  flex-flow: column nowrap;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+.billiards[data-upright="true"] .power {
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  gap: 0.25rem;
+}
+.billiards[data-upright="true"] .power input {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 2.5rem;
+  height: auto;
+}
+.billiards[data-upright="true"] .spin {
+  flex-direction: column;
+}
+.billiards[data-upright="true"] .spin button {
+  min-height: 2rem;
+  padding-inline: 0;
+}
+
 /* --- Cá ngựa ------------------------------------------------------------------ */
 
 .ludo-board {
@@ -342,6 +600,7 @@
   .caro-board svg *,
   .die,
   .pile > .card-row,
+  .piece-grid .piece,
   .ludo-piece .halo {
     animation: none !important;
     transition: none !important;

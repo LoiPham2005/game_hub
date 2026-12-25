@@ -162,7 +162,7 @@ function TurnClock({ game }: { game: RoomSnapshot["game"] }) {
         key={`${game.ply}-${game.turnMsLeft}`}
         style={
           {
-            "--from": game.turnMsLeft / game.turnMsTotal,
+            "--from": Math.min(1, game.turnMsLeft / game.turnMsTotal),
             animationDuration: `${game.turnMsLeft}ms`,
           } as CSSProperties
         }

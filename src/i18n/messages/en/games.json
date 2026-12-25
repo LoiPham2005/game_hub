@@ -2,12 +2,18 @@
   "names": {
     "caro": "Caro",
     "ludo": "Horse race",
-    "tienlen": "Tien len"
+    "tienlen": "Tien len",
+    "chess": "Chess",
+    "xiangqi": "Chinese chess",
+    "billiards": "8-ball pool"
   },
   "taglines": {
     "caro": "Five in a row wins",
     "ludo": "Roll, kick horses, get home",
-    "tienlen": "Southern rules, first to empty their hand wins"
+    "tienlen": "Southern rules, first to empty their hand wins",
+    "chess": "Checkmate the enemy king to win",
+    "xiangqi": "Send chariot, cannon and horse across the river",
+    "billiards": "Clear your balls, then sink the 8"
   },
   "home": {
     "title": "Play with friends, or against the computer",
@@ -89,6 +95,27 @@
       "2": "Play singles, pairs, triples, straights of 3 or more, or consecutive pairs. Beat them with a higher set of the same type.",
       "3": "Three consecutive pairs or four of a kind beat a single 2. Four of a kind or four consecutive pairs beat a pair of 2s.",
       "4": "Once you pass, wait for the next round. Instant wins and penalties for leftover 2s are not included."
+    },
+    "chess": {
+      "1": "White moves first. Players swap colours every new game.",
+      "2": "Checkmate wins. Tap a piece to see where it can go.",
+      "3": "Castling, en passant and promotion are all supported.",
+      "4": "It is a draw on stalemate, when a position occurs 3 times, or after 50 moves without a capture or pawn move.",
+      "5": "Each move has 60 seconds."
+    },
+    "xiangqi": {
+      "1": "Red moves first. Players swap colours every new game.",
+      "2": "Checkmate wins. A side with no legal move loses, even if not in check.",
+      "3": "The two generals may never face each other on an open file.",
+      "4": "Checking forever until a position occurs 3 times loses; any other threefold repetition is a draw. So are 60 moves without a capture.",
+      "5": "Each move has 60 seconds."
+    },
+    "billiards": {
+      "1": "After the break, the first legally potted ball decides your group: solids 1–7 or stripes 9–15.",
+      "2": "Pot one of your balls and you shoot again. Once they are gone, pot the 8 to win.",
+      "3": "Potting the 8 early, or on a foul, loses the game.",
+      "4": "Fouls: potting the cue ball, hitting nothing, hitting the wrong ball first, or no ball potted or reaching a cushion after contact. Your opponent then places the cue ball anywhere.",
+      "5": "Each shot has 45 seconds."
     }
   },
   "friends": {
@@ -212,6 +239,77 @@
     "hand": "Your hand",
     "table": "Cards on the table",
     "lastPlace": "Place {place}, {count} left"
+  },
+  "chess": {
+    "board": "Chess board",
+    "cell": "{cell}, {piece}",
+    "empty": "empty",
+    "check": "Check!",
+    "promote": "Promote pawn to",
+    "captured": "Captured pieces",
+    "white": "white",
+    "black": "black",
+    "pieces": {
+      "p": "pawn",
+      "n": "knight",
+      "b": "bishop",
+      "r": "rook",
+      "q": "queen",
+      "k": "king"
+    },
+    "endings": {
+      "checkmate": "Checkmate",
+      "stalemate": "Stalemate",
+      "repetition": "Same position 3 times",
+      "quiet": "50 moves without a capture or pawn move",
+      "material": "Neither side can checkmate"
+    }
+  },
+  "xiangqi": {
+    "board": "Chinese chess board",
+    "cell": "Row {row}, column {col}, {piece}",
+    "red": "red",
+    "black": "black",
+    "pieces": {
+      "k": "general",
+      "a": "advisor",
+      "b": "elephant",
+      "n": "horse",
+      "r": "chariot",
+      "c": "cannon",
+      "p": "soldier"
+    },
+    "endings": {
+      "checkmate": "Checkmate",
+      "stalemate": "No legal move",
+      "perpetual": "Lost by endless checking",
+      "repetition": "Same position 3 times",
+      "quiet": "60 moves without a capture"
+    }
+  },
+  "billiards": {
+    "table": "Pool table. Use the arrow keys to turn your aim.",
+    "shoot": "Shoot",
+    "power": "Power",
+    "spin": "Hit",
+    "draw": "Draw",
+    "center": "Center",
+    "follow": "Follow",
+    "turnLeft": "Turn aim left",
+    "turnRight": "Turn aim right",
+    "solids": "Solids",
+    "stripes": "Stripes",
+    "open": "No groups yet",
+    "aim": "Drag on the table to aim",
+    "place": "Drag the white ball into place, then aim",
+    "yours": "Shoot at {balls}",
+    "waiting": "{name} is aiming",
+    "fouls": {
+      "scratch": "{name} potted the cue ball",
+      "noHit": "{name} hit nothing",
+      "wrongBall": "{name} hit the wrong ball first",
+      "noRail": "{name} sent no ball to a cushion"
+    }
   },
   "moveErrors": {
     "notYourTurn": "It is not your turn",
