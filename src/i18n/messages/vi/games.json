@@ -11,12 +11,12 @@
   },
   "home": {
     "title": "Rủ bạn vào chơi, hoặc đấu với máy",
-    "subtitle": "Không cần đăng ký. Đăng nhập nếu muốn lên bảng xếp hạng.",
-    "play": "Chơi",
+    "subtitle": "Không cần đăng ký. Đăng nhập nếu muốn kết bạn và lên bảng xếp hạng.",
     "openRooms": "Phòng đang mở",
     "players": "{min} đến {max} người",
     "playersExact": "{count} người",
-    "minutes": "khoảng {minutes} phút"
+    "minutes": "khoảng {minutes} phút",
+    "shareSubtitle": "Mở trình duyệt là chơi, không cần đăng ký"
   },
   "rooms": {
     "empty": "Chưa có phòng nào. Mở một phòng và gửi link cho bạn bè.",
@@ -91,6 +91,42 @@
       "4": "Đã bỏ lượt thì chờ hết vòng. Chưa có luật tới trắng và phạt thối 2."
     }
   },
+  "friends": {
+    "title": "Bạn bè",
+    "empty": "Chưa có bạn bè. Chơi cùng ai đó có tài khoản rồi bấm Kết bạn dưới tên họ trong phòng.",
+    "online": "Đang online",
+    "offline": "Ngoại tuyến",
+    "playing": "Đang chơi {game}",
+    "waiting": "Đã gửi lời mời kết bạn",
+    "wantsToBeFriends": "Muốn kết bạn với bạn",
+    "requestFrom": "{name} muốn kết bạn với bạn",
+    "added": "Bạn và {name} đã là bạn bè",
+    "add": "Kết bạn với {name}",
+    "addShort": "Kết bạn",
+    "sent": "Đã gửi lời mời",
+    "acceptFrom": "Đồng ý kết bạn với {name}",
+    "accept": "Đồng ý",
+    "decline": "Từ chối {name}",
+    "cancel": "Rút lời mời gửi {name}",
+    "remove": "Huỷ kết bạn với {name}",
+    "removeShort": "Huỷ kết bạn",
+    "confirmRemove": "Huỷ kết bạn với {name}?",
+    "join": "Vào phòng",
+    "dismiss": "Đóng",
+    "inviteTitle": "Mời bạn bè",
+    "noneOnline": "Chưa có bạn nào online.",
+    "invite": "Mời",
+    "invited": "Đã mời",
+    "failed": "Không làm được. Thử lại sau ít phút."
+  },
+  "invite": {
+    "title": "{name} rủ bạn chơi {game}",
+    "titleNoHost": "Vào chơi {game} cùng nhau",
+    "subtitle": "Mở link là vào phòng, không cần đăng ký",
+    "hint": "Quét mã để vào phòng, hoặc gửi link cho bạn bè",
+    "qrAlt": "Mã QR vào phòng này",
+    "share": "Chia sẻ"
+  },
   "room": {
     "connecting": "Đang vào phòng…",
     "reconnecting": "Mất kết nối, đang nối lại…",
@@ -107,6 +143,8 @@
     "mute": "Tắt tiếng",
     "unmute": "Bật tiếng",
     "spectators": "{count} người xem",
+    "wins": "Thắng {count} ván",
+    "streak": "Thắng liền {count} ván",
     "youAreWatching": "Bạn đang xem ván này",
     "waitingTitle": "Chờ người chơi",
     "autoStart": "Bắt đầu sau {seconds} giây",
@@ -198,7 +236,6 @@
     "rank": "Hạng",
     "player": "Người chơi",
     "rating": "Điểm",
-    "played": "Số ván",
     "winRate": "Tỉ lệ thắng"
   },
   "history": {

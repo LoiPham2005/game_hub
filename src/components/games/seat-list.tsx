@@ -1,8 +1,9 @@
 "use client";
 
-import { Bot, Crown, X } from "lucide-react";
+import { Bot, Crown, Flame, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type CSSProperties } from "react";
+import { FriendButton } from "@/components/friends/friend-button";
 import { Button } from "@/components/ui/button";
 import type { RoomSnapshot, SeatView } from "@/games/protocol";
 import { BOT_LEVELS, type BotLevel } from "@/games/types";
@@ -18,6 +19,7 @@ export function SeatList({ snapshot, send }: { snapshot: RoomSnapshot; send: Sen
   const { seats, you, hostId, status, game } = snapshot;
   const isHost = you.playerId === hostId;
   const idle = status !== "playing";
+  const scored = seats.some((seat) => seat && seat.wins > 0);
   const canAddBot = isHost && idle && seats.includes(null);
 
   const statusOf = (seat: SeatView) => {
@@ -41,7 +43,7 @@ export function SeatList({ snapshot, send }: { snapshot: RoomSnapshot; send: Sen
               className={`min-w-0 rounded-token-md px-2.5 py-2 ${onTurn ? "bg-elevated" : ""}`}
               style={style}
             >
-              <div className="flex min-h-9 items-center gap-2">
+              <div className={`flex min-h-9 items-center gap-2 ${seat ? "" : "flex-wrap"}`}>
                 <span className="seat-dot" aria-hidden="true" />
                 {seat ? (
                   <>
@@ -60,6 +62,7 @@ export function SeatList({ snapshot, send }: { snapshot: RoomSnapshot; send: Sen
                           .filter(Boolean)
                           .join(", ")}
                       </p>
+                      {index !== you.seat && <FriendButton seat={seat} />}
                     </div>
                     {isHost && idle && index !== you.seat && (
                       <Button
@@ -71,10 +74,11 @@ export function SeatList({ snapshot, send }: { snapshot: RoomSnapshot; send: Sen
                         <X className="size-4" aria-hidden="true" />
                       </Button>
                     )}
+                    {scored && <Score wins={seat.wins} streak={seat.streak} />}
                   </>
                 ) : (
                   <>
-                    <span className="flex-1 text-muted">{t("emptySeat")}</span>
+                    <span className="grow whitespace-nowrap text-muted">{t("emptySeat")}</span>
                     {idle && you.seat === null && (
                       <Button size="sm" onClick={() => send("sit", { seat: index })}>
                         {t("sit")}
@@ -113,6 +117,32 @@ export function SeatList({ snapshot, send }: { snapshot: RoomSnapshot; send: Sen
             ))}
           </select>
         </div>
+      )}
+    </div>
+  );
+}
+
+/** Số ván thắng trong phòng; thắng liền từ hai ván thì thêm ngọn lửa kèm số ván. */
+function Score({ wins, streak }: { wins: number; streak: number }) {
+  const t = useTranslations("games.room");
+  return (
+    <div className="min-w-7 flex-none text-center leading-none tabular-nums">
+      <span className="sr-only">
+        {t("wins", { count: wins })}
+        {streak > 1 && `, ${t("streak", { count: streak })}`}
+      </span>
+      <p className="text-xl font-extrabold" aria-hidden="true">
+        {wins}
+      </p>
+      {streak > 1 && (
+        <p
+          className="mt-0.5 flex items-center justify-center gap-0.5 text-sm font-semibold"
+          title={t("streak", { count: streak })}
+          aria-hidden="true"
+        >
+          <Flame className="size-3.5 fill-warning text-danger" />
+          {streak}
+        </p>
       )}
     </div>
   );

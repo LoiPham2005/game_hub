@@ -6,8 +6,6 @@ import { z } from "zod";
  * nhìn ra khi đọc từng file riêng lẻ.
  */
 
-export const cuidSchema = z.string().cuid("idInvalid");
-
 /**
  * Phân trang theo trang/số dòng.
  *
@@ -22,8 +20,6 @@ export const paginationSchema = z.object({
   limit: z.coerce.number().int().positive().max(100).default(20),
 });
 export type PaginationInput = z.infer<typeof paginationSchema>;
-
-export const sortOrderSchema = z.enum(["asc", "desc"]).default("desc");
 
 /** Hình dạng response phân trang, giống nhau ở MỌI endpoint danh sách. */
 export type Paginated<T> = {

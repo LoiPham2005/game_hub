@@ -11,12 +11,12 @@
   },
   "home": {
     "title": "Play with friends, or against the computer",
-    "subtitle": "No sign-up needed. Sign in to appear on the leaderboard.",
-    "play": "Play",
+    "subtitle": "No sign-up needed. Sign in to add friends and appear on the leaderboard.",
     "openRooms": "Open rooms",
     "players": "{min} to {max} players",
     "playersExact": "{count} players",
-    "minutes": "about {minutes} min"
+    "minutes": "about {minutes} min",
+    "shareSubtitle": "Play in your browser, no sign-up needed"
   },
   "rooms": {
     "empty": "No rooms yet. Open one and send the link to your friends.",
@@ -91,6 +91,42 @@
       "4": "Once you pass, wait for the next round. Instant wins and penalties for leftover 2s are not included."
     }
   },
+  "friends": {
+    "title": "Friends",
+    "empty": "No friends yet. Play with someone who has an account, then click Add friend under their name in the room.",
+    "online": "Online",
+    "offline": "Offline",
+    "playing": "Playing {game}",
+    "waiting": "Friend request sent",
+    "wantsToBeFriends": "Wants to be your friend",
+    "requestFrom": "{name} wants to be your friend",
+    "added": "You and {name} are now friends",
+    "add": "Add {name} as a friend",
+    "addShort": "Add friend",
+    "sent": "Request sent",
+    "acceptFrom": "Accept {name}'s friend request",
+    "accept": "Accept",
+    "decline": "Decline {name}",
+    "cancel": "Cancel the request to {name}",
+    "remove": "Remove {name} from friends",
+    "removeShort": "Remove friend",
+    "confirmRemove": "Remove {name} from your friends?",
+    "join": "Join room",
+    "dismiss": "Dismiss",
+    "inviteTitle": "Invite friends",
+    "noneOnline": "None of your friends are online.",
+    "invite": "Invite",
+    "invited": "Invited",
+    "failed": "That didn't work. Please try again in a few minutes."
+  },
+  "invite": {
+    "title": "{name} invites you to play {game}",
+    "titleNoHost": "Come play {game} together",
+    "subtitle": "Open the link to join, no sign-up needed",
+    "hint": "Scan the code to join, or send the link to your friends",
+    "qrAlt": "QR code to join this room",
+    "share": "Share"
+  },
   "room": {
     "connecting": "Joining the room…",
     "reconnecting": "Connection lost, reconnecting…",
@@ -107,6 +143,8 @@
     "mute": "Mute",
     "unmute": "Unmute",
     "spectators": "{count} watching",
+    "wins": "{count, plural, one {# win} other {# wins}}",
+    "streak": "{count} wins in a row",
     "youAreWatching": "You are watching this game",
     "waitingTitle": "Waiting for players",
     "autoStart": "Starting in {seconds}s",
@@ -198,7 +236,6 @@
     "rank": "Rank",
     "player": "Player",
     "rating": "Rating",
-    "played": "Games",
     "winRate": "Win rate"
   },
   "history": {

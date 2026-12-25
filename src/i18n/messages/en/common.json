@@ -16,6 +16,11 @@
   "footer": {
     "copyright": "© {year} Góc Chơi"
   },
+  "dialog": {
+    "no": "No",
+    "cancel": "Cancel",
+    "close": "Close"
+  },
   "notFound": {
     "title": "Page not found",
     "description": "The link does not exist, or you do not have access to it.",

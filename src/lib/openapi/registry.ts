@@ -24,6 +24,7 @@ import {
 import { createRoleSchema, updateRoleSchema } from "@/schemas/role.schema";
 import { API_PREFIX } from "@/lib/api/version";
 import { GAME_IDS } from "@/games/catalog";
+import { addFriendSchema, inviteFriendSchema } from "@/schemas/friend.schema";
 import { createRoomSchema, ticketSchema } from "@/schemas/game.schema";
 import { FILE_KINDS, renameFileSchema } from "@/schemas/file.schema";
 /**
@@ -288,20 +289,20 @@ const gamesResponse = envelope(
     ),
   }),
 );
+const gameRoom = z.object({
+  roomId: z.string(),
+  gameId: z.enum(GAME_IDS),
+  status: z.enum(["waiting", "playing", "finished"]),
+  hostName: z.string().nullable(),
+  seated: z.number().int(),
+  capacity: z.number().int(),
+  options: z.record(z.string(), z.union([z.string(), z.number()])),
+});
+const gameRoomResponse = envelope("GameRoomResponse", z.object({ room: gameRoom }));
 const gameRoomsResponse = envelope(
   "GameRoomsResponse",
   z.object({
-    rooms: z.array(
-      z.object({
-        roomId: z.string(),
-        gameId: z.enum(GAME_IDS),
-        status: z.enum(["waiting", "playing", "finished"]),
-        hostName: z.string().nullable(),
-        seated: z.number().int(),
-        capacity: z.number().int(),
-        options: z.record(z.string(), z.union([z.string(), z.number()])),
-      }),
-    ),
+    rooms: z.array(gameRoom),
   }),
 );
 const gameRoomCreatedResponse = envelope(
@@ -318,6 +319,26 @@ const gameTicketResponse = envelope(
     player: z.object({ playerId: z.string(), name: z.string(), isGuest: z.boolean() }),
   }),
 );
+const friendPerson = z.object({ userId: z.string(), name: z.string() });
+const friendsResponse = envelope(
+  "FriendsResponse",
+  z.object({
+    friends: z.array(
+      friendPerson.extend({
+        status: z.enum(["offline", "online", "playing"]),
+        gameId: z.enum(GAME_IDS).nullable(),
+      }),
+    ),
+    incoming: z.array(friendPerson),
+    outgoing: z.array(friendPerson),
+  }),
+);
+const friendStatusResponse = envelope(
+  "FriendStatusResponse",
+  z.object({ status: z.enum(["pending", "accepted"]) }),
+);
+const addFriendRequest = named("AddFriendRequest", addFriendSchema, "input");
+const inviteFriendRequest = named("InviteFriendRequest", inviteFriendSchema, "input");
 const leaderboardResponse = envelope(
   "LeaderboardResponse",
   z.object({
@@ -813,6 +834,14 @@ const paths = {
       responses: { ...okResponse(gameRoomCreatedResponse), ...errorResponses(422, 429) },
     },
   },
+  "/games/rooms/{roomId}": {
+    get: {
+      tags: ["Games"],
+      summary: "Một phòng theo mã trong link mời, kể cả phòng riêng",
+      parameters: [pathParam("roomId", "Mã phòng")],
+      responses: { ...okResponse(gameRoomResponse), ...errorResponses(404) },
+    },
+  },
   "/games/ticket": {
     post: {
       tags: ["Games"],
@@ -845,6 +874,45 @@ const paths = {
         queryParam("gameId", { type: "string", enum: [...GAME_IDS] }),
       ],
       responses: { ...okResponse(matchesResponse), ...errorResponses(401, 422) },
+    },
+  },
+  "/friends": {
+    get: {
+      tags: ["Friends"],
+      security: SECURED,
+      summary: "Bạn bè kèm trạng thái online, và các lời mời kết bạn đang chờ",
+      responses: { ...okResponse(friendsResponse), ...errorResponses(401) },
+    },
+    post: {
+      tags: ["Friends"],
+      security: SECURED,
+      summary: "Xin kết bạn, hoặc đồng ý nếu người kia đã xin trước",
+      requestBody: jsonBody(addFriendRequest),
+      responses: {
+        ...okResponse(friendStatusResponse),
+        ...errorResponses(401, 404, 409, 422, 429),
+      },
+    },
+  },
+  "/friends/{userId}": {
+    delete: {
+      tags: ["Friends"],
+      security: SECURED,
+      summary: "Huỷ kết bạn, từ chối hoặc rút lời mời",
+      parameters: [pathParam("userId")],
+      responses: { ...okResponse(idResponse), ...errorResponses(401, 404) },
+    },
+  },
+  "/friends/{userId}/invite": {
+    post: {
+      tags: ["Friends"],
+      security: SECURED,
+      summary:
+        "Mời bạn đang online vào phòng mình đang ngồi. Người nhận nghe tin `invite` ở phòng " +
+        "Colyseus `presence`",
+      parameters: [pathParam("userId")],
+      requestBody: jsonBody(inviteFriendRequest),
+      responses: { ...okResponse(idResponse), ...errorResponses(401, 404, 409, 422, 429) },
     },
   },
   "/audit-logs": {

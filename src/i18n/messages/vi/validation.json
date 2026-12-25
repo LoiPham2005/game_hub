@@ -8,7 +8,6 @@
     "unrecognized_keys": "Có trường không được hỗ trợ",
     "custom": "Giá trị không hợp lệ"
   },
-  "idInvalid": "Định danh không hợp lệ",
   "identifierRequired": "Vui lòng nhập email hoặc tên đăng nhập",
   "passwordRequired": "Vui lòng nhập mật khẩu",
   "refreshTokenRequired": "Thiếu refreshToken",

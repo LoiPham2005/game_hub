@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { setUserStatusAction, unlockUserAction } from "./actions";
 import type { UserStatus } from "@/schemas/user.schema";
 import { Button } from "@/components/ui/button";
+import { useDialog } from "@/components/ui/dialog";
 
 export function UserStatusButton({
   id,
@@ -19,28 +20,32 @@ export function UserStatusButton({
   lockedUntil: string | null;
 }) {
   const [isPending, startTransition] = useTransition();
+  const dialog = useDialog();
   const t = useTranslations("admin");
   const isLockedNow = lockedUntil !== null && new Date(lockedUntil) > new Date();
 
-  const toggleStatus = () => {
+  const toggleStatus = async () => {
     const next: UserStatus = status === "BANNED" ? "ACTIVE" : "BANNED";
-    const confirmMessage =
-      next === "BANNED"
-        ? t("users.statusButton.confirmBan", { email })
-        : t("users.statusButton.confirmUnban", { email });
+    const banning = next === "BANNED";
+    const confirmed = await dialog.confirm({
+      message: t(banning ? "users.statusButton.confirmBan" : "users.statusButton.confirmUnban", {
+        email,
+      }),
+      confirmLabel: t(banning ? "users.statusButton.ban" : "users.statusButton.unban"),
+      destructive: banning,
+    });
+    if (!confirmed) return;
 
-    if (typeof window !== "undefined" && window.confirm(confirmMessage)) {
-      startTransition(async () => {
-        const res = await setUserStatusAction(id, { status: next });
-        if (res.error) window.alert(t("shared.errorAlert", { message: res.error }));
-      });
-    }
+    startTransition(async () => {
+      const res = await setUserStatusAction(id, { status: next });
+      if (res.error) void dialog.alert(t("shared.errorAlert", { message: res.error }));
+    });
   };
 
   const unlock = () => {
     startTransition(async () => {
       const res = await unlockUserAction(id);
-      if (res.error) window.alert(t("shared.errorAlert", { message: res.error }));
+      if (res.error) void dialog.alert(t("shared.errorAlert", { message: res.error }));
     });
   };
 
@@ -60,7 +65,7 @@ export function UserStatusButton({
       )}
       <Button
         type="button"
-        onClick={toggleStatus}
+        onClick={() => void toggleStatus()}
         disabled={isPending}
         variant={status === "BANNED" ? "secondary" : "destructive"}
         size="sm"

@@ -40,5 +40,3 @@ export const AUDIT_ACTIONS = {
   ROLE_UPDATED: "role.updated",
   ROLE_DELETED: "role.deleted",
 } as const;
-
-export type AuditAction = (typeof AUDIT_ACTIONS)[keyof typeof AUDIT_ACTIONS] | (string & {});

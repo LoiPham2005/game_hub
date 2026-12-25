@@ -41,9 +41,6 @@ const isProduction = process.env.NODE_ENV === "production";
  *     captureException(error, context) {
  *       Sentry.captureException(error, { extra: context });
  *     },
- *     setUser(user) {
- *       Sentry.setUser(user);
- *     },
  *   });
  */
 
@@ -51,14 +48,6 @@ export type ErrorContext = Record<string, unknown>;
 
 export type ErrorReporter = {
   captureException(error: unknown, context?: ErrorContext): void;
-  /**
-   * Gắn danh tính người dùng vào các lỗi tiếp theo.
-   *
-   * ⚠️ CHỈ truyền id và email. Đừng gửi tên, số điện thoại hay bất cứ dữ liệu
-   * cá nhân nào khác sang dịch vụ bên thứ ba — đó là dữ liệu của khách hàng
-   * bạn, không phải của bạn.
-   */
-  setUser?(user: { id: string; email?: string } | null): void;
 };
 
 const noopReporter: ErrorReporter = {
@@ -89,13 +78,5 @@ export function captureException(error: unknown, context?: ErrorContext): void {
     if (!isProduction) {
       console.error("[observability] reporter ném lỗi, đã bỏ qua");
     }
-  }
-}
-
-export function setUser(user: { id: string; email?: string } | null): void {
-  try {
-    currentReporter.setUser?.(user);
-  } catch {
-    // Cùng lý do trên.
   }
 }

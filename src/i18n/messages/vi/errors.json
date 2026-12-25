@@ -20,8 +20,6 @@
   "unknownPermissions": "Quyền không tồn tại trong hệ thống: {keys}",
   "unknownPermissionsField": "Quyền không tồn tại: {keys}",
   "forbidden": "Bạn không có quyền thực hiện thao tác này",
-  "providerNotConfigured": "Đăng nhập bằng {provider} chưa được cấu hình",
-  "providerExchange": "Không đăng nhập được bằng {provider}. Vui lòng thử lại.",
   "oauthEmailRequired": "Tài khoản {provider} của bạn không có email đã xác thực để liên kết. Vui lòng công khai/xác thực email trên {provider} rồi thử lại.",
   "twoFactorRequired": "Tài khoản có bật xác thực hai lớp. Vui lòng nhập mã từ ứng dụng xác thực.",
   "invalidTwoFactorCode": "Mã xác thực không đúng hoặc đã hết hiệu lực",
@@ -52,5 +50,10 @@
     "internal": "Lỗi máy chủ. Vui lòng thử lại.",
     "accountGone": "Tài khoản không còn tồn tại"
   },
-  "gameServerDown": "Máy chủ trò chơi đang không phản hồi. Thử lại sau ít phút."
+  "gameServerDown": "Máy chủ trò chơi đang không phản hồi. Thử lại sau ít phút.",
+  "roomNotFound": "Phòng không còn nữa",
+  "friendSelf": "Không thể kết bạn với chính mình",
+  "friendLimit": "Danh sách bạn bè tối đa {max} người, kể cả lời mời đang chờ",
+  "friendNotFound": "Người này không có trong danh sách bạn bè",
+  "friendInvite": "{reason, select, offline {Bạn ấy vừa rời mạng} busy {Bạn ấy đang chơi ván khác} roomFull {Phòng đã đủ người hoặc đang chơi} other {Bạn phải ngồi trong phòng mới mời được}}"
 }

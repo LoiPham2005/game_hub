@@ -20,8 +20,6 @@
   "unknownPermissions": "Unknown permissions: {keys}",
   "unknownPermissionsField": "Unknown permissions: {keys}",
   "forbidden": "You do not have permission to perform this action",
-  "providerNotConfigured": "Sign-in with {provider} is not configured",
-  "providerExchange": "Could not sign in with {provider}. Please try again.",
   "oauthEmailRequired": "Your {provider} account has no verified email to link. Please make your email public/verified on {provider} and try again.",
   "twoFactorRequired": "This account has two-factor authentication enabled. Please enter the code from your authenticator app.",
   "invalidTwoFactorCode": "The verification code is incorrect or has expired",
@@ -52,5 +50,10 @@
     "internal": "Server error. Please try again.",
     "accountGone": "This account no longer exists"
   },
-  "gameServerDown": "The game server is not responding. Please try again in a few minutes."
+  "gameServerDown": "The game server is not responding. Please try again in a few minutes.",
+  "roomNotFound": "This room no longer exists",
+  "friendSelf": "You cannot add yourself as a friend",
+  "friendLimit": "You can have at most {max} friends, including pending requests",
+  "friendNotFound": "This person is not in your friends list",
+  "friendInvite": "{reason, select, offline {They just went offline} busy {They are in another game} roomFull {The room is full or already playing} other {You need a seat in the room to invite}}"
 }

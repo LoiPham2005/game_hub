@@ -86,9 +86,6 @@ export const SYSTEM_ROLES = {
 
 export type SystemRoleKey = (typeof SYSTEM_ROLES)[keyof typeof SYSTEM_ROLES];
 
-/** Khoá vai trò. Chuỗi tự do vì quản trị viên tạo thêm vai trò được lúc chạy. */
-export type RoleKey = string;
-
 export type RoleSeed = {
   key: SystemRoleKey;
   name: string;
@@ -244,23 +241,6 @@ export const PERMISSION_METADATA: Record<Permission, PermissionMeta> = {
     description: "Xem, đổi tên, xoá tệp của MỌI người dùng",
   },
 };
-
-/** Danh sách quyền, gom theo `category` — dùng dựng màn phân quyền. */
-export function permissionsByCategory(): Array<{
-  category: string;
-  permissions: Array<{ key: Permission } & PermissionMeta>;
-}> {
-  const groups = new Map<string, Array<{ key: Permission } & PermissionMeta>>();
-
-  for (const key of PERMISSIONS) {
-    const meta = PERMISSION_METADATA[key];
-    const list = groups.get(meta.category) ?? [];
-    list.push({ key, ...meta });
-    groups.set(meta.category, list);
-  }
-
-  return [...groups.entries()].map(([category, permissions]) => ({ category, permissions }));
-}
 
 /** Quyền của một vai trò seed, đã giải `"*"` thành danh sách đầy đủ. */
 export function resolveSeedPermissions(seed: RoleSeed): readonly Permission[] {

@@ -271,6 +271,18 @@
     }
   }
 
+  .app-dialog {
+    margin: auto;
+    width: min(26rem, calc(100vw - 32px));
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    background: var(--surface-color);
+    color: var(--text-main);
+  }
+  .app-dialog::backdrop {
+    background: rgb(10 14 22 / 55%);
+  }
+
   /* Tiêu đề trang, dùng chung cho các màn quản trị. */
   .page-title {
     font-size: 2.25rem;
@@ -388,46 +400,8 @@
   }
 
   /* ---------------------------------------------------------------------------
- * Bổ sung: header, alert, spinner, tiện ích a11y
+ * Bổ sung: alert, spinner, tiện ích a11y
  * ------------------------------------------------------------------------- */
-
-  .site-header {
-    border-bottom: 1px solid var(--border-color);
-    background: color-mix(in oklab, var(--bg-color) 85%, transparent);
-    backdrop-filter: blur(8px);
-    position: sticky;
-    top: 0;
-    z-index: 10;
-  }
-
-  .site-header__inner {
-    max-width: 1000px;
-    margin: 0 auto;
-    padding: 14px 24px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
-  }
-
-  .site-header__brand {
-    font-weight: 700;
-    color: var(--text-main);
-    letter-spacing: -0.01em;
-  }
-
-  .site-header__actions {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    font-size: 0.9rem;
-  }
-
-  .site-header__user {
-    color: var(--text-muted);
-    font-size: 0.85rem;
-  }
 
   .badge-danger {
     background: color-mix(in oklab, var(--danger-color) 15%, transparent);

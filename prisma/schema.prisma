@@ -136,6 +136,8 @@ model User {
   uploadedFiles      File[]
   matchPlayers       MatchPlayer[]
   playerRatings      PlayerRating[]
+  friendshipsLow     Friendship[]        @relation("friendshipLow")
+  friendshipsHigh    Friendship[]        @relation("friendshipHigh")
 
   @@index([email])
   @@index([phone])
@@ -374,4 +376,22 @@ model PlayerRating {
   @@unique([userId, gameId])
   @@index([gameId, rating(sort: Desc)])
   @@map("player_ratings")
+}
+
+/// Một cặp bạn bè hoặc một lời mời kết bạn. Mỗi cặp đúng MỘT dòng: `userLowId < userHighId`, nên hai
+/// người cùng bấm kết bạn không thể sinh ra hai lời mời.
+model Friendship {
+  userLowId     String    @map("user_low_id")
+  userLow       User      @relation("friendshipLow", fields: [userLowId], references: [id], onDelete: Cascade)
+  userHighId    String    @map("user_high_id")
+  userHigh      User      @relation("friendshipHigh", fields: [userHighId], references: [id], onDelete: Cascade)
+  /// Một trong hai người trên: ai gửi lời mời.
+  requestedById String    @map("requested_by_id")
+  /// `null` = đang chờ người kia đồng ý.
+  acceptedAt    DateTime? @map("accepted_at") @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@id([userLowId, userHighId])
+  @@index([userHighId])
+  @@map("friendships")
 }

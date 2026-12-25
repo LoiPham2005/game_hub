@@ -106,11 +106,23 @@ lượt liền thì máy đánh hộ tới khi người chơi quay lại.
 
 1. `src/games/<id>/` — luật, máy chơi; khai báo ở `src/games/catalog.ts` và `registry.ts`.
 2. `src/components/games/boards/` — viết bàn chơi, thêm một dòng vào `boards/index.tsx`.
-3. `src/components/games/game-art.tsx` — thêm một mục `GAME_LOOKS`: màu hộp và tranh 400 × 300.
+3. `src/components/games/game-art.tsx` — thêm một mục `GAME_LOOKS`: màu hộp và tranh 400 × 300 (không dùng
+   `<text>`, vì tranh này cũng được vẽ vào ảnh xem trước link).
 4. `src/i18n/messages/{vi,en}/games.json` — `names`, `taglines`, `rules`, và `options` nếu có tuỳ chọn.
 
 Kệ game ở trang chủ, sảnh, phòng, chat, xếp hạng, API tự nhận game mới. Thiếu bước 1–3 thì
 TypeScript báo đỏ; thiếu nhãn `options` thì không, nhớ mở sảnh xem lại.
+
+**Link mời**: gửi link phòng qua Zalo, Messenger… thì hiện ảnh kèm tên chủ phòng (`opengraph-image.tsx`
+ở từng trang, vẽ bằng `components/games/share-image.tsx`). Cần đặt `APP_URL` đúng tên miền thật, nếu không
+ảnh trỏ sai địa chỉ. Phòng còn ghế trống thì hiện mã QR.
+
+**Tỉ số phòng**: đếm số ván thắng và chuỗi thắng liền của từng người (kể cả khách, máy) từ lúc mở phòng;
+phòng đóng là mất. Hoà thì không ai được tính và chuỗi về 0.
+
+**Bạn bè**: chỉ dành cho tài khoản. Quan hệ lưu ở bảng `friendships` (`friend.service.ts`); mọi trang giữ
+một kết nối tới phòng Colyseus `presence` (`src/server/presence-room.ts`) để biết ai online và đẩy lời mời
+xuống ngay. Giao diện ở `src/components/friends/`.
 
 **Giới hạn**: ván đang chơi nằm trong RAM nên khởi động lại game server là mất; game server chỉ chạy
 một bản. Tiến lên chưa có tới trắng và phạt thối 2.

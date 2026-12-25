@@ -2,6 +2,7 @@ import { Clock, Users } from "lucide-react";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { FriendsPanel } from "@/components/friends/friends-panel";
 import { GameArt, gameStyle } from "@/components/games/game-art";
 import { GuestName } from "@/components/games/guest-name";
 import { RoomList } from "@/components/games/room-list";
@@ -58,10 +59,21 @@ export default async function HomePage() {
         ))}
       </div>
 
-      <section className="mt-14">
-        <h2 className="mb-4 text-2xl">{t("home.openRooms")}</h2>
-        <RoomList />
-      </section>
+      <div
+        className={`mt-14 grid items-start gap-10 ${user ? "lg:grid-cols-[minmax(0,1fr)_22rem]" : ""}`}
+      >
+        <section className="min-w-0">
+          <h2 className="mb-4 text-2xl">{t("home.openRooms")}</h2>
+          <RoomList />
+        </section>
+        {/* Màn hẹp: lời mời kết bạn và ai đang online quan trọng hơn phòng của người lạ. */}
+        {user && (
+          <section className="min-w-0 max-lg:order-first">
+            <h2 className="mb-4 text-2xl">{t("friends.title")}</h2>
+            <FriendsPanel />
+          </section>
+        )}
+      </div>
     </main>
   );
 }

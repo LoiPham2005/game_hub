@@ -1,16 +1,9 @@
-# Mặc định CHẶN mọi công cụ tìm kiếm — có chủ đích, vì bộ khung này dựng cho
-# ứng dụng nội bộ có đăng nhập, không phải website công khai.
+# Trang KHÔNG lên Google: việc đó do thẻ `noindex` trong src/app/layout.tsx lo, không phải file này.
 #
-# ⚠️ DỰNG SITE CÔNG KHAI THÌ PHẢI XOÁ FILE NÀY.
+# Đừng đổi lại thành `Disallow: /`: bot của Messenger, X, Telegram… cũng đọc file này, chặn hết
+# thì link phòng gửi cho bạn bè sẽ không hiện ảnh xem trước.
 #
-# File tĩnh trong public/ ĐÈ LÊN route `src/app/robots.ts`. Nghĩa là bạn có thể
-# viết robots.ts trả về `Allow: /` hoàn toàn đúng, deploy thành công, mà site
-# vẫn bị chặn — vì file này mới là thứ được phục vụ. Lỗi hỏng âm thầm: không
-# có thông báo nào, chỉ là sáu tháng sau vẫn không ai vào từ Google.
-#
-# Kiểm tra bằng `curl <domain>/robots.txt`, đừng đọc code rồi kết luận.
-#
-# Nhớ bỏ luôn `robots: { index: false, follow: false }` trong src/app/layout.tsx.
+# File tĩnh trong public/ ĐÈ LÊN route `src/app/robots.ts` nếu sau này có thêm.
 
 User-agent: *
-Disallow: /
+Disallow: /api/

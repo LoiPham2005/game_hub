@@ -37,6 +37,8 @@ export const RATE_LIMITS = {
   /** Vé vào phòng xin lại mỗi lần nối lại, nên nới hơn tạo phòng. */
   gameTicket: { limit: 60, windowSeconds: 60 },
   gameRoom: { limit: 20, windowSeconds: 60 },
+  /** Kết bạn và mời vào phòng đều hiện thông báo trên máy người khác. */
+  friendAction: { limit: 30, windowSeconds: 60 },
 
   /**
    * Gửi email: siết chặt hơn hẳn. Không phải để chống dò mật khẩu, mà để hệ
@@ -66,8 +68,6 @@ export const RATE_LIMITS = {
   /** Tải tệp lên — chặn việc bơm rác vào kho lưu trữ. */
   upload: { limit: 60, windowSeconds: 300 },
 } as const satisfies Record<string, RateLimitOptions>;
-
-export type RateLimitScope = keyof typeof RATE_LIMITS;
 
 export type RateLimitResult = {
   success: boolean;

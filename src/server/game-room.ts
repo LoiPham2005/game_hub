@@ -43,7 +43,9 @@ const MAX_CONNECTIONS = 24;
 const CHAT_HISTORY = 30;
 const BOT_NAMES = ["Tí", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi"];
 
-type SeatState = SeatView & {
+type RoomScore = Pick<SeatView, "wins" | "streak">;
+
+type SeatState = Omit<SeatView, keyof RoomScore> & {
   userId: string | null;
   client: Client | null;
   missedTurns: number;
@@ -53,6 +55,8 @@ type SeatState = SeatView & {
 export type RoomMetadata = Omit<RoomListing, "roomId"> & {
   visibility: RoomVisibility;
   mode: RoomMode;
+  /** Tài khoản đang ngồi trong phòng, để bạn bè biết họ đang chơi. Không đưa ra ngoài. */
+  userIds: string[];
 };
 
 const seatIndexSchema = z.object({ seat: z.number().int().min(0).max(3) });
@@ -83,6 +87,8 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
   private startedAt = new Date();
   private roundCount = 0;
   private result: RoomResult | null = null;
+  /** Theo người chứ không theo ghế: rời ghế rồi ngồi lại vẫn còn tỉ số. */
+  private readonly scores = new Map<string, RoomScore>();
 
   private autoStartAt: number | null = null;
   private autoStartTimer: NodeJS.Timeout | undefined;
@@ -316,7 +322,12 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
     on(CLIENT_MESSAGES.removeSeat, seatIndexSchema, (_seat, { seat }, client) => {
       const target = this.seats[seat];
       if (!asHost(client) || !target || target.playerId === this.hostId) return;
-      if (!target.isBot) this.kicked.add(target.playerId);
+      if (target.isBot) {
+        // Máy thêm sau có thể trùng tên máy này nên phải tính lại từ đầu.
+        this.scores.delete(target.playerId);
+      } else {
+        this.kicked.add(target.playerId);
+      }
       clearTimeout(target.leaveTimer);
       this.seats[seat] = null;
       this.updateAutoStart();
@@ -504,6 +515,20 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
     }
   }
 
+  /** Chỉ người nhất một mình mới được tính thắng: hoà, hoặc nhiều máy cùng ở lại, thì không ai. */
+  private countRound(players: SeatState[], places: number[]): void {
+    const soleWinner = places.filter((place) => place === 1).length === 1;
+    players.forEach(({ playerId }, index) => {
+      const { wins, streak } = this.scoreOf(playerId);
+      const won = soleWinner && places[index] === 1;
+      this.scores.set(playerId, { wins: wins + Number(won), streak: won ? streak + 1 : 0 });
+    });
+  }
+
+  private scoreOf(playerId: string): RoomScore {
+    return this.scores.get(playerId) ?? { wins: 0, streak: 0 };
+  }
+
   private async finish(places: number[], reason: RoomResult["reason"]): Promise<void> {
     clearTimeout(this.turnTimer);
     this.turnEndsAt = null;
@@ -516,6 +541,7 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
       ratingDeltas: places.map(() => null),
     };
     this.result = result;
+    this.countRound(players, places);
     const record = {
       gameId: this.gameId,
       options: this.options,
@@ -575,6 +601,7 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
             connected: s.connected,
             away: s.away,
             forfeited: s.forfeited,
+            ...this.scoreOf(s.playerId),
           },
       ),
       spectatorCount: this.clients.filter((c) => !seated.has(c)).length,
@@ -605,6 +632,9 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
       seated: this.seats.filter(Boolean).length,
       capacity: this.seats.length,
       options: this.options,
+      userIds: this.seats.flatMap((seat) =>
+        seat?.userId && seat.connected && !seat.forfeited ? [seat.userId] : [],
+      ),
     };
     void this.setMetadata(metadata).catch((error: unknown) =>
       logger.error("Không cập nhật được danh sách phòng", error),

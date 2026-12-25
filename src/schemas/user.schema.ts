@@ -166,4 +166,3 @@ export type SetUserStatusInput = z.infer<typeof setUserStatusSchema>;
 export const assignRolesSchema = z.object({
   roleKeys: z.array(z.string()).min(1, "roleKeysRequired"),
 });
-export type AssignRolesInput = z.infer<typeof assignRolesSchema>;

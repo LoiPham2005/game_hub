@@ -8,7 +8,6 @@
     "unrecognized_keys": "Contains unsupported fields",
     "custom": "Invalid value"
   },
-  "idInvalid": "Invalid ID",
   "identifierRequired": "Please enter your email or username",
   "passwordRequired": "Please enter your password",
   "refreshTokenRequired": "refreshToken is required",

@@ -242,11 +242,6 @@ export async function registerAction(
   redirect(safeRedirectPath(formData.get("next"), "/"));
 }
 
-export async function logoutAction(): Promise<void> {
-  await destroySession();
-  redirect("/login");
-}
-
 // ---------------------------------------------------------------------------
 // Quên mật khẩu / đặt lại mật khẩu / xác thực email
 //

@@ -1,6 +1,12 @@
 import "server-only";
 import type { GameId } from "@/games/catalog";
-import type { RoomListing } from "@/games/protocol";
+import type {
+  FriendsChanged,
+  InviteOutcome,
+  Presence,
+  RoomInvite,
+  RoomListing,
+} from "@/games/protocol";
 import { env } from "@/lib/env";
 import { GameServerDownError } from "@/lib/errors";
 import { signInternal } from "@/lib/game-ticket";
@@ -31,12 +37,47 @@ export class GameServerService {
     return (await this.call<{ rooms: RoomListing[] }>(`/internal/rooms${query}`)).rooms;
   }
 
+  /** Phòng bất kỳ theo mã, kể cả phòng riêng. `null` khi phòng không còn. */
+  async findRoom(roomId: string): Promise<RoomListing | null> {
+    const path = `/internal/rooms/${encodeURIComponent(roomId)}`;
+    return (await this.call<{ room: RoomListing | null }>(path)).room;
+  }
+
   async createRoom(input: CreateRoomInput): Promise<string> {
     const { roomId } = await this.call<{ roomId: string }>("/internal/rooms", {
       method: "POST",
       body: JSON.stringify(input),
     });
     return roomId;
+  }
+
+  async presenceOf(userIds: string[]): Promise<Record<string, Presence>> {
+    const body = JSON.stringify({ userIds });
+    return (
+      await this.call<{ presence: Record<string, Presence> }>("/internal/presence", {
+        method: "POST",
+        body,
+      })
+    ).presence;
+  }
+
+  async notifyFriends(userId: string, { request }: FriendsChanged): Promise<void> {
+    await this.call("/internal/friends/notify", {
+      method: "POST",
+      body: JSON.stringify({ userId, request }),
+    });
+  }
+
+  async sendInvite(
+    from: RoomInvite["from"],
+    toUserId: string,
+    roomId: string,
+  ): Promise<InviteOutcome> {
+    const { outcome } = await this.call<{ outcome: InviteOutcome }>("/internal/invites", {
+      method: "POST",
+      body: JSON.stringify({ from, toUserId, roomId }),
+    });
+    return outcome;
   }
 }
 

@@ -50,12 +50,4 @@ export function redactUrl(url: string): string {
   }
 }
 
-/** Gọi khi script ngắn hạn kết thúc, nếu không tiến trình treo. */
-export async function closeRedis(): Promise<void> {
-  if (!clientPromise) return;
-  const client = await clientPromise;
-  await client.quit();
-  clientPromise = null;
-}
-
 export type { RedisClient, RedisClientType };

@@ -2,7 +2,7 @@ import { Client, type Room } from "@colyseus/sdk";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { TienLenView } from "@/games/tienlen/game";
 import type { CaroView } from "@/games/caro/game";
-import { CLOSE_REPLACED, type RoomSnapshot } from "@/games/protocol";
+import { CLOSE_REPLACED, PRESENCE_ROOM_ID, type RoomSnapshot } from "@/games/protocol";
 import { signInternal, signTicket, type GamePlayer } from "@/lib/game-ticket";
 
 const record = vi.hoisted(() => vi.fn());
@@ -80,9 +80,8 @@ describe("game room", () => {
   let stop: () => Promise<void>;
 
   beforeAll(async () => {
-    const { createGameServer } = await import("./create-server");
-    const server = createGameServer();
-    await server.listen(PORT);
+    const { startGameServer } = await import("./create-server");
+    const server = await startGameServer(PORT);
     stop = () => server.gracefullyShutdown(false);
   });
   afterEach(async () => {
@@ -99,6 +98,22 @@ describe("game room", () => {
     await expect(
       new Client(BASE).create("game", { ticket, gameId: "caro", mode: "custom" }),
     ).rejects.toThrow();
+  });
+
+  it("finds a private room by id for its invite link, without listing it", async () => {
+    const headers = { authorization: `Bearer ${await signInternal()}` };
+    const read = async (path: string) =>
+      (await (await fetch(`${BASE}/internal/rooms${path}`, { headers })).json()) as unknown;
+    const roomId = await createRoom({ gameId: "ludo", mode: "custom", visibility: "private" });
+    await join(roomId, "an");
+    await vi.waitFor(async () =>
+      expect(await read(`/${roomId}`)).toMatchObject({
+        room: { roomId, gameId: "ludo", hostName: "an", seated: 1 },
+      }),
+    );
+    expect(await read("")).toEqual({ rooms: [] });
+    expect(await read("/missing")).toEqual({ room: null });
+    expect((await fetch(`${BASE}/internal/rooms/${roomId}`)).status).toBe(401);
   });
 
   it("only lets the host start, and only when everyone is ready", async () => {
@@ -139,6 +154,172 @@ describe("game room", () => {
         { userId: "an", place: 1 },
         { userId: "binh", place: 2 },
       ],
+    });
+  });
+
+  it("keeps a room score by player across rounds, seats and reloads", async () => {
+    record.mockResolvedValue([0, 0]);
+    const { roomId, host, guest } = await startCaro();
+    const scores = (s: RoomSnapshot) =>
+      Object.fromEntries(s.seats.flatMap((p) => (p ? [[p.name, [p.wins, p.streak]]] : [])));
+    /** `winner` đi năm quân thẳng hàng, người kia đi rải rác. */
+    const playRound = async (players: Player[], winner: string) => {
+      const start = players[0]!.snapshot.game!.ply;
+      for (let ply = start; players[0]!.snapshot.status === "playing"; ply++) {
+        const seat = players[0]!.snapshot.game!.turnSeat!;
+        const mover = players.find((p) => p.snapshot.you.seat === seat)!;
+        const turn = Math.floor((ply - start) / 2);
+        const winning = mover.snapshot.you.playerId === `user:${winner}`;
+        mover.move({ cell: winning ? turn : 100 + turn * 2 });
+        await Promise.all(players.map((p) => p.until((s) => s.game!.ply > ply)));
+      }
+    };
+    const rematch = async (players: Player[]) => {
+      const [first, second] = players as [Player, Player];
+      second.room.send("ready", { ready: true });
+      await first.until((s) => s.seats.every((seat) => seat?.ready || seat?.name === "an"));
+      first.room.send("start");
+      await Promise.all(players.map((p) => p.until((s) => s.status === "playing")));
+    };
+
+    expect(scores(host.snapshot)).toEqual({ an: [0, 0], binh: [0, 0] });
+    await playRound([host, guest], "an");
+    expect(scores(host.snapshot)).toEqual({ an: [1, 1], binh: [0, 0] });
+    await rematch([host, guest]);
+    await playRound([host, guest], "an");
+    expect(scores(guest.snapshot)).toEqual({ an: [2, 2], binh: [0, 0] });
+
+    // Rời phòng rồi vào lại: tỉ số vẫn còn, ván sau thắng thì cắt chuỗi của người kia.
+    await guest.room.leave(true);
+    await host.until((s) => s.seats[1] === null);
+    const back = await join(roomId, "binh");
+    await rematch([host, back]);
+    await playRound([host, back], "binh");
+    expect(scores(host.snapshot)).toEqual({ an: [2, 0], binh: [1, 1] });
+
+    // Bỏ cuộc cũng là thua.
+    await rematch([host, back]);
+    await back.room.leave(true);
+    expect(scores(await host.until((s) => s.status === "finished"))).toEqual({ an: [3, 1] });
+  });
+
+  it("starts a replacement bot from zero", async () => {
+    const roomId = await createRoom({ gameId: "caro", mode: "solo", botLevel: "easy" });
+    const player = await join(roomId, "an");
+    const watcher = await join(roomId, "chi");
+    await player.room.leave(true);
+    const lost = await watcher.until((s) => s.status === "finished");
+    expect(lost.seats.find((seat) => seat?.isBot)).toMatchObject({ wins: 1, streak: 1 });
+
+    const again = await join(roomId, "an");
+    const seats = again.snapshot.seats;
+    again.room.send("removeSeat", { seat: seats.findIndex((seat) => seat?.isBot) });
+    const empty = await again.until((s) => s.seats.includes(null));
+    again.room.send("addBot", { seat: empty.seats.indexOf(null), level: "hard" });
+    const full = await again.until((s) => !s.seats.includes(null));
+    expect(full.seats.find((seat) => seat?.isBot)).toMatchObject({ wins: 0, streak: 0 });
+  });
+
+  describe("presence", () => {
+    async function internal<T>(path: string, body: unknown) {
+      const response = await fetch(`${BASE}/internal${path}`, {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${await signInternal()}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify(body),
+      });
+      return (await response.json()) as T;
+    }
+    const statusOf = async (id: string) =>
+      (await internal<{ presence: Record<string, unknown> }>("/presence", { userIds: [id] }))
+        .presence[id];
+    async function goOnline(id: string) {
+      const room = await new Client(BASE).joinById(PRESENCE_ROOM_ID, {
+        ticket: await signTicket(user(id)),
+      });
+      room.reconnection.enabled = false;
+      const messages: [string, unknown][] = [];
+      room.onMessage("invite", (data) => messages.push(["invite", data]));
+      room.onMessage("friends", (data) => messages.push(["friends", data]));
+      return { room, messages };
+    }
+    const inviteTo = async (from: string, toUserId: string, roomId: string) =>
+      (
+        await internal<{ outcome: string }>("/invites", {
+          from: { userId: from, name: from },
+          toUserId,
+          roomId,
+        })
+      ).outcome;
+
+    it("is for accounts only, and its routes need the internal token", async () => {
+      const guest = { playerId: "guest:1", userId: null, name: "Khách" };
+      await expect(
+        new Client(BASE).joinById(PRESENCE_ROOM_ID, { ticket: await signTicket(guest) }),
+      ).rejects.toThrow();
+      for (const path of ["presence", "invites", "friends/notify"]) {
+        const body = { userIds: [], userId: "a", request: null, toUserId: "a", roomId: "a" };
+        const response = await fetch(`${BASE}/internal/${path}`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ ...body, from: { userId: "a", name: "a" } }),
+        });
+        expect(response.status).toBe(401);
+      }
+    });
+
+    it("tells who is online or playing, across several tabs", async () => {
+      expect(await statusOf("binh")).toEqual({ status: "offline", gameId: null });
+      const [first, second] = [await goOnline("binh"), await goOnline("binh")];
+      await first.room.leave();
+      expect(await statusOf("binh")).toEqual({ status: "online", gameId: null });
+      const { guest } = await startCaro();
+      await vi.waitFor(async () =>
+        expect(await statusOf("binh")).toEqual({ status: "playing", gameId: "caro" }),
+      );
+      await guest.room.leave(true);
+      await vi.waitFor(async () =>
+        expect(await statusOf("binh")).toMatchObject({ status: "online" }),
+      );
+      await second.room.leave();
+      await vi.waitFor(async () =>
+        expect(await statusOf("binh")).toMatchObject({ status: "offline" }),
+      );
+    });
+
+    it("delivers an invite only from a seated player, to a free friend, while there is room", async () => {
+      const roomId = await createRoom({ gameId: "caro", mode: "custom", visibility: "private" });
+      await join(roomId, "an");
+      await vi.waitFor(async () => expect(await inviteTo("an", "chi", roomId)).toBe("offline"));
+
+      const chi = await goOnline("chi");
+      const dung = await goOnline("dung");
+      expect(await inviteTo("an", "chi", roomId)).toBe("sent");
+      await vi.waitFor(() =>
+        expect(chi.messages).toEqual([
+          ["invite", { from: { userId: "an", name: "an" }, roomId, gameId: "caro" }],
+        ]),
+      );
+      expect(dung.messages).toEqual([]);
+
+      expect(await inviteTo("la", "chi", roomId)).toBe("notInRoom");
+      expect(await inviteTo("an", "chi", "missing")).toBe("roomNotFound");
+      await join(roomId, "binh");
+      await vi.waitFor(async () => expect(await inviteTo("an", "chi", roomId)).toBe("roomFull"));
+
+      const solo = await createRoom({ gameId: "caro", mode: "solo", botLevel: "easy" });
+      await join(solo, "chi");
+      const open = await createRoom({ gameId: "ludo", mode: "custom" });
+      await join(open, "em");
+      await vi.waitFor(async () => expect(await inviteTo("em", "chi", open)).toBe("busy"));
+
+      await internal("/friends/notify", { userId: "dung", request: { userId: "an", name: "an" } });
+      await vi.waitFor(() =>
+        expect(dung.messages).toEqual([["friends", { request: { userId: "an", name: "an" } }]]),
+      );
+      await Promise.all([chi.room.leave(), dung.room.leave()]);
     });
   });
 

@@ -17,6 +17,10 @@ export type SeatView = {
   /** Hết giờ nhiều lần nên máy đang đánh hộ. */
   away: boolean;
   forfeited: boolean;
+  /** Số ván đã thắng từ lúc mở phòng này. */
+  wins: number;
+  /** Số ván thắng liền tính tới ván gần nhất; hoà hoặc thua thì về 0. */
+  streak: number;
 };
 
 export type RoomResult = {
@@ -53,6 +57,19 @@ export type RoomSnapshot = {
 };
 
 export type ChatMessage = { id: number; playerId: string; name: string; text: string };
+
+/** Bạn bè thấy nhau ở mức này, không thấy mã phòng. */
+export type PresenceStatus = "offline" | "online" | "playing";
+export type Presence = { status: PresenceStatus; gameId: GameId | null };
+
+/** Phòng chung của mọi tài khoản đang mở web: biết ai online và đẩy lời mời xuống ngay. */
+export const PRESENCE_ROOM_ID = "presence";
+export const PRESENCE_MESSAGES = { friends: "friends", invite: "invite" } as const;
+
+/** Danh sách bạn vừa đổi; có `request` khi ai đó vừa xin kết bạn. */
+export type FriendsChanged = { request: { userId: string; name: string } | null };
+export type RoomInvite = { from: { userId: string; name: string }; roomId: string; gameId: GameId };
+export type InviteOutcome = "sent" | "offline" | "busy" | "roomNotFound" | "roomFull" | "notInRoom";
 
 export type RoomErrorCode =
   | "notHost"

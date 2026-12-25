@@ -2,7 +2,13 @@ import { createEndpoint, createRouter, matchMaker, type IRoomCache } from "@coly
 import { ROOM_NAME, type RoomListing } from "@/games/protocol";
 import { verifyInternal } from "@/lib/game-ticket";
 import { createRoomSchema, listRoomsSchema, type CreateRoomInput } from "@/schemas/game.schema";
+import {
+  notifyFriendsSchema,
+  presenceQuerySchema,
+  sendInviteSchema,
+} from "@/schemas/friend.schema";
 import type { RoomMetadata } from "./game-room";
+import { notifyFriends, presenceOf, sendInvite } from "./presence-room";
 
 /**
  * Route nội bộ, chỉ web gọi được (token ký bằng SESSION_SECRET). Trình duyệt và app đi qua
@@ -19,6 +25,11 @@ async function openRooms(): Promise<{ roomId: string; metadata: RoomMetadata }[]
     metadata?.visibility === "public" ? [{ roomId, metadata }] : [],
   );
 }
+
+const toListing = (roomId: string, metadata: RoomMetadata): RoomListing => {
+  const { visibility: _v, mode: _m, userIds: _u, ...rest } = metadata;
+  return { roomId, ...rest };
+};
 
 // Xếp hàng để hai người bấm "tìm người chơi" cùng lúc không mở ra hai phòng.
 let quickQueue: Promise<unknown> = Promise.resolve();
@@ -52,15 +63,27 @@ export const gameRoutes = createRouter({
       if (!(await isInternal(headers))) return denied();
       const rooms: RoomListing[] = (await openRooms())
         .filter(({ metadata }) => !query.gameId || metadata.gameId === query.gameId)
-        .map(({ roomId, metadata: { visibility: _v, mode: _m, ...rest } }) => ({
-          roomId,
-          ...rest,
-        }))
+        .map(({ roomId, metadata }) => toListing(roomId, metadata))
         .filter((room) => room.seated > 0)
         // Phòng còn chỗ lên trước.
         .sort((a, b) => Number(a.status === "playing") - Number(b.status === "playing"))
         .slice(0, 50);
       return Response.json({ rooms });
+    },
+  ),
+
+  findRoom: createEndpoint(
+    "/internal/rooms/:roomId",
+    { method: "GET" },
+    async ({ headers, params }) => {
+      if (!(await isInternal(headers))) return denied();
+      const [room] = (await matchMaker.query({
+        name: ROOM_NAME,
+        roomId: params.roomId,
+      })) as IRoomCache<RoomMetadata>[];
+      return Response.json({
+        room: room?.metadata ? toListing(room.roomId, room.metadata) : null,
+      });
     },
   ),
 
@@ -72,6 +95,34 @@ export const gameRoutes = createRouter({
       const task = quickQueue.then(() => findOrCreate(body));
       quickQueue = task.catch(() => undefined);
       return Response.json({ roomId: await task }, { status: 201 });
+    },
+  ),
+
+  presence: createEndpoint(
+    "/internal/presence",
+    { method: "POST", body: presenceQuerySchema },
+    async ({ headers, body }) => {
+      if (!(await isInternal(headers))) return denied();
+      return Response.json({ presence: await presenceOf(body.userIds) });
+    },
+  ),
+
+  notifyFriends: createEndpoint(
+    "/internal/friends/notify",
+    { method: "POST", body: notifyFriendsSchema },
+    async ({ headers, body }) => {
+      if (!(await isInternal(headers))) return denied();
+      notifyFriends(body.userId, { request: body.request });
+      return Response.json({});
+    },
+  ),
+
+  sendInvite: createEndpoint(
+    "/internal/invites",
+    { method: "POST", body: sendInviteSchema },
+    async ({ headers, body }) => {
+      if (!(await isInternal(headers))) return denied();
+      return Response.json({ outcome: await sendInvite(body.from, body.toUserId, body.roomId) });
     },
   ),
 });

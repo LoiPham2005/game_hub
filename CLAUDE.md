@@ -30,6 +30,8 @@ khung nền, vẫn đúng.
 - **Game server chỉ chạy MỘT bản, ván nằm trong RAM.** `docker/deploy.sh` chỉ thay container khi image
   game đổi; đừng scale nó.
 - Lệnh `move` gửi kèm `ply`: nước gửi trễ của lượt trước bị bỏ qua thay vì đánh nhầm sang lượt sau.
+- **`prisma migrate dev` luôn chèn `DROP INDEX …_trgm_idx`** (index viết tay, Prisma không biết). Tạo bằng
+  `pnpm db:migrate:create`, xoá mấy dòng đó rồi mới áp.
 - Màu và tranh từng game ở `GAME_LOOKS` (`src/components/games/game-art.tsx`), bàn chơi ở `boards/index.tsx`;
   `page.tsx` và nút chỉ dùng token chung. Các bước thêm game: README.
 - Logo có ở ba chỗ phải khớp nhau: `src/components/layout/logo.tsx`, `src/app/icon.svg`, và các ảnh
@@ -155,12 +157,14 @@ nhật vào README**:
   chàm trên nền chàm. Nay `.btn*`/`.input-field` đã bị xoá khỏi `globals.css`; **nút và ô nhập
   luôn dùng `<Button>`/`<Input>`**. Class CSS chỉ còn giữ những thứ thuần trình bày, không có
   trạng thái: `.card`, `.badge`, `.alert`, `.container`, `.form-grid`.
-- **`ui/` chỉ giữ component có nơi dùng thật.** Hiện có đúng `button.tsx` và `input.tsx`; 6 file
+- **`ui/` chỉ giữ component có nơi dùng thật.** Hiện có `button.tsx`, `input.tsx`, `dialog.tsx`; 6 file
   chưa ai dùng (avatar, badge, card, dialog, dropdown-menu, skeleton) đã bị xoá cùng 4 dependency
   chết. Cần lại thì `npx shadcn add <tên>` — nhanh hơn và chuẩn hơn bản tự viết để đó.
 - **`(admin)/layout.tsx`** lo sidebar + `requireUser()` chung cho khu quản trị. ⚠️ Layout **không
   phải ranh giới bảo mật** — Server Action không đi qua nó. Mỗi trang vẫn tự `requirePermission`
   (mỗi trang cần quyền khác nhau), mỗi action vẫn tự kiểm quyền.
+- **Hỏi lại / báo lỗi / nhập nhanh dùng `useDialog()`** (`src/components/ui/dialog.tsx`), không dùng
+  `window.confirm/alert/prompt` — ESLint chặn.
 - **`src/lib/cn.ts`** (đổi tên từ `utils.ts`) — chỉ chứa hàm `cn()`. Tên `utils` là bãi rác, đổi
   tên để không ai nhét hàm không liên quan vào.
 - **Chưa có backup database tự động** — self-host Postgres qua Docker Compose, VPS mất là mất data.

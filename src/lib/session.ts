@@ -87,9 +87,6 @@ const sessionPayloadSchema = z.object({
 
 export type SessionPayload = z.infer<typeof sessionPayloadSchema>;
 
-/** Khoá vai trò. Xem ghi chú trong `sessionPayloadSchema`. */
-export type UserRole = string;
-
 /**
  * @param maxAgeSeconds Hạn token. Mặc định là hạn của cookie web; route handler
  * cho mobile truyền `ACCESS_TOKEN_MAX_AGE_SECONDS`.

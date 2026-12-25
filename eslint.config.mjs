@@ -67,6 +67,16 @@ export default tseslint.config(
         { prefer: "type-imports", fixStyle: "inline-type-imports" },
       ],
       "no-console": ["warn", { allow: ["warn", "error"] }],
+      // Hộp thoại mặc định của trình duyệt lệch hẳn giao diện app: dùng `useDialog()`.
+      "no-restricted-properties": [
+        "error",
+        ...["confirm", "alert", "prompt"].map((property) => ({
+          object: "window",
+          property,
+          message: "Dùng useDialog() trong src/components/ui/dialog.tsx.",
+        })),
+      ],
+      "no-restricted-globals": ["error", "confirm", "alert", "prompt"],
     },
   },
 

@@ -156,13 +156,6 @@ export class RefreshTokenReuseError extends DomainError {
   }
 }
 
-export class InvalidRefreshTokenError extends DomainError {
-  readonly code = "UNAUTHENTICATED" as const;
-  constructor() {
-    super(msg("errors.invalidRefreshToken"));
-  }
-}
-
 // ---------------------------------------------------------------------------
 // Người dùng
 // ---------------------------------------------------------------------------
@@ -277,21 +270,6 @@ export class ForbiddenError extends DomainError {
 // Bên thứ ba
 // ---------------------------------------------------------------------------
 
-export class ProviderNotConfiguredError extends DomainError {
-  readonly code = "PROVIDER_ERROR" as const;
-  constructor(provider: string) {
-    super(msg("errors.providerNotConfigured", { provider }));
-  }
-}
-
-export class ProviderExchangeError extends DomainError {
-  readonly code = "PROVIDER_ERROR" as const;
-  constructor(provider: string, cause?: unknown) {
-    super(msg("errors.providerExchange", { provider }));
-    this.cause = cause;
-  }
-}
-
 export class GameServerDownError extends DomainError {
   readonly code = "PROVIDER_ERROR" as const;
   constructor(cause?: unknown) {
@@ -400,6 +378,42 @@ export class FileNotUsableError extends DomainError {
   constructor(field: string) {
     const message = msg("errors.fileNotUsable");
     super(message, { [field]: [message] });
+  }
+}
+
+export class RoomNotFoundError extends DomainError {
+  readonly code = "NOT_FOUND" as const;
+  constructor() {
+    super(msg("errors.roomNotFound"));
+  }
+}
+
+export class SelfFriendError extends DomainError {
+  readonly code = "CONFLICT" as const;
+  constructor() {
+    super(msg("errors.friendSelf"));
+  }
+}
+
+export class FriendLimitError extends DomainError {
+  readonly code = "CONFLICT" as const;
+  constructor(max: number) {
+    super(msg("errors.friendLimit", { max }));
+  }
+}
+
+/** Cả "chưa kết bạn" lẫn "không có người này": không xác nhận tài khoản nào có thật. */
+export class NotFriendsError extends DomainError {
+  readonly code = "NOT_FOUND" as const;
+  constructor() {
+    super(msg("errors.friendNotFound"));
+  }
+}
+
+export class FriendInviteError extends DomainError {
+  readonly code = "CONFLICT" as const;
+  constructor(reason: "offline" | "busy" | "roomFull" | "notInRoom") {
+    super(msg("errors.friendInvite", { reason }));
   }
 }
 

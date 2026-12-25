@@ -273,14 +273,11 @@ function loadEnv(): Env {
 export const env = loadEnv();
 
 export const isProduction = env.NODE_ENV === "production";
-export const isDevelopment = env.NODE_ENV === "development";
-export const isTest = env.NODE_ENV === "test";
-
 /**
  * URL gốc công khai của ứng dụng: `APP_URL`, lùi về `NEXT_PUBLIC_APP_URL`.
  * Chuỗi rỗng khi cả hai đều trống.
  */
-const publicAppUrl = env.APP_URL ?? env.NEXT_PUBLIC_APP_URL ?? "";
+export const publicAppUrl = env.APP_URL ?? env.NEXT_PUBLIC_APP_URL ?? "";
 
 /**
  * Dựng URL tuyệt đối trỏ về ứng dụng (link trong email, callback OAuth).

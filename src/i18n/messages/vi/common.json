@@ -16,6 +16,11 @@
   "footer": {
     "copyright": "© {year} Góc Chơi"
   },
+  "dialog": {
+    "no": "Không",
+    "cancel": "Huỷ",
+    "close": "Đóng"
+  },
   "notFound": {
     "title": "Không tìm thấy trang",
     "description": "Đường dẫn không tồn tại, hoặc bạn không có quyền truy cập.",

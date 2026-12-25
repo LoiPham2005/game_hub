@@ -112,8 +112,3 @@ export function getMailer(): Mailer {
   currentMailer ??= env.SMTP_HOST ? createSmtpMailer(env.SMTP_HOST) : consoleMailer;
   return currentMailer;
 }
-
-/** `true` khi email thật sự được gửi đi (không phải chỉ ghi log). */
-export function isMailerConfigured(): boolean {
-  return Boolean(env.SMTP_HOST) || currentMailer !== null;
-}

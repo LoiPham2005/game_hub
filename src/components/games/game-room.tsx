@@ -5,12 +5,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
+import { InviteFriends } from "@/components/friends/invite-friends";
 import { Button } from "@/components/ui/button";
+import { useDialog } from "@/components/ui/dialog";
 import type { RoomSnapshot } from "@/games/protocol";
 import type { MoveErrorCode } from "@/games/types";
 import { GAME_BOARDS } from "./boards";
 import { ChatBox } from "./chat-box";
 import { GameThumb } from "./game-art";
+import { InviteCard, useCopyLink } from "./invite-card";
 import { SeatList } from "./seat-list";
 import { setMuted, useMuted } from "./sound";
 import { useGameRoom } from "./use-game-room";
@@ -27,6 +30,7 @@ const MOVE_ERRORS: ReadonlySet<string> = new Set<MoveErrorCode>([
 export function GameRoom({ roomId }: { roomId: string }) {
   const t = useTranslations("games");
   const router = useRouter();
+  const dialog = useDialog();
   const { snapshot, status, chat, notice, send, leave, reconnect } = useGameRoom(roomId);
 
   const ply = snapshot?.game?.ply;
@@ -66,7 +70,11 @@ export function GameRoom({ roomId }: { roomId: string }) {
   const me = seat === null ? null : snapshot.seats[seat];
 
   async function exit() {
-    if (playing && me && !me.forfeited && !window.confirm(t("room.confirmLeave"))) return;
+    if (playing && me && !me.forfeited) {
+      const message = t("room.confirmLeave");
+      const confirmLabel = t("room.leave");
+      if (!(await dialog.confirm({ message, confirmLabel, destructive: true }))) return;
+    }
     const lobby = `/games/${snapshot!.gameId}` as const;
     await leave();
     router.push(lobby);
@@ -183,6 +191,7 @@ function Controls({
   send: ReturnType<typeof useGameRoom>["send"];
 }) {
   const t = useTranslations("games.room");
+  const tNames = useTranslations("games.names");
   const { seats, you, hostId, minPlayers, status, autoStartMs } = snapshot;
   const me = you.seat === null ? null : seats[you.seat];
   const players = seats.filter((seat) => seat !== null);
@@ -222,6 +231,10 @@ function Controls({
           </>
         )}
       </div>
+      {me && seats.includes(null) && <InviteFriends snapshot={snapshot} />}
+      {status === "waiting" && seats.includes(null) && (
+        <InviteCard gameName={tNames(snapshot.gameId)} />
+      )}
     </section>
   );
 }
@@ -288,18 +301,7 @@ function Countdown({ ms }: { ms: number }) {
 
 function CopyLink() {
   const t = useTranslations("games.room");
-  const [copied, setCopied] = useState(false);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2_000);
-    } catch {
-      // Không có quyền clipboard (http trong mạng LAN): đưa link ra để chép tay.
-      window.prompt(t("copyLink"), window.location.href);
-    }
-  }
+  const { copied, copy } = useCopyLink();
   const Icon = copied ? Check : Link2;
   return (
     <Button variant="outline" onClick={() => void copy()} aria-label={t("copyLink")}>
