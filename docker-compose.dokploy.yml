@@ -23,8 +23,9 @@ services:
     networks: [default, dokploy-network]
     build:
       context: .
-      target: builder
-    command: ["node_modules/.bin/tsx", "prisma/seed.ts"]
+      # Cùng image với web, không tốn thêm chỗ trên ổ đĩa.
+      target: runner
+    command: ["node", "seed.mjs"]
     restart: "no"
     env_file:
       - path: .env

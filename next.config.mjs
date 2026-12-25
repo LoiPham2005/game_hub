@@ -26,6 +26,12 @@ const securityHeaders = [
 
 const isVercel = process.env.VERCEL === "1";
 
+/**
+ * Bật trong Dockerfile: server 2GB RAM build Next là hết bộ nhớ, máy treo và deploy chết giữa chừng.
+ * Bỏ bước kiểm tra kiểu (ngốn RAM nhất) là an toàn VÌ `pnpm check` đã chạy nó trước khi push.
+ */
+const isLowMemoryBuild = process.env.LOW_MEMORY_BUILD === "1";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -37,6 +43,10 @@ const nextConfig = {
 
   // <Link href="..."> được typecheck theo route thật sự tồn tại.
   typedRoutes: true,
+
+  ...(isLowMemoryBuild
+    ? { typescript: { ignoreBuildErrors: true }, experimental: { cpus: 1 } }
+    : {}),
 
   ...(isVercel
     ? {}

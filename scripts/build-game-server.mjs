@@ -5,9 +5,7 @@ import { build } from "esbuild";
  * dung giống nhau giữa hai lần build khi code game không đổi — nhờ đó deploy chỉ sửa web thì
  * container game không bị thay, ván đang chơi không mất.
  */
-await build({
-  entryPoints: ["src/server/index.ts", "src/server/bot-worker.ts"],
-  outdir: "dist/game-server",
+const shared = {
   outExtension: { ".js": ".mjs" },
   bundle: true,
   platform: "node",
@@ -21,5 +19,19 @@ await build({
     js: 'import { createRequire as __createRequire } from "node:module"; const require = __createRequire(import.meta.url);',
   },
   logLevel: "warning",
+};
+
+await build({
+  ...shared,
+  entryPoints: ["src/server/index.ts", "src/server/bot-worker.ts"],
+  outdir: "dist/game-server",
 });
-console.log("build-game-server: dist/game-server");
+
+// Seed chạy trong image web: argon2 là gói nhị phân, dùng bản có sẵn trong node_modules của image đó.
+await build({
+  ...shared,
+  entryPoints: ["prisma/seed.ts"],
+  outdir: "dist/seed",
+  external: [...shared.external, "@node-rs/argon2"],
+});
+console.log("build-game-server: dist/game-server, dist/seed");

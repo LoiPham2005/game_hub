@@ -39,7 +39,9 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 # Lúc build không có secret thật, và cũng không cần: không dòng code nào đọc
 # giá trị env ở thời điểm này. Bỏ qua validation để build không đòi .env.
+# LOW_MEMORY_BUILD: xem next.config.mjs — để build được trên server 2GB RAM.
 ENV SKIP_ENV_VALIDATION=1 \
+    LOW_MEMORY_BUILD=1 \
     DATABASE_URL=postgresql://build:build@localhost:5432/build
 RUN pnpm db:generate && pnpm build
 
@@ -101,6 +103,8 @@ RUN addgroup -g 1001 -S nodejs \
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+# Seed đã gom sẵn, chạy bằng `node seed.mjs` trong chính image web (service `seed` ở bản Dokploy).
+COPY --from=builder --chown=nextjs:nodejs /app/dist/seed/seed.mjs ./seed.mjs
 
 # Không chạy bằng root: một lỗ RCE trong app không kéo theo quyền root container.
 USER nextjs
