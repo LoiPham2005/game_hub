@@ -1,0 +1,215 @@
+{
+  "names": {
+    "caro": "Caro",
+    "ludo": "Horse race",
+    "tienlen": "Tien len"
+  },
+  "taglines": {
+    "caro": "Five in a row wins",
+    "ludo": "Roll, kick horses, get home",
+    "tienlen": "Southern rules, first to empty their hand wins"
+  },
+  "home": {
+    "title": "Play with friends, or against the computer",
+    "subtitle": "No sign-up needed. Sign in to appear on the leaderboard.",
+    "play": "Play",
+    "openRooms": "Open rooms",
+    "players": "{min} to {max} players",
+    "playersExact": "{count} players",
+    "minutes": "about {minutes} min"
+  },
+  "rooms": {
+    "empty": "No rooms yet. Open one and send the link to your friends.",
+    "unavailable": "Could not load rooms. The game server may be down.",
+    "host": "{name}’s room",
+    "noHost": "Room without a host",
+    "seats": "{seated}/{capacity} players",
+    "waiting": "Waiting",
+    "playing": "Playing",
+    "finished": "Just finished",
+    "join": "Join",
+    "watch": "Watch"
+  },
+  "guest": {
+    "label": "Your name",
+    "save": "Save name",
+    "saved": "Saved",
+    "loginHint": "You are playing as a guest, so games do not count towards the ranking."
+  },
+  "lobby": {
+    "solo": "Play the computer",
+    "soloHint": "Starts right away",
+    "quick": "Find players",
+    "quickHint": "After 20 seconds the computer takes any empty seats",
+    "create": "Open a room",
+    "createHint": "Send the link to friends",
+    "level": "Computer level",
+    "capacity": "Players",
+    "visibility": "Who can join",
+    "public": "Listed in open rooms",
+    "private": "Only people with the link",
+    "failed": "Could not join. Please try again in a few minutes.",
+    "rules": "Rules",
+    "top": "Leaderboard",
+    "topEmpty": "Nobody yet. Play signed-in opponents to get ranked.",
+    "allRanks": "See all"
+  },
+  "levels": {
+    "easy": "Easy",
+    "medium": "Medium",
+    "hard": "Hard"
+  },
+  "options": {
+    "rule": {
+      "label": "Winning rule",
+      "free": "Any five in a row wins",
+      "blocked": "Five blocked at both ends does not win"
+    },
+    "pieceCount": {
+      "label": "Horses",
+      "2": "2 horses, quick game",
+      "4": "4 horses, long game"
+    }
+  },
+  "rules": {
+    "caro": {
+      "1": "Two players take turns placing stones on a 15 × 15 board.",
+      "2": "Five adjacent stones in a row, column or diagonal win.",
+      "3": "With the blocked rule, exactly five stones blocked by the opponent at both ends do not win.",
+      "4": "You have 30 seconds per turn."
+    },
+    "ludo": {
+      "1": "Roll a 1 or 6 to bring a horse out. A 6 gives you another roll.",
+      "2": "You cannot jump over other horses. Land exactly on an opponent to send it back.",
+      "3": "After a full lap, climb the home steps with an exact roll.",
+      "4": "The first to fill the highest steps (6, 5…) with all their horses wins."
+    },
+    "tienlen": {
+      "1": "Everyone gets 13 cards. The lowest card goes first and must be played.",
+      "2": "Play singles, pairs, triples, straights of 3 or more, or consecutive pairs. Beat them with a higher set of the same type.",
+      "3": "Three consecutive pairs or four of a kind beat a single 2. Four of a kind or four consecutive pairs beat a pair of 2s.",
+      "4": "Once you pass, wait for the next round. Instant wins and penalties for leftover 2s are not included."
+    }
+  },
+  "room": {
+    "connecting": "Joining the room…",
+    "reconnecting": "Connection lost, reconnecting…",
+    "notFoundTitle": "This room is gone",
+    "notFound": "The room has closed or the link is wrong.",
+    "replacedTitle": "This room is open in another tab",
+    "replaced": "Only one tab can control your seat.",
+    "takeBack": "Play in this tab",
+    "backToLobby": "Back to lobby",
+    "leave": "Leave room",
+    "confirmLeave": "The game is still on and leaving counts as a loss. Leave anyway?",
+    "copyLink": "Copy invite link",
+    "copied": "Link copied",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "spectators": "{count} watching",
+    "youAreWatching": "You are watching this game",
+    "waitingTitle": "Waiting for players",
+    "autoStart": "Starting in {seconds}s",
+    "emptySeat": "Empty seat",
+    "sit": "Sit here",
+    "addBot": "Add computer",
+    "remove": "Remove {name}",
+    "ready": "Ready",
+    "notReady": "Not ready",
+    "unready": "Not ready yet",
+    "start": "Start",
+    "needPlayers": "At least {count} players needed",
+    "waitReady": "Waiting for everyone to be ready",
+    "waitHost": "Waiting for the host to start",
+    "rematch": "Play again",
+    "host": "host",
+    "you": "You",
+    "bot": "Computer, {level}",
+    "away": "Away, computer is playing",
+    "offline": "Disconnected",
+    "left": "Gave up",
+    "awayYou": "You ran out of time, so the computer is playing for you.",
+    "back": "I’m back",
+    "yourTurn": "Your turn",
+    "turnOf": "{name}’s turn",
+    "finished": "Game over",
+    "seated": "{count} of {total} players",
+    "readyTitle": "Ready to play"
+  },
+  "result": {
+    "win": "You win!",
+    "draw": "Draw",
+    "place": "You finished in place {place}",
+    "winner": "{name} wins",
+    "forfeit": "Opponent gave up",
+    "rating": "{delta} points"
+  },
+  "chat": {
+    "title": "Chat",
+    "placeholder": "Say something",
+    "send": "Send",
+    "empty": "No messages yet"
+  },
+  "caro": {
+    "board": "Caro board",
+    "cell": "Row {row}, column {col}",
+    "tapAgain": "Tap the same cell again to place your stone"
+  },
+  "ludo": {
+    "board": "Horse race board",
+    "roll": "Roll the die",
+    "rolled": "{name} rolled {value}",
+    "choose": "You rolled {value}, pick a horse",
+    "piece": "Horse {number}"
+  },
+  "tienlen": {
+    "play": "Play",
+    "pass": "Pass",
+    "clear": "Clear",
+    "passed": "Passed",
+    "finished": "Out of cards, place {place}",
+    "cards": "{count} cards",
+    "lead": "New round, play anything",
+    "leadLowest": "The first play must include {card}",
+    "hand": "Your hand",
+    "table": "Cards on the table",
+    "lastPlace": "Place {place}, {count} left"
+  },
+  "moveErrors": {
+    "notYourTurn": "It is not your turn",
+    "cellTaken": "That cell is taken",
+    "invalidMove": "That move is not allowed",
+    "invalidCombo": "These cards do not form a set",
+    "mustIncludeLowest": "The first play must include the lowest card",
+    "cannotBeat": "This set does not beat the table"
+  },
+  "roomErrors": {
+    "notHost": "Only the host can do that",
+    "notEnoughPlayers": "Not enough players",
+    "notReady": "Someone is not ready",
+    "seatTaken": "That seat is taken",
+    "gameInProgress": "The game is in progress",
+    "chatTooFast": "You are typing too fast, wait a few seconds",
+    "staleMove": "The turn just changed, try again"
+  },
+  "leaderboard": {
+    "title": "Leaderboard",
+    "description": "Elo rating, starting at 1200. Only games between signed-in players count.",
+    "rank": "Rank",
+    "player": "Player",
+    "rating": "Rating",
+    "played": "Games",
+    "winRate": "Win rate"
+  },
+  "history": {
+    "title": "Your games",
+    "empty": "You have not played any games yet.",
+    "won": "Won",
+    "draw": "Draw",
+    "place": "Place {place}",
+    "rated": "Rated",
+    "unrated": "Unrated",
+    "newer": "Newer",
+    "older": "Older"
+  }
+}

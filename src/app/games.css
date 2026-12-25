@@ -1,0 +1,349 @@
+/* Bàn chơi và mảng màu của từng game. Nút, ô nhập, thẻ chung vẫn dùng component trong ui/. */
+
+:root {
+  /* Màu ghế 1..4: xuyên suốt tên người chơi, quân caro, ngựa. */
+  --seat-0: #d3302a;
+  --seat-1: #1d57b8;
+  --seat-2: #1c8a4b;
+  --seat-3: #e09a00;
+
+  --paper: #fbfaf2;
+  --paper-line: #a9c8e6;
+  --paper-ink: #1a2230;
+  --mat: #dcbf7a;
+  --mat-dark: #cfae63;
+  --mat-edge: #a92f22;
+}
+
+/* --- Mảng màu game ở trang chủ ------------------------------------------- */
+
+.game-field {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 11.5rem;
+  /* Điện thoại: chữ nửa trái, hình nửa phải — chữ không bao giờ đè lên hình. */
+  padding: 1.25rem 52% 1.25rem 1.25rem;
+  overflow: hidden;
+  color: #fff;
+}
+.game-field svg.art {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: 50%;
+  height: 100%;
+  transition: transform 0.4s ease;
+}
+a.game-field:hover svg.art {
+  transform: scale(1.03);
+}
+a.game-field:focus-visible {
+  outline: 4px solid var(--text-main);
+  outline-offset: -6px;
+}
+.game-caro {
+  background: #1d4ea8;
+}
+.game-ludo {
+  background: #f3b21b;
+  color: #221803;
+}
+.game-tienlen {
+  background: #b92c22;
+}
+@media (min-width: 768px) {
+  .game-field {
+    justify-content: flex-end;
+    min-height: 29rem;
+    padding: 2rem max(1.25rem, 6%);
+  }
+  .game-field svg.art {
+    width: 100%;
+  }
+}
+
+/* --- Ghế và đồng hồ --------------------------------------------------------- */
+
+.seat-dot {
+  flex: none;
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 50%;
+  background: var(--seat);
+}
+.turn-clock {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--border-color);
+}
+.turn-clock > span {
+  display: block;
+  height: 100%;
+  background: var(--seat);
+  transform-origin: left;
+  animation: drain linear forwards;
+}
+@keyframes drain {
+  from {
+    transform: scaleX(var(--from));
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* --- Caro: giấy ô ly --------------------------------------------------------- */
+
+.caro-board {
+  display: grid;
+  grid-template-columns: repeat(15, minmax(0, 1fr));
+  width: 100%;
+  max-width: min(42rem, calc(100dvh - 11rem));
+  min-width: 18rem;
+  aspect-ratio: 1;
+  margin-inline: auto;
+  border: 2px solid var(--paper-line);
+  background: var(--paper);
+  touch-action: manipulation;
+}
+.caro-board button {
+  position: relative;
+  padding: 0;
+  border: 0 solid var(--paper-line);
+  border-width: 0 1px 1px 0;
+  background: transparent;
+  cursor: default;
+}
+.caro-board[data-active="true"] button:not([data-stone]) {
+  cursor: pointer;
+}
+.caro-board[data-active="true"] button:not([data-stone]):hover {
+  background: color-mix(in srgb, var(--seat) 16%, transparent);
+}
+.caro-board button[data-last="true"] {
+  background: #ffe9a8;
+}
+.caro-board button[data-win="true"] {
+  background: #ffcf4d;
+}
+.caro-board button[data-preview="true"] {
+  background: color-mix(in srgb, var(--seat) 22%, transparent);
+  box-shadow: inset 0 0 0 2px var(--seat);
+}
+.caro-board button:focus-visible {
+  z-index: 1;
+  outline: 3px solid var(--paper-ink);
+  outline-offset: -2px;
+}
+.caro-board svg {
+  position: absolute;
+  inset: 12%;
+  fill: none;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+.caro-board button[data-last="true"] svg path,
+.caro-board button[data-last="true"] svg circle {
+  stroke-dasharray: 60;
+  animation: draw-stone 0.25s ease-out;
+}
+@keyframes draw-stone {
+  from {
+    stroke-dashoffset: 60;
+  }
+}
+
+/* --- Cá ngựa ------------------------------------------------------------------ */
+
+.ludo-board {
+  display: block;
+  width: 100%;
+  max-width: min(40rem, calc(100dvh - 15rem));
+  min-width: 18rem;
+  margin-inline: auto;
+  border-radius: 10px;
+  background: #fffdf6;
+}
+.ludo-piece {
+  transition: transform 0.11s linear;
+}
+.ludo-piece[data-movable="true"] {
+  cursor: pointer;
+}
+.ludo-piece[data-movable="true"] .halo {
+  animation: halo 0.9s ease-in-out infinite alternate;
+}
+.ludo-piece:focus-visible {
+  outline: none;
+}
+.ludo-piece:focus-visible .halo {
+  stroke: #111;
+}
+@keyframes halo {
+  from {
+    r: 0.44px;
+  }
+  to {
+    r: 0.6px;
+  }
+}
+.die {
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 0.7rem;
+  background: #fffdf6;
+  box-shadow:
+    inset 0 -4px 0 #ddd6c2,
+    0 0 0 1px #cfc7b1;
+}
+.die[data-rolled="true"] {
+  animation: tumble 0.45s ease-out;
+}
+@keyframes tumble {
+  from {
+    transform: translateY(-1.1rem) rotate(-200deg);
+  }
+  70% {
+    transform: translateY(0) rotate(14deg);
+  }
+}
+
+/* --- Tiến lên: chiếu cói --------------------------------------------------------- */
+
+.mat {
+  display: grid;
+  grid-template-rows: auto minmax(9.5rem, 1fr) auto;
+  gap: 0.75rem;
+  /* Cột phải co được, không thì lá bài rộng đẩy mặt chiếu tràn khung. */
+  grid-template-columns: minmax(0, 1fr);
+  min-height: min(38rem, calc(100dvh - 17.5rem));
+  padding: 1.25rem 0.9rem;
+  border: 10px solid var(--mat-edge);
+  border-radius: 6px;
+  color: #2c1d07;
+  background:
+    repeating-linear-gradient(90deg, rgb(90 60 10 / 0.16) 0 1px, transparent 1px 14px),
+    repeating-linear-gradient(0deg, var(--mat) 0 3px, var(--mat-dark) 3px 4px);
+}
+.playing-card {
+  --w: 3.6rem;
+  position: relative;
+  flex: none;
+  display: block;
+  width: var(--w);
+  height: calc(var(--w) * 1.42);
+  padding: 0;
+  border: 1px solid #b9b3a4;
+  border-radius: calc(var(--w) * 0.12);
+  background: #fffefa;
+  color: #17191c;
+  font-weight: 800;
+  line-height: 1;
+  text-align: left;
+  box-shadow: -2px 1px 0 rgb(44 29 7 / 0.18);
+  transition: transform 0.12s ease;
+}
+.playing-card[data-red="true"] {
+  color: #c4241b;
+}
+.playing-card .corner {
+  position: absolute;
+  top: 7%;
+  left: 7%;
+  width: 34%;
+  display: grid;
+  justify-items: center;
+  font-size: calc(var(--w) * 0.31);
+  letter-spacing: -0.06em;
+}
+.playing-card .pip {
+  position: absolute;
+  right: 9%;
+  bottom: 6%;
+  font-size: calc(var(--w) * 0.62);
+}
+.playing-card.small {
+  --w: 2.1rem;
+}
+.playing-card.small .pip {
+  display: none;
+}
+.playing-card.small .corner {
+  width: 80%;
+  font-size: calc(var(--w) * 0.42);
+}
+.card-row {
+  display: flex;
+  justify-content: center;
+}
+.card-row > * + * {
+  margin-left: min(0.2rem, calc((100% - var(--w, 3.6rem)) / (var(--n) - 1) - var(--w, 3.6rem)));
+}
+.card-row.small {
+  --w: 2.1rem;
+}
+.hand button {
+  cursor: pointer;
+}
+.hand button[aria-pressed="true"] {
+  transform: translateY(-1rem);
+  border-color: var(--seat-1);
+  box-shadow: 0 0 0 2px var(--seat-1);
+}
+.hand button:focus-visible {
+  outline: 3px solid #111;
+  outline-offset: 1px;
+}
+@media (min-width: 640px) {
+  .hand {
+    --w: 4.6rem;
+  }
+  .hand .playing-card {
+    --w: 4.6rem;
+  }
+}
+.pile {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.pile > .card-row {
+  grid-area: 1 / 1;
+  width: 100%;
+}
+.pile > .card-row[data-age="1"] {
+  transform: translate(-1.2rem, -1.6rem) rotate(-7deg);
+  filter: brightness(0.86);
+}
+.pile > .card-row[data-age="0"] {
+  animation: deal 0.22s ease-out;
+}
+@keyframes deal {
+  from {
+    transform: translateY(2.5rem) scale(0.92);
+    opacity: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .mat {
+    min-height: min(38rem, calc(100dvh - 11rem));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-field svg.art,
+  .ludo-piece,
+  .playing-card,
+  .caro-board svg *,
+  .die,
+  .pile > .card-row,
+  .ludo-piece .halo {
+    animation: none !important;
+    transition: none !important;
+  }
+}

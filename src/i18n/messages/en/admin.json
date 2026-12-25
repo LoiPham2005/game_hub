@@ -1,0 +1,127 @@
+{
+  "nav": {
+    "heading": "Admin",
+    "users": "Users",
+    "roles": "Roles & permissions",
+    "files": "Files"
+  },
+  "loading": {
+    "text": "Loading…",
+    "srOnly": "Loading content"
+  },
+  "shared": {
+    "backHome": "← Back to home",
+    "total": "Total: {total}",
+    "errorAlert": "Error: {message}",
+    "delete": "Delete",
+    "deleting": "Deleting...",
+    "processing": "Processing..."
+  },
+  "users": {
+    "title": "User management",
+    "createHeading": "Add a new user",
+    "listHeading": "Users",
+    "empty": "There are no users in the database yet.",
+    "banned": "Banned",
+    "tempLocked": "Temporarily locked (wrong password)",
+    "you": "You",
+    "pageInfo": "Page {page}/{totalPages} · {total, plural, one {# user} other {# users}}",
+    "prevPage": "← Previous",
+    "nextPage": "Next →",
+    "form": {
+      "emailPlaceholder": "Email (e.g. user@example.com)",
+      "fullNamePlaceholder": "Full name (optional)",
+      "usernamePlaceholder": "Username (optional)",
+      "submit": "+ Add user",
+      "submitting": "Adding..."
+    },
+    "deleteButton": {
+      "confirm": "Are you sure you want to delete user {email}?"
+    },
+    "statusButton": {
+      "confirmBan": "Ban account {email}? This person will no longer be able to sign in.",
+      "confirmUnban": "Unban account {email}?",
+      "unlockTempTitle": "Too many failed sign-in attempts — unlock now instead of waiting for it to expire",
+      "unlockTemp": "Unlock now",
+      "unban": "Unban",
+      "ban": "Ban"
+    },
+    "errors": {
+      "createFailed": "Unable to create the user right now. Please try again.",
+      "invalidStatus": "Invalid status",
+      "setStatusFailed": "Unable to change the status right now. Please try again.",
+      "unlockFailed": "Unable to unlock right now. Please try again.",
+      "deleteFailed": "Unable to delete the user right now. Please try again."
+    }
+  },
+  "roles": {
+    "title": "Roles & permissions",
+    "backToUsers": "← User management",
+    "subtitle": "Changes take effect immediately. Users who are already signed in keep their old roles in their token until the session expires.",
+    "createHeading": "Create a new role",
+    "system": "System",
+    "stats": "{userCount, plural, one {# user} other {# users}} · {granted}/{total} permissions",
+    "createForm": {
+      "keyPlaceholder": "ROLE_KEY (e.g. ACCOUNTANT)",
+      "keyHint": "Cannot be changed after creation — this key is stored in active sessions.",
+      "namePlaceholder": "Display name (e.g. Accountant)",
+      "descriptionPlaceholder": "Description (optional)",
+      "submit": "+ Create role",
+      "submitting": "Creating…"
+    },
+    "deleteButton": {
+      "inUse": "Role \"{roleKey}\" is assigned to {userCount, plural, one {# user} other {# users}}. Move them to another role before deleting it.",
+      "confirm": "Delete role \"{roleKey}\"?"
+    },
+    "permissionForm": {
+      "save": "Save permissions",
+      "saving": "Saving…"
+    },
+    "results": {
+      "missingKey": "Missing role key.",
+      "saveFailed": "Unable to save permissions right now. Please try again.",
+      "saved": "Permissions saved for role \"{key}\".",
+      "createFailed": "Unable to create the role right now. Please try again.",
+      "created": "Role \"{key}\" created. Tick its permissions below.",
+      "deleteFailed": "Unable to delete the role right now. Please try again."
+    }
+  },
+  "files": {
+    "title": "File library",
+    "uploadHeading": "Upload files",
+    "kinds": {
+      "image": "Image",
+      "document": "Document",
+      "audio": "Audio"
+    },
+    "searchPlaceholder": "Search by file name...",
+    "allKinds": "All types",
+    "filter": "Filter",
+    "empty": "No files yet.",
+    "attached": "In use",
+    "retained": "Kept in library",
+    "pendingCleanup": "Unused · auto-deleted after 24h",
+    "pageInfo": "Page {page}/{totalPages} · {total, plural, one {# file} other {# files}}",
+    "prevPage": "← Previous",
+    "nextPage": "Next →",
+    "itemActions": {
+      "renamePrompt": "New file name:",
+      "deleteConfirm": "Permanently delete \"{name}\"? This cannot be undone.",
+      "rename": "Rename",
+      "attachedTitle": "This file is in use — detach it before deleting"
+    },
+    "uploader": {
+      "connectionLost": "Connection lost during upload",
+      "httpError": "HTTP error {status}",
+      "uploadingItem": "Uploading {current}/{total}: {name}",
+      "uploadFailed": "upload failed",
+      "uploading": "Uploading...",
+      "choose": "Choose files to upload",
+      "limits": "Images 5MB · Documents (PDF, Word, Excel, PowerPoint) 20MB · Audio 50MB"
+    },
+    "errors": {
+      "renameFailed": "Unable to rename right now. Please try again.",
+      "deleteFailed": "Unable to delete the file right now. Please try again."
+    }
+  }
+}

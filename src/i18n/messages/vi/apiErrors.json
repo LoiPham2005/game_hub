@@ -1,0 +1,8 @@
+{
+  "invalidOAuthProvider": "Nhà cung cấp không hợp lệ",
+  "sessionNotFound": "Không tìm thấy phiên đăng nhập",
+  "twoFactorTicketInvalid": "Vé xác thực không hợp lệ hoặc đã hết hạn",
+  "roleNotFound": "Không tìm thấy vai trò",
+  "changeRolesForbidden": "Bạn không có quyền đổi vai trò",
+  "retainFileForbidden": "Chỉ người quản lý tệp mới giữ được tệp trong thư viện"
+}

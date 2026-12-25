@@ -1,0 +1,6 @@
+{
+  "verificationEmailSent": "A verification email has been sent if the address is not verified yet.",
+  "passwordResetRequested": "If this address has an account, we have sent password reset instructions.",
+  "passwordChanged": "Password changed. Please sign in again.",
+  "passwordReset": "Password reset. Please sign in again."
+}

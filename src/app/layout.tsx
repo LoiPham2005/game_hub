@@ -1,0 +1,68 @@
+import type { Metadata, Viewport } from "next";
+import { Be_Vietnam_Pro } from "next/font/google";
+import { NextIntlClientProvider } from "next-intl";
+import { getTranslations } from "next-intl/server";
+import { Header } from "@/components/layout/header";
+import { Footer } from "@/components/layout/footer";
+import { getPreferences } from "@/lib/preferences.server";
+import "./globals.css";
+import "./games.css";
+
+const bodyFont = Be_Vietnam_Pro({
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "800"],
+  variable: "--font-body",
+  display: "swap",
+});
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("common.metadata");
+  return {
+    title: { default: t("title"), template: `%s · ${t("title")}` },
+    description: t("description"),
+    robots: { index: false, follow: false },
+  };
+}
+
+// Màu thanh trình duyệt trên điện thoại = màu nền trang (cùng giá trị với `--bg-color`).
+const THEME_COLOR = { light: "#ffffff", dark: "#101214" } as const;
+
+export async function generateViewport(): Promise<Viewport> {
+  const { themeMode } = await getPreferences();
+  return {
+    width: "device-width",
+    initialScale: 1,
+    themeColor:
+      themeMode === "system"
+        ? [
+            { media: "(prefers-color-scheme: light)", color: THEME_COLOR.light },
+            { media: "(prefers-color-scheme: dark)", color: THEME_COLOR.dark },
+          ]
+        : THEME_COLOR[themeMode],
+  };
+}
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Giao diện gắn lên <html> ngay từ HTML server gửi về — xem ghi chú đầu
+  // `src/lib/preferences.ts` về lý do không dùng localStorage.
+  const { themeMode, accent, locale } = await getPreferences();
+
+  return (
+    <html
+      lang={locale}
+      data-theme={themeMode}
+      data-accent={accent}
+      className={bodyFont.variable}
+      suppressHydrationWarning
+    >
+      <body className="flex min-h-screen flex-col justify-between">
+        {/* Không truyền `messages`: bản v4 tự lấy locale + bản dịch từ `src/i18n/request.ts`. */}
+        <NextIntlClientProvider>
+          <Header />
+          <div className="flex-1">{children}</div>
+          <Footer />
+        </NextIntlClientProvider>
+      </body>
+    </html>
+  );
+}

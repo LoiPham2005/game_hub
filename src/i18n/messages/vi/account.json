@@ -1,0 +1,64 @@
+{
+  "security": {
+    "title": "Bảo mật tài khoản",
+    "backHome": "← Quay lại trang chủ",
+    "subtitle": "Thêm một lớp nữa ngoài mật khẩu. Bật ít nhất một trong hai cách dưới đây thì mật khẩu bị lộ cũng chưa đủ để đăng nhập.",
+    "twoFactor": {
+      "title": "Xác thực hai lớp (2FA)",
+      "description": "Mã 6 số đổi mỗi 30 giây, sinh bởi ứng dụng trên điện thoại (Google Authenticator, 1Password, Authy…). Không cần mạng."
+    },
+    "devices": {
+      "title": "Thiết bị đang đăng nhập",
+      "description": "Thấy thiết bị lạ thì đăng xuất nó ngay, rồi đổi mật khẩu.",
+      "viewList": "Xem danh sách →"
+    },
+    "errors": {
+      "setupFailed": "Không thể thiết lập 2FA lúc này.",
+      "enableFailed": "Không thể bật 2FA lúc này.",
+      "disableFailed": "Không thể tắt 2FA lúc này.",
+      "regenerateFailed": "Không thể cấp lại mã khôi phục lúc này."
+    }
+  },
+  "twoFactor": {
+    "notConfigured": "Máy chủ chưa cấu hình <code>ENCRYPTION_KEY</code> nên chưa bật được 2FA. Sinh khoá bằng <code>openssl rand -base64 32</code> rồi đặt vào <code>.env</code>.",
+    "saveCodesWarning": "<strong>Lưu ngay bộ mã dưới đây.</strong> Đây là lần DUY NHẤT chúng hiện ra. Mất điện thoại mà không có mã khôi phục thì không còn đường vào tài khoản.",
+    "savedDone": "Tôi đã lưu xong",
+    "enabled": "Đang bật",
+    "enabledSince": "từ {date}",
+    "recoveryCodesRemaining": "Còn <strong>{count}</strong> mã khôi phục chưa dùng.",
+    "codeLabel": "Mã xác thực (hoặc mã khôi phục)",
+    "passwordLabel": "Mật khẩu (chỉ cần khi TẮT 2FA)",
+    "regenerate": "Cấp lại mã khôi phục",
+    "disable": "Tắt 2FA",
+    "creating": "Đang tạo…",
+    "enable": "Bật 2FA",
+    "scanQr": "Quét mã QR bằng ứng dụng xác thực, hoặc nhập tay khoá bí mật dưới đây.",
+    "qrAriaLabel": "Mã QR thiết lập 2FA",
+    "confirmCodeLabel": "Nhập mã 6 số từ ứng dụng để xác nhận",
+    "enabling": "Đang bật…",
+    "confirmAndEnable": "Xác nhận và bật",
+    "cancel": "Huỷ"
+  },
+  "sessions": {
+    "title": "Thiết bị đang đăng nhập",
+    "subtitle": "Danh sách các thiết bị đã đăng nhập qua <strong>ứng dụng di động</strong>. Thấy thiết bị lạ thì đăng xuất nó ngay, rồi đổi mật khẩu.",
+    "webNote": "Trình duyệt bạn đang dùng <strong>không</strong> nằm trong danh sách này. Phiên trên web dùng cookie, không phải refresh token — muốn thoát khỏi trình duyệt này thì bấm <strong>Đăng xuất</strong> ở đầu trang.",
+    "empty": "Chưa có thiết bị di động nào đăng nhập vào tài khoản này.",
+    "signedInAt": "Đăng nhập: {date}",
+    "expiresAt": "Hết hạn: {date}",
+    "device": {
+      "unknown": "Thiết bị không rõ",
+      "android": "Thiết bị Android",
+      "mac": "máy Mac",
+      "windows": "máy Windows",
+      "linux": "máy Linux"
+    },
+    "confirmRevoke": "Đăng xuất khỏi {label}?",
+    "errorAlert": "Lỗi: {message}",
+    "processing": "Đang xử lý…",
+    "revoke": "Đăng xuất",
+    "errors": {
+      "notFound": "Không tìm thấy phiên đăng nhập này."
+    }
+  }
+}

@@ -1,0 +1,333 @@
+"use client";
+
+import { Check, Link2, LogOut, Volume2, VolumeX } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useFormatter, useTranslations } from "next-intl";
+import { useCallback, useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import type { CaroView } from "@/games/caro/game";
+import type { LudoView } from "@/games/ludo/game";
+import type { RoomSnapshot } from "@/games/protocol";
+import type { TienLenView } from "@/games/tienlen/game";
+import type { MoveErrorCode } from "@/games/types";
+import { CaroBoard } from "./boards/caro-board";
+import { LudoBoard } from "./boards/ludo-board";
+import { TienLenTable } from "./boards/tienlen-table";
+import { ChatBox } from "./chat-box";
+import { SeatList } from "./seat-list";
+import { setMuted, useMuted } from "./sound";
+import { useGameRoom } from "./use-game-room";
+
+const MOVE_ERRORS: ReadonlySet<string> = new Set<MoveErrorCode>([
+  "notYourTurn",
+  "cellTaken",
+  "invalidMove",
+  "invalidCombo",
+  "mustIncludeLowest",
+  "cannotBeat",
+]);
+
+export function GameRoom({ roomId }: { roomId: string }) {
+  const t = useTranslations("games");
+  const router = useRouter();
+  const { snapshot, status, chat, notice, send, leave, reconnect } = useGameRoom(roomId);
+
+  const ply = snapshot?.game?.ply;
+  const onMove = useCallback((move: unknown) => send("move", { ply, move }), [send, ply]);
+
+  if (status === "gone" || status === "replaced") {
+    const replaced = status === "replaced";
+    return (
+      <main className="mx-auto max-w-md px-4 py-20 text-center">
+        <h1 className="text-2xl font-extrabold">
+          {t(replaced ? "room.replacedTitle" : "room.notFoundTitle")}
+        </h1>
+        <p className="mt-2 mb-6 text-muted">{t(replaced ? "room.replaced" : "room.notFound")}</p>
+        {replaced ? (
+          <Button size="lg" onClick={reconnect}>
+            {t("room.takeBack")}
+          </Button>
+        ) : (
+          <Button asChild size="lg">
+            <Link href="/">{t("room.backToLobby")}</Link>
+          </Button>
+        )}
+      </main>
+    );
+  }
+  if (!snapshot) {
+    return (
+      <main className="py-24 text-center" aria-busy="true">
+        <div className="spinner mb-4" />
+        <p>{t("room.connecting")}</p>
+      </main>
+    );
+  }
+
+  const seat = snapshot.you.seat;
+  const playing = snapshot.status === "playing";
+  const me = seat === null ? null : snapshot.seats[seat];
+
+  async function exit() {
+    if (playing && me && !me.forfeited && !window.confirm(t("room.confirmLeave"))) return;
+    const lobby = `/games/${snapshot!.gameId}` as const;
+    await leave();
+    router.push(lobby);
+  }
+
+  return (
+    <main className="mx-auto max-w-6xl px-3 pt-4 sm:px-6 lg:px-8">
+      <header className="mb-3 flex items-center gap-2">
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate text-xl font-extrabold">{t(`names.${snapshot.gameId}`)}</h1>
+          <p className="text-sm text-muted" aria-live="polite">
+            <StatusLine snapshot={snapshot} />
+          </p>
+        </div>
+        <CopyLink />
+        <SoundToggle />
+        <Button variant="outline" onClick={() => void exit()} aria-label={t("room.leave")}>
+          <LogOut className="size-4 sm:mr-2" aria-hidden="true" />
+          <span className="max-sm:hidden">{t("room.leave")}</span>
+        </Button>
+      </header>
+
+      {status !== "online" && (
+        <p role="status" className="alert alert-warning mb-3">
+          {t("room.reconnecting")}
+        </p>
+      )}
+      {me?.away && playing && (
+        <div className="alert alert-warning mb-3 flex flex-wrap items-center gap-3">
+          <span className="flex-1">{t("room.awayYou")}</span>
+          <Button size="sm" onClick={() => send("back")}>
+            {t("room.back")}
+          </Button>
+        </div>
+      )}
+      <div
+        className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4"
+        aria-live="assertive"
+      >
+        {notice && (
+          <p
+            key={notice.id}
+            className="rounded-token-md bg-content px-4 py-2.5 font-medium text-canvas"
+          >
+            {MOVE_ERRORS.has(notice.code)
+              ? t(`moveErrors.${notice.code as MoveErrorCode}`)
+              : t(`roomErrors.${notice.code as Exclude<typeof notice.code, MoveErrorCode>}`)}
+          </p>
+        )}
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem] lg:grid-rows-[auto_1fr]">
+        <div className="min-w-0 max-lg:order-2 lg:row-span-2">
+          {snapshot.status !== "playing" && <Controls snapshot={snapshot} send={send} />}
+          {snapshot.game && <Board snapshot={snapshot} onMove={onMove} />}
+        </div>
+        <SeatList snapshot={snapshot} send={send} />
+        <div className="order-3 lg:col-start-2">
+          <ChatBox
+            messages={chat}
+            youId={snapshot.you.playerId}
+            onSend={(text) => send("chat", { text })}
+          />
+        </div>
+      </div>
+    </main>
+  );
+}
+
+function Board({ snapshot, onMove }: { snapshot: RoomSnapshot; onMove: (move: unknown) => void }) {
+  const game = snapshot.game!;
+  const you = snapshot.you.seat;
+  const props = {
+    snapshot,
+    you,
+    active: snapshot.status === "playing" && you !== null && game.turnSeat === you,
+    onMove,
+  };
+  switch (snapshot.gameId) {
+    case "caro":
+      return <CaroBoard {...props} view={game.view as CaroView} />;
+    case "ludo":
+      return <LudoBoard {...props} view={game.view as LudoView} />;
+    case "tienlen":
+      return <TienLenTable {...props} view={game.view as TienLenView} />;
+  }
+}
+
+function StatusLine({ snapshot }: { snapshot: RoomSnapshot }) {
+  const t = useTranslations("games.room");
+  const { game, you, status, seats, spectatorCount } = snapshot;
+  const parts: string[] = [];
+  if (status === "playing" && game?.turnSeat != null) {
+    parts.push(
+      game.turnSeat === you.seat
+        ? t("yourTurn")
+        : t("turnOf", { name: seats[game.turnSeat]?.name ?? "" }),
+    );
+  }
+  if (you.seat === null) parts.push(t("youAreWatching"));
+  if (spectatorCount > 0) parts.push(t("spectators", { count: spectatorCount }));
+  return (
+    parts.join(" · ") ||
+    t(status === "finished" ? "finished" : "seated", {
+      count: seats.filter(Boolean).length,
+      total: seats.length,
+    })
+  );
+}
+
+/** Bảng điều khiển trước và sau ván: kết quả, sẵn sàng, bắt đầu. */
+function Controls({
+  snapshot,
+  send,
+}: {
+  snapshot: RoomSnapshot;
+  send: ReturnType<typeof useGameRoom>["send"];
+}) {
+  const t = useTranslations("games.room");
+  const { seats, you, hostId, minPlayers, status, autoStartMs } = snapshot;
+  const me = you.seat === null ? null : seats[you.seat];
+  const players = seats.filter((seat) => seat !== null);
+  const isHost = you.playerId === hostId;
+  const enough = players.length >= minPlayers;
+  const allReady = players.every((seat) => seat.ready || seat.playerId === hostId);
+
+  return (
+    <section className="mb-5 border-y border-line py-5 text-center">
+      {snapshot.result ? (
+        <Result snapshot={snapshot} />
+      ) : (
+        <h2 className="text-2xl font-extrabold">{t(enough ? "readyTitle" : "waitingTitle")}</h2>
+      )}
+      {autoStartMs !== null && <Countdown key={autoStartMs} ms={autoStartMs} />}
+
+      <div className="mt-4 flex flex-col items-center gap-2">
+        {me && isHost && autoStartMs === null && (
+          <>
+            <Button size="lg" disabled={!enough || !allReady} onClick={() => send("start")}>
+              {t(status === "finished" ? "rematch" : "start")}
+            </Button>
+            {!enough && <p className="text-muted">{t("needPlayers", { count: minPlayers })}</p>}
+            {enough && !allReady && <p className="text-muted">{t("waitReady")}</p>}
+          </>
+        )}
+        {me && !isHost && autoStartMs === null && (
+          <>
+            <Button
+              size="lg"
+              variant={me.ready ? "outline" : "default"}
+              onClick={() => send("ready", { ready: !me.ready })}
+            >
+              {t(me.ready ? "unready" : status === "finished" ? "rematch" : "ready")}
+            </Button>
+            {me.ready && <p className="text-muted">{t("waitHost")}</p>}
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function Result({ snapshot }: { snapshot: RoomSnapshot }) {
+  const t = useTranslations("games.result");
+  const format = useFormatter();
+  const { names, places, reason, ratingDeltas } = snapshot.result!;
+  const seat = snapshot.you.seat;
+  // Người mới ngồi vào sau ván không phải người vừa đấu.
+  const played = seat !== null && snapshot.seats[seat]?.name === names[seat];
+  const isDraw = places.every((place) => place === 1);
+  const winner = names[places.indexOf(1)] ?? "";
+  const place = played ? places[seat]! : null;
+
+  const title = isDraw
+    ? t("draw")
+    : place === 1
+      ? t("win")
+      : place !== null && places.length > 2
+        ? t("place", { place })
+        : t("winner", { name: winner });
+  const delta = played ? ratingDeltas[seat] : null;
+
+  return (
+    <>
+      <h2 className="text-3xl font-extrabold">{title}</h2>
+      {reason === "forfeit" && place === 1 && <p className="mt-1 text-muted">{t("forfeit")}</p>}
+      {delta != null && (
+        <p className="mt-1 text-lg font-bold">
+          {t("rating", { delta: format.number(delta, { signDisplay: "exceptZero" }) })}
+        </p>
+      )}
+      {places.length > 2 && (
+        <ol className="mt-2 flex flex-wrap justify-center gap-x-5 text-muted">
+          {places
+            .map((value, index) => ({ value, index }))
+            .sort((a, b) => a.value - b.value)
+            .map(({ value, index }) => (
+              <li key={index}>
+                {value}. {names[index]}
+              </li>
+            ))}
+        </ol>
+      )}
+    </>
+  );
+}
+
+function Countdown({ ms }: { ms: number }) {
+  const t = useTranslations("games.room");
+  const [left, setLeft] = useState(ms);
+  useEffect(() => {
+    const started = performance.now();
+    const timer = setInterval(() => setLeft(Math.max(0, ms - (performance.now() - started))), 250);
+    return () => clearInterval(timer);
+  }, [ms]);
+  return (
+    <p className="mt-2 text-lg font-medium tabular-nums">
+      {t("autoStart", { seconds: Math.ceil(left / 1000) })}
+    </p>
+  );
+}
+
+function CopyLink() {
+  const t = useTranslations("games.room");
+  const [copied, setCopied] = useState(false);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2_000);
+    } catch {
+      // Không có quyền clipboard (http trong mạng LAN): đưa link ra để chép tay.
+      window.prompt(t("copyLink"), window.location.href);
+    }
+  }
+  const Icon = copied ? Check : Link2;
+  return (
+    <Button variant="outline" onClick={() => void copy()} aria-label={t("copyLink")}>
+      <Icon className="size-4 sm:mr-2" aria-hidden="true" />
+      <span className="max-sm:hidden">{t(copied ? "copied" : "copyLink")}</span>
+    </Button>
+  );
+}
+
+function SoundToggle() {
+  const t = useTranslations("games.room");
+  const muted = useMuted();
+  const Icon = muted ? VolumeX : Volume2;
+  return (
+    <Button
+      variant="outline"
+      size="icon"
+      aria-label={t(muted ? "unmute" : "mute")}
+      onClick={() => setMuted(!muted)}
+    >
+      <Icon className="size-4" aria-hidden="true" />
+    </Button>
+  );
+}

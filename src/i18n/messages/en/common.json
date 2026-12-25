@@ -1,0 +1,31 @@
+{
+  "metadata": {
+    "title": "Góc Chơi",
+    "description": "Caro, horse race and tien len: play friends or the computer right in your browser"
+  },
+  "nav": {
+    "home": "Home",
+    "admin": "Admin",
+    "settings": "Settings",
+    "login": "Sign in",
+    "register": "Sign up",
+    "logout": "Sign out",
+    "leaderboard": "Leaderboard",
+    "history": "Your games"
+  },
+  "footer": {
+    "copyright": "© {year} Góc Chơi"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The link does not exist, or you do not have access to it.",
+    "backHome": "Back to home"
+  },
+  "error": {
+    "badge": "System error",
+    "title": "Something went wrong",
+    "description": "Your request could not be completed. Please try again.",
+    "digest": "Error code:",
+    "retry": "Try again"
+  }
+}

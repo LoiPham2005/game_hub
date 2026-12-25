@@ -1,0 +1,8 @@
+{
+  "invalidOAuthProvider": "Invalid provider",
+  "sessionNotFound": "Session not found",
+  "twoFactorTicketInvalid": "The verification ticket is invalid or has expired",
+  "roleNotFound": "Role not found",
+  "changeRolesForbidden": "You do not have permission to change roles",
+  "retainFileForbidden": "Only file managers can keep files in the library"
+}

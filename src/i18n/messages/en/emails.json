@@ -1,0 +1,23 @@
+{
+  "greeting": "Hello,",
+  "verifyEmail": {
+    "subject": "Verify your email address",
+    "body": "Click the link below to verify this email address:\n{link}\n\nThe link is valid for {hours, plural, one {# hour} other {# hours}}.\n\nIf you did not create an account, please ignore this email."
+  },
+  "passwordReset": {
+    "subject": "Reset your password",
+    "body": "We received a request to reset the password for this account. Click the link below:\n{link}\n\nThe link is valid for {minutes, plural, one {# minute} other {# minutes}} and can only be used once.\n\nIf you did not request this, please ignore this email — your password has not changed."
+  },
+  "passwordChanged": {
+    "subject": "Your password was just changed",
+    "body": "Your account password was just changed, and every signed-in device has been signed out.\n\nIf this was NOT you, reset your password right away and contact an administrator."
+  },
+  "emailChangeVerification": {
+    "subject": "Confirm your new email address",
+    "body": "We received a request to switch the account to this email address. Click the link below to confirm:\n{link}\n\nThe link is valid for {hours, plural, one {# hour} other {# hours}}.\n\nIf you did not request this, please ignore this email — nothing will change."
+  },
+  "emailChangeNotice": {
+    "subject": "Warning: a request to change your account email",
+    "body": "We received a request to switch this account to the address {maskedEmail}.\n\nIf this WAS you: there is nothing to do here — open your new inbox and click the confirmation link.\n\nIf this was NOT you: your account may have been compromised. Change your password NOW\nand sign out all devices from the session management page."
+  }
+}

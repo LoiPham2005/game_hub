@@ -1,0 +1,216 @@
+# =============================================================================
+# game-hub — cách deploy DUY NHẤT: Docker Compose, KHÔNG GIÁN ĐOẠN.
+# Hướng dẫn: docs/DEPLOY_VPS.md. Lệnh hằng ngày (trong thư mục repo trên VPS):
+#
+#   make docker-deploy        build image theo mã commit -> sao lưu DB -> migrate
+#                             -> đổi container (web không ngừng phục vụ)
+#   make docker-rollback      quay về bản trước (~20 giây, không build lại)
+#   make docker-images        các bản còn giữ trên máy
+#
+#   proxy (Caddy, 80/443, tự cấp HTTPS) ──> web (3000)   2 bản cùng lúc lúc deploy
+#   postgres · redis
+#
+# ⚠️ KHÔNG có `build:` ở đây, cố ý: image do docker/deploy.sh build và
+# gắn tag theo mã commit, rồi gắn thêm tag `current`. Compose luôn chạy
+# `:current` (hoặc `APP_TAG` khi script chạy thử bản mới). Gõ tay
+# `docker compose up -d` vì thế không tự dựng bản mới ngoài quy trình deploy.
+#
+# ⚠️ KHÔNG đặt `container_name` / `ports` cho web: deploy không gián
+# đoạn cần chạy HAI bản cùng lúc, mà hai container không thể cùng tên hay cùng
+# giữ một cổng trên máy chủ. Proxy tìm chúng qua DNS nội bộ của Docker.
+# =============================================================================
+
+x-database-url: &database-url
+  DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-game_hub}?schema=public
+
+# Log container mặc định KHÔNG giới hạn -> chạy lâu là đầy ổ. Mỗi container
+# giữ tối đa 3 file × 10MB.
+x-logging: &logging
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+x-env-file: &env-file
+  env_file:
+    - path: .env
+      required: false
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: game_hub_postgres
+    restart: unless-stopped
+    <<: *logging
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-game_hub}
+    # ⚠️ BẮT BUỘC gắn `127.0.0.1:` phía trước. Không có nó, Docker mở cổng ra
+    # 0.0.0.0 — Postgres nghe trên IP công khai của VPS. Và **ufw KHÔNG chặn
+    # được cổng do Docker công bố** (Docker ghi luật vào chuỗi DOCKER của
+    # iptables, đứng trước ufw): `ufw deny 5432` xong vẫn kết nối vào được.
+    # Cổng loopback này chỉ để xem DB qua SSH tunnel (DBeaver/Prisma Studio).
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-game_hub}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Redis: rate limit và cache dùng chung giữa các bản web (lúc deploy luôn có
+  # hai bản chạy cùng lúc). Không bắt buộc — thiếu thì mỗi tiến trình đếm riêng
+  # trong RAM.
+  redis:
+    image: redis:7-alpine
+    container_name: game_hub_redis
+    restart: unless-stopped
+    <<: *logging
+    command: ["redis-server", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Chạy migration một lần rồi thoát. KHÔNG tự chạy theo `up` (nằm sau profile):
+  # docker/deploy.sh gọi `run --rm migrate` bằng image MỚI trong lúc bản cũ vẫn
+  # đang phục vụ — nên migration chỉ được THÊM bảng/cột. Xoá/đổi tên cột: tách
+  # hai lần deploy (lần 1 code thôi dùng cột, lần 2 mới xoá).
+  migrate:
+    image: game-hub-migrator:${APP_TAG:-current}
+    profiles: ["tools"]
+    restart: "no"
+    <<: [*env-file, *logging]
+    environment:
+      <<: *database-url
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Container dùng-một-lần cho tác vụ vận hành (dọn token, seed):
+  #
+  #   docker compose run --rm tools pnpm db:purge
+  #   docker compose run --rm tools pnpm db:seed:prod
+  #
+  # Dùng stage `builder` vì các tác vụ này chạy bằng tsx, cần `src/` và tầng
+  # service — bản standalone của web không có `src/`. Điều kiện xoá nằm trong
+  # `tokenService.purgeExpired()`; đừng chép lại thành SQL ở đây.
+  # Gọi theo lịch bằng cron của MÁY CHỦ (docs/DEPLOY_VPS.md).
+  tools:
+    image: game-hub-tools:${APP_TAG:-current}
+    profiles: ["tools"]
+    restart: "no"
+    <<: [*env-file, *logging]
+    environment:
+      <<: *database-url
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    image: game-hub-web:${APP_TAG:-current}
+    restart: unless-stopped
+    # tini làm PID 1: chuyển SIGTERM cho node để tắt êm, và dọn tiến trình con.
+    init: true
+    <<: [*env-file, *logging]
+    environment:
+      <<: *database-url
+      NODE_ENV: production
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+      # Khai báo tường minh thay vì chỉ trông vào `env_file` (`required: false`,
+      # vắng mặt không ai báo). `:?` bắt compose DỪNG ngay khi thiếu, kèm tên
+      # biến.
+      SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET là bắt buộc}
+      REDIS_URL: redis://redis:6379
+      GAME_SERVER_INTERNAL_URL: http://game:2567
+      # Địa chỉ trình duyệt nối tới, vd https://example.com/gs
+      GAME_SERVER_PUBLIC_URL: ${GAME_SERVER_PUBLIC_URL:-http://localhost/gs}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      # Chỉ `started`: rate limit fail-open khi Redis chưa sẵn sàng.
+      redis:
+        condition: service_started
+    # Chỉ khi "healthy" docker/deploy.sh mới tắt bản cũ. `start_interval` (Docker
+    # 25+) cho phép hỏi dồn 2 giây/lần lúc mới bật, nên container mới được xác
+    # nhận khoẻ sau vài giây thay vì đợi trọn `interval`.
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      start_period: 60s
+      start_interval: 2s
+      retries: 3
+    stop_grace_period: 20s
+
+  # Giữ các ván đang chơi trong RAM. LUÔN chạy đúng MỘT bản: hai bản thì người chơi cùng phòng
+  # có thể rơi vào hai tiến trình khác nhau. Đổi container là mất ván đang chơi, nên
+  # docker/deploy.sh chỉ thay nó khi image thật sự khác (code game có đổi).
+  game:
+    image: game-hub-game:${APP_TAG:-current}
+    restart: unless-stopped
+    init: true
+    <<: [*env-file, *logging]
+    environment:
+      <<: *database-url
+      NODE_ENV: production
+      GAME_SERVER_PORT: 2567
+      SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET là bắt buộc}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:2567/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      start_interval: 2s
+      retries: 3
+    stop_grace_period: 20s
+
+  # Cửa DUY NHẤT từ Internet vào. Caddy tự xin + gia hạn chứng chỉ Let's
+  # Encrypt (không cần certbot). Tìm web qua DNS Docker 5 giây/lần nên
+  # tự thấy container mới lúc deploy — xem docker/Caddyfile.
+  proxy:
+    image: caddy:2.10-alpine
+    container_name: game_hub_proxy
+    restart: unless-stopped
+    <<: *logging
+    environment:
+      # Tên miền thật, vd "example.com, www.example.com". Để trống = chỉ HTTP
+      # cổng 80 (thử trên IP lúc chưa có tên miền).
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    ports:
+      - "${PROXY_HTTP_PORT:-80}:80"
+      - "${PROXY_HTTPS_PORT:-443}:443"
+      - "${PROXY_HTTPS_PORT:-443}:443/udp" # HTTP/3
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data # chứng chỉ — mất là phải xin lại (Let's Encrypt giới hạn số lần)
+      - caddy_config:/config
+    depends_on:
+      - web
+      - game
+
+volumes:
+  postgres_data: # CSDL — đừng xoá
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,613 @@
+import { randomInt } from "node:crypto";
+import { CloseCode, Room, type Client } from "@colyseus/core";
+import { z } from "zod";
+import type { GameId } from "@/games/catalog";
+import {
+  CHAT_MAX_LENGTH,
+  CLIENT_MESSAGES,
+  CLOSE_REPLACED,
+  SERVER_MESSAGES,
+  type ChatMessage,
+  type RoomErrorCode,
+  type RoomListing,
+  type RoomMode,
+  type RoomResult,
+  type RoomSnapshot,
+  type RoomStatus,
+  type RoomVisibility,
+  type SeatView,
+} from "@/games/protocol";
+import { GAME_REGISTRY } from "@/games/registry";
+import {
+  BOT_LEVELS,
+  IllegalMoveError,
+  type AnyGame,
+  type BotLevel,
+  type MoveErrorCode,
+} from "@/games/types";
+import { verifyTicket, type GamePlayer } from "@/lib/game-ticket";
+import { logger } from "@/lib/logger";
+import { createRoomSchema } from "@/schemas/game.schema";
+import { matchService } from "@/services/match.service";
+import { thinkMove } from "./bot-pool";
+
+const RECONNECT_PLAYING_MS = 60_000;
+const RECONNECT_WAITING_MS = 15_000;
+const EMPTY_ROOM_MS = 90_000;
+/** Bù trễ mạng: đồng hồ trên màn hình về 0 rồi server mới đánh hộ. */
+const TURN_GRACE_MS = 700;
+const QUICK_WAIT_MS = 20_000;
+const QUICK_FULL_MS = 3_000;
+const MISSED_TURNS_UNTIL_AWAY = 2;
+const MAX_CONNECTIONS = 24;
+const CHAT_HISTORY = 30;
+const BOT_NAMES = ["Tí", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi"];
+
+type SeatState = SeatView & {
+  userId: string | null;
+  client: Client | null;
+  missedTurns: number;
+  leaveTimer: NodeJS.Timeout | undefined;
+};
+
+export type RoomMetadata = Omit<RoomListing, "roomId"> & {
+  visibility: RoomVisibility;
+  mode: RoomMode;
+};
+
+const seatIndexSchema = z.object({ seat: z.number().int().min(0).max(3) });
+const cryptoRng = () => randomInt(2 ** 32) / 2 ** 32;
+
+export class GameRoom extends Room<{ metadata: RoomMetadata }> {
+  // Vòng đời phòng tự quản: F5 là mất kết nối trong tích tắc, tự huỷ thì mất luôn ván.
+  override autoDispose = false;
+  override maxClients = MAX_CONNECTIONS;
+  override patchRate = null;
+  override maxMessagesPerSecond = 20;
+
+  private gameId!: GameId;
+  private game!: AnyGame;
+  private mode!: RoomMode;
+  private visibility!: RoomVisibility;
+  private options!: Record<string, string | number>;
+
+  private status: RoomStatus = "waiting";
+  private seats: (SeatState | null)[] = [];
+  private hostId: string | null = null;
+  private readonly kicked = new Set<string>();
+
+  private gameState: unknown = null;
+  private ply = 0;
+  private turnEndsAt: number | null = null;
+  private turnTimer: NodeJS.Timeout | undefined;
+  private startedAt = new Date();
+  private roundCount = 0;
+  private result: RoomResult | null = null;
+
+  private autoStartAt: number | null = null;
+  private autoStartTimer: NodeJS.Timeout | undefined;
+  private emptyTimer: NodeJS.Timeout | undefined;
+
+  private chat: ChatMessage[] = [];
+  private chatId = 0;
+  private readonly chatTimes = new Map<string, number[]>();
+  private disposed = false;
+
+  static override async onAuth(_token: string, options: unknown): Promise<GamePlayer | false> {
+    const ticket = z.object({ ticket: z.string() }).safeParse(options);
+    return (ticket.success && (await verifyTicket(ticket.data.ticket))) || false;
+  }
+
+  // --- Vòng đời ---------------------------------------------------------------
+
+  override onCreate(raw: unknown): void {
+    const input = createRoomSchema.parse(raw);
+    this.gameId = input.gameId;
+    this.game = GAME_REGISTRY[input.gameId];
+    this.mode = input.mode;
+    this.visibility = input.mode === "solo" ? "private" : input.visibility;
+    this.options = this.game.optionsSchema.parse(input.options) as Record<string, string | number>;
+
+    const capacity = input.capacity ?? this.game.maxPlayers;
+    this.seats = Array.from({ length: capacity }, () => null);
+    if (input.mode === "solo") {
+      for (let seat = 1; seat < capacity; seat++) this.seats[seat] = this.createBot(input.botLevel);
+    }
+
+    this.registerMessages();
+    this.watchEmptyRoom();
+    this.publishListing();
+  }
+
+  override onJoin(client: Client, _options: unknown, auth: GamePlayer): void {
+    clearTimeout(this.emptyTimer);
+    const index = this.seatOf(auth.playerId);
+
+    if (index !== null) {
+      // Mở lại trang hoặc mở tab thứ hai: tab mới nhận ghế, tab cũ bị ngắt.
+      const seat = this.seats[index]!;
+      const previous = seat.client;
+      clearTimeout(seat.leaveTimer);
+      Object.assign(seat, { client, connected: true, away: false, missedTurns: 0 });
+      if (previous && previous !== client) previous.leave(CLOSE_REPLACED);
+      this.rescheduleTurn(index);
+    } else if (this.status !== "playing" && !this.kicked.has(auth.playerId)) {
+      const empty = this.seats.indexOf(null);
+      if (empty >= 0) this.takeSeat(empty, client, auth);
+    }
+
+    for (const message of this.chat) client.send(SERVER_MESSAGES.chat, message);
+    if (this.mode === "solo" && this.status === "waiting" && index === null) {
+      this.startGame();
+      return;
+    }
+    this.updateAutoStart();
+    this.sync();
+  }
+
+  override onLeave(client: Client, code?: number): void {
+    if (this.disposed) return;
+    this.watchEmptyRoom();
+    const index = this.seats.findIndex((seat) => seat?.client === client);
+    if (index < 0) {
+      this.sync();
+      return;
+    }
+    const seat = this.seats[index]!;
+    seat.client = null;
+    seat.connected = false;
+
+    if (code === CloseCode.CONSENTED) {
+      this.vacate(seat.playerId);
+      return;
+    }
+    const wait = this.status === "playing" ? RECONNECT_PLAYING_MS : RECONNECT_WAITING_MS;
+    seat.leaveTimer = setTimeout(() => this.vacate(seat.playerId), wait);
+    this.sync();
+  }
+
+  override onDispose(): void {
+    this.disposed = true;
+    clearTimeout(this.turnTimer);
+    clearTimeout(this.autoStartTimer);
+    clearTimeout(this.emptyTimer);
+    for (const seat of this.seats) clearTimeout(seat?.leaveTimer);
+  }
+
+  override onUncaughtException(error: Error, method: string): void {
+    logger.error("Lỗi trong phòng chơi", error, { roomId: this.roomId, method });
+  }
+
+  private watchEmptyRoom(): void {
+    clearTimeout(this.emptyTimer);
+    this.emptyTimer = setTimeout(() => {
+      if (this.clients.length === 0) void this.disconnect();
+    }, EMPTY_ROOM_MS);
+  }
+
+  // --- Ghế ngồi ---------------------------------------------------------------
+
+  private seatOf(playerId: string): number | null {
+    const index = this.seats.findIndex((seat) => seat?.playerId === playerId);
+    return index < 0 ? null : index;
+  }
+
+  private createBot(level: BotLevel): SeatState {
+    const used = new Set(this.seats.map((seat) => seat?.name));
+    const name = BOT_NAMES.find((candidate) => !used.has(candidate)) ?? "Máy";
+    return {
+      playerId: `bot:${name}`,
+      userId: null,
+      name,
+      isBot: true,
+      level,
+      ready: true,
+      connected: true,
+      away: false,
+      forfeited: false,
+      client: null,
+      missedTurns: 0,
+      leaveTimer: undefined,
+    };
+  }
+
+  private takeSeat(index: number, client: Client, player: GamePlayer): void {
+    this.seats[index] = {
+      ...player,
+      isBot: false,
+      level: null,
+      ready: false,
+      connected: true,
+      away: false,
+      forfeited: false,
+      client,
+      missedTurns: 0,
+      leaveTimer: undefined,
+    };
+    this.hostId ??= player.playerId;
+  }
+
+  /** Người chơi rời hẳn: đang chơi thì xử thua, không thì trả ghế. */
+  private vacate(playerId: string): void {
+    const index = this.seatOf(playerId);
+    if (this.disposed || index === null) return;
+    const seat = this.seats[index]!;
+    clearTimeout(seat.leaveTimer);
+
+    if (this.hostId === playerId) {
+      const next = this.seats.find((s) => s && !s.isBot && s.connected && s !== seat);
+      this.hostId = next?.playerId ?? null;
+    }
+
+    if (this.status !== "playing") {
+      this.seats[index] = null;
+      this.updateAutoStart();
+      this.sync();
+      return;
+    }
+
+    seat.forfeited = true;
+    const remaining = this.seats.filter((s) => s && !s.forfeited);
+    if (remaining.length === 1 || remaining.every((s) => s!.isBot)) {
+      const places = this.seats.flatMap((s) => (s ? [s.forfeited ? remaining.length + 1 : 1] : []));
+      void this.finish(places, "forfeit");
+      return;
+    }
+    // Còn từ hai người: máy đánh thay để ván của người khác không vỡ.
+    this.rescheduleTurn(index);
+    this.sync();
+  }
+
+  // --- Tin nhắn từ trình duyệt --------------------------------------------------
+
+  private registerMessages(): void {
+    const on = <T>(
+      type: string,
+      schema: z.ZodType<T>,
+      handler: (seat: number | null, data: T, client: Client) => void,
+    ) => {
+      this.onMessage(type, (client: Client, raw: unknown) => {
+        const parsed = schema.safeParse(raw ?? {});
+        if (!parsed.success) return this.fail(client, "invalidMove");
+        handler(this.seatOf((client.auth as GamePlayer).playerId), parsed.data, client);
+      });
+    };
+    const idle = (client: Client) => {
+      if (this.status !== "playing") return true;
+      this.fail(client, "gameInProgress");
+      return false;
+    };
+    const asHost = (client: Client) => {
+      if ((client.auth as GamePlayer).playerId !== this.hostId) {
+        this.fail(client, "notHost");
+        return false;
+      }
+      return idle(client);
+    };
+
+    on(CLIENT_MESSAGES.ready, z.object({ ready: z.boolean() }), (seat, { ready }, client) => {
+      if (seat === null || !idle(client)) return;
+      this.seats[seat]!.ready = ready;
+      this.sync();
+    });
+
+    on(CLIENT_MESSAGES.start, z.object({}), (_seat, _data, client) => {
+      if (!asHost(client)) return;
+      const players = this.seats.filter((seat) => seat !== null);
+      if (players.length < this.game.minPlayers) return this.fail(client, "notEnoughPlayers");
+      if (players.some((seat) => !seat.ready && seat.playerId !== this.hostId)) {
+        return this.fail(client, "notReady");
+      }
+      this.startGame();
+    });
+
+    on(
+      CLIENT_MESSAGES.addBot,
+      seatIndexSchema.extend({ level: z.enum(BOT_LEVELS) }),
+      (_seat, { seat, level }, client) => {
+        if (!asHost(client)) return;
+        if (this.seats[seat] !== null) return this.fail(client, "seatTaken");
+        this.seats[seat] = this.createBot(level);
+        this.updateAutoStart();
+        this.sync();
+      },
+    );
+
+    on(CLIENT_MESSAGES.removeSeat, seatIndexSchema, (_seat, { seat }, client) => {
+      const target = this.seats[seat];
+      if (!asHost(client) || !target || target.playerId === this.hostId) return;
+      if (!target.isBot) this.kicked.add(target.playerId);
+      clearTimeout(target.leaveTimer);
+      this.seats[seat] = null;
+      this.updateAutoStart();
+      this.sync();
+    });
+
+    on(CLIENT_MESSAGES.sit, seatIndexSchema, (current, { seat }, client) => {
+      const player = client.auth as GamePlayer;
+      if (!idle(client) || current !== null || this.kicked.has(player.playerId)) return;
+      if (this.seats[seat] !== null) return this.fail(client, "seatTaken");
+      this.takeSeat(seat, client, player);
+      this.updateAutoStart();
+      this.sync();
+    });
+
+    on(
+      CLIENT_MESSAGES.move,
+      z.object({ ply: z.number().int(), move: z.unknown() }),
+      (seat, { ply, move }, client) => {
+        if (seat === null || this.status !== "playing") return;
+        if (ply !== this.ply) return this.fail(client, "staleMove");
+        const player = this.seats[seat]!;
+        const error = this.play(seat, move);
+        if (error) return this.fail(client, error);
+        player.missedTurns = 0;
+      },
+    );
+
+    on(CLIENT_MESSAGES.back, z.object({}), (seat) => {
+      if (seat === null) return;
+      Object.assign(this.seats[seat]!, { away: false, missedTurns: 0 });
+      this.rescheduleTurn(seat);
+      this.sync();
+    });
+
+    on(
+      CLIENT_MESSAGES.chat,
+      z.object({ text: z.string().trim().min(1).max(CHAT_MAX_LENGTH) }),
+      (_seat, { text }, client) => {
+        const player = client.auth as GamePlayer;
+        const now = Date.now();
+        const recent = (this.chatTimes.get(player.playerId) ?? []).filter((t) => now - t < 8_000);
+        if (recent.length >= 5) return this.fail(client, "chatTooFast");
+        this.chatTimes.set(player.playerId, [...recent, now]);
+        const message = { id: ++this.chatId, playerId: player.playerId, name: player.name, text };
+        this.chat = [...this.chat, message].slice(-CHAT_HISTORY);
+        this.broadcast(SERVER_MESSAGES.chat, message);
+      },
+    );
+  }
+
+  private fail(client: Client, code: RoomErrorCode | MoveErrorCode): void {
+    client.send(SERVER_MESSAGES.error, { code });
+  }
+
+  // --- Ván đấu ------------------------------------------------------------------
+
+  /** Ghép nhanh: đủ người thì đếm 3 giây, chưa đủ thì chờ 20 giây rồi cho máy ngồi vào. */
+  private updateAutoStart(): void {
+    clearTimeout(this.autoStartTimer);
+    const hasHuman = this.seats.some((seat) => seat && !seat.isBot);
+    if (this.mode !== "quick" || this.status !== "waiting" || !hasHuman) {
+      this.autoStartAt = null;
+      return;
+    }
+    const now = Date.now();
+    const waitUntil = this.autoStartAt ?? now + QUICK_WAIT_MS;
+    this.autoStartAt = this.seats.includes(null)
+      ? Math.max(waitUntil, now + QUICK_FULL_MS)
+      : Math.min(waitUntil, now + QUICK_FULL_MS);
+    this.autoStartTimer = setTimeout(() => {
+      this.seats.forEach((seat, index) => {
+        if (!seat) this.seats[index] = this.createBot("medium");
+      });
+      this.startGame();
+    }, this.autoStartAt - now);
+  }
+
+  private startGame(): void {
+    // Dồn ghế trống về cuối: từ đây số ghế trong phòng trùng số ghế trong luật game.
+    const players = this.seats.filter((seat) => seat !== null);
+    const empty = this.seats.length - players.length;
+    this.seats = [...players, ...Array.from({ length: empty }, () => null)];
+    for (const seat of players) {
+      Object.assign(seat, { away: false, missedTurns: 0, forfeited: false, ready: seat.isBot });
+    }
+
+    this.gameState = this.game.createState({
+      playerCount: players.length,
+      options: this.options,
+      startSeat: this.roundCount % players.length,
+      rng: cryptoRng,
+    });
+    this.roundCount++;
+    this.ply++;
+    this.status = "playing";
+    this.result = null;
+    this.startedAt = new Date();
+    // Ván đầu ghép tự động, các ván sau chủ phòng tự bấm.
+    if (this.mode === "quick") this.mode = "custom";
+    this.updateAutoStart();
+    // Ai rớt mạng trong lúc chờ thì có đủ 60 giây như người rớt giữa ván.
+    for (const seat of players) {
+      if (seat.isBot || seat.connected) continue;
+      clearTimeout(seat.leaveTimer);
+      seat.leaveTimer = setTimeout(() => this.vacate(seat.playerId), RECONNECT_PLAYING_MS);
+    }
+    this.beginTurn();
+    this.sync();
+  }
+
+  /** Đi một nước; trả mã lỗi nếu trái luật. */
+  private play(seat: number, rawMove: unknown): MoveErrorCode | null {
+    const move = this.game.moveSchema.safeParse(rawMove);
+    if (!move.success) return "invalidMove";
+    try {
+      this.gameState = this.game.applyMove(this.gameState, seat, move.data, cryptoRng);
+    } catch (error) {
+      if (error instanceof IllegalMoveError) return error.code;
+      throw error;
+    }
+    this.ply++;
+    const result = this.game.result(this.gameState);
+    if (result) {
+      void this.finish(this.demoteForfeited(result.places), "finished");
+    } else {
+      this.beginTurn();
+      this.sync();
+    }
+    return null;
+  }
+
+  /** Người bỏ cuộc luôn xếp sau người ở lại, dù máy đánh thay có về trước. */
+  private demoteForfeited(places: number[]): number[] {
+    const key = (seat: number) => places[seat]! + (this.seats[seat]!.forfeited ? 100 : 0);
+    const keys = places.map((_, seat) => key(seat));
+    return keys.map((own) => 1 + keys.filter((other) => other < own).length);
+  }
+
+  private beginTurn(): void {
+    clearTimeout(this.turnTimer);
+    const seat = this.game.currentSeat(this.gameState);
+    if (seat === null) return;
+    const player = this.seats[seat]!;
+    const ply = this.ply;
+
+    if (player.isBot || player.away || player.forfeited) {
+      this.turnEndsAt = null;
+      const delay = 550 + randomInt(500);
+      this.turnTimer = setTimeout(() => void this.playAsBot(seat, ply), delay);
+      return;
+    }
+    const total = this.game.turnSeconds * 1000;
+    this.turnEndsAt = Date.now() + total;
+    this.turnTimer = setTimeout(() => {
+      player.missedTurns++;
+      if (player.missedTurns >= MISSED_TURNS_UNTIL_AWAY) player.away = true;
+      void this.playAsBot(seat, ply);
+    }, total + TURN_GRACE_MS);
+  }
+
+  /** Trạng thái của người đang tới lượt vừa đổi (vào lại, rời đi) thì đặt lại đồng hồ. */
+  private rescheduleTurn(seat: number): void {
+    if (this.status !== "playing" || this.game.currentSeat(this.gameState) !== seat) return;
+    const player = this.seats[seat]!;
+    const automated = player.isBot || player.away || player.forfeited;
+    // Đang chạy đồng hồ của người thật thì giữ nguyên — F5 không được cộng thêm giờ.
+    if (!automated && this.turnEndsAt !== null) return;
+    this.beginTurn();
+  }
+
+  private async playAsBot(seat: number, ply: number): Promise<void> {
+    try {
+      const level = this.seats[seat]?.level ?? "medium";
+      const move = await thinkMove({ gameId: this.gameId, state: this.gameState, seat, level });
+      // Trong lúc máy nghĩ, người chơi có thể đã quay lại đánh hoặc ván đã kết thúc.
+      if (this.disposed || this.status !== "playing" || this.ply !== ply) return;
+      const error = this.play(seat, move);
+      if (error) throw new Error(`Máy đi trái luật: ${error}`);
+    } catch (error) {
+      logger.error("Máy không đi được", error, { roomId: this.roomId, gameId: this.gameId });
+      if (!this.disposed && this.status === "playing" && this.ply === ply) {
+        this.turnTimer = setTimeout(() => void this.playAsBot(seat, ply), 2_000);
+      }
+    }
+  }
+
+  private async finish(places: number[], reason: RoomResult["reason"]): Promise<void> {
+    clearTimeout(this.turnTimer);
+    this.turnEndsAt = null;
+    this.status = "finished";
+    const players = this.seats.filter((seat) => seat !== null);
+    const result: RoomResult = {
+      names: players.map((seat) => seat.name),
+      places,
+      reason,
+      ratingDeltas: places.map(() => null),
+    };
+    this.result = result;
+    const record = {
+      gameId: this.gameId,
+      options: this.options,
+      startedAt: this.startedAt,
+      players: players.map((seat, index) => ({
+        userId: seat.userId,
+        displayName: seat.name,
+        isBot: seat.isBot,
+        place: places[index]!,
+        forfeited: seat.forfeited,
+      })),
+    };
+    // Ai bỏ cuộc và không còn ở đây thì trả ghế cho ván sau.
+    this.seats = this.seats.map((seat) => (seat?.forfeited && !seat.connected ? null : seat));
+    this.sync();
+
+    // Ván chỉ có khách và máy thì không ai xem lại được, khỏi lưu.
+    if (!record.players.some((player) => player.userId)) return;
+    try {
+      result.ratingDeltas = await matchService.record(record);
+      if (this.result === result) this.sync();
+    } catch (error) {
+      logger.error("Không lưu được kết quả ván", error, { roomId: this.roomId });
+    }
+  }
+
+  // --- Đồng bộ xuống trình duyệt --------------------------------------------------
+
+  private sync(): void {
+    if (this.disposed) return;
+    for (const client of this.clients) client.send(SERVER_MESSAGES.room, this.snapshotFor(client));
+    this.publishListing();
+  }
+
+  private snapshotFor(client: Client): RoomSnapshot {
+    const { playerId } = client.auth as GamePlayer;
+    const seat = this.seatOf(playerId);
+    const now = Date.now();
+    const seated = new Set(this.seats.map((s) => s?.client).filter(Boolean));
+    return {
+      roomId: this.roomId,
+      gameId: this.gameId,
+      mode: this.mode,
+      visibility: this.visibility,
+      status: this.status,
+      options: this.options,
+      minPlayers: this.game.minPlayers,
+      hostId: this.hostId,
+      seats: this.seats.map(
+        (s) =>
+          s && {
+            playerId: s.playerId,
+            name: s.name,
+            isBot: s.isBot,
+            level: s.level,
+            ready: s.ready,
+            connected: s.connected,
+            away: s.away,
+            forfeited: s.forfeited,
+          },
+      ),
+      spectatorCount: this.clients.filter((c) => !seated.has(c)).length,
+      you: { playerId, seat },
+      autoStartMs: this.autoStartAt === null ? null : Math.max(0, this.autoStartAt - now),
+      game:
+        this.gameState === null
+          ? null
+          : {
+              view: this.game.viewFor(this.gameState, seat),
+              ply: this.ply,
+              turnSeat: this.status === "playing" ? this.game.currentSeat(this.gameState) : null,
+              turnMsLeft: this.turnEndsAt === null ? null : Math.max(0, this.turnEndsAt - now),
+              turnMsTotal: this.game.turnSeconds * 1000,
+            },
+      result: this.result,
+    };
+  }
+
+  private publishListing(): void {
+    const host = this.seats.find((seat) => seat?.playerId === this.hostId);
+    const metadata: RoomMetadata = {
+      gameId: this.gameId,
+      mode: this.mode,
+      visibility: this.visibility,
+      status: this.status,
+      hostName: host?.name ?? null,
+      seated: this.seats.filter(Boolean).length,
+      capacity: this.seats.length,
+      options: this.options,
+    };
+    void this.setMetadata(metadata).catch((error: unknown) =>
+      logger.error("Không cập nhật được danh sách phòng", error),
+    );
+  }
+}

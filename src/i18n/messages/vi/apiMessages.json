@@ -1,0 +1,6 @@
+{
+  "verificationEmailSent": "Đã gửi email xác thực nếu địa chỉ chưa được xác thực.",
+  "passwordResetRequested": "Nếu địa chỉ này có tài khoản, chúng tôi đã gửi hướng dẫn đặt lại mật khẩu.",
+  "passwordChanged": "Đổi mật khẩu thành công. Vui lòng đăng nhập lại.",
+  "passwordReset": "Đặt lại mật khẩu thành công. Vui lòng đăng nhập lại."
+}

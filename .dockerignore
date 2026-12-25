@@ -1,0 +1,29 @@
+.git
+node_modules
+**/node_modules
+.next
+**/.next
+# `dist` chỉ khớp thư mục ở GỐC; `**/dist` chặn cả thư mục build sẵn nằm sâu hơn
+# — một artifact cũ lọt vào build context là có nguy cơ lọt vào image.
+dist
+**/dist
+coverage
+*.tsbuildinfo
+
+# Không bao giờ đưa secret vào image
+.env
+.env.*
+!.env.example
+
+*.md
+!README.md
+.vscode
+.idea
+.DS_Store
+Makefile
+docker-compose.yml
+Dockerfile
+
+# Cấu hình k8s (có secrets.env) và bản sao lưu DB không bao giờ vào image
+k8s
+backups

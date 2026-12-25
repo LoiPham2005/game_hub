@@ -1,0 +1,31 @@
+{
+  "metadata": {
+    "title": "Góc Chơi",
+    "description": "Caro, cờ cá ngựa, tiến lên: chơi với bạn bè hoặc với máy, ngay trên trình duyệt"
+  },
+  "nav": {
+    "home": "Trang chủ",
+    "admin": "Quản trị",
+    "settings": "Cài đặt",
+    "login": "Đăng nhập",
+    "register": "Đăng ký",
+    "logout": "Đăng xuất",
+    "leaderboard": "Xếp hạng",
+    "history": "Ván đã chơi"
+  },
+  "footer": {
+    "copyright": "© {year} Góc Chơi"
+  },
+  "notFound": {
+    "title": "Không tìm thấy trang",
+    "description": "Đường dẫn không tồn tại, hoặc bạn không có quyền truy cập.",
+    "backHome": "Về trang chủ"
+  },
+  "error": {
+    "badge": "Lỗi hệ thống",
+    "title": "Đã có sự cố xảy ra",
+    "description": "Yêu cầu của bạn không thể hoàn tất. Vui lòng thử lại.",
+    "digest": "Mã lỗi:",
+    "retry": "Thử lại"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "global": {
+    "user:read": {
+      "label": "Xem người dùng",
+      "description": "Xem danh sách và chi tiết người dùng"
+    },
+    "user:create": {
+      "label": "Tạo người dùng",
+      "description": "Tạo tài khoản mới thay cho người dùng"
+    },
+    "user:update": {
+      "label": "Sửa người dùng",
+      "description": "Sửa thông tin, trạng thái và vai trò của người dùng"
+    },
+    "user:delete": {
+      "label": "Xoá người dùng",
+      "description": "Xoá mềm tài khoản người dùng"
+    },
+    "profile:read:own": {
+      "label": "Xem hồ sơ cá nhân",
+      "description": "Xem hồ sơ của chính mình"
+    },
+    "profile:update:own": {
+      "label": "Sửa hồ sơ cá nhân",
+      "description": "Sửa hồ sơ của chính mình"
+    },
+    "role:read": {
+      "label": "Xem vai trò & quyền",
+      "description": "Xem danh sách vai trò và bảng phân quyền"
+    },
+    "role:create": {
+      "label": "Tạo vai trò",
+      "description": "Tạo vai trò mới"
+    },
+    "role:update": {
+      "label": "Sửa vai trò",
+      "description": "Đổi tên vai trò và gán/gỡ quyền"
+    },
+    "role:delete": {
+      "label": "Xoá vai trò",
+      "description": "Xoá vai trò không phải vai trò hệ thống"
+    },
+    "audit:read": {
+      "label": "Xem nhật ký kiểm toán",
+      "description": "Xem nhật ký các hành động nhạy cảm"
+    },
+    "system:manage": {
+      "label": "Quản trị hệ thống",
+      "description": "Xem trạng thái hạ tầng và cấu hình vận hành"
+    },
+    "file:upload": {
+      "label": "Tải tệp lên",
+      "description": "Tải tệp lên và quản lý (xem, đổi tên, xoá) tệp CỦA CHÍNH MÌNH"
+    },
+    "file:manage": {
+      "label": "Quản lý mọi tệp",
+      "description": "Xem, đổi tên, xoá tệp của MỌI người dùng"
+    }
+  },
+  "groups": {
+    "users": "Quản lý Người dùng",
+    "profile": "Hồ sơ Cá nhân",
+    "rbac": "Phân quyền (RBAC)",
+    "system": "Hệ thống & Bảo mật",
+    "files": "Tệp tin"
+  }
+}

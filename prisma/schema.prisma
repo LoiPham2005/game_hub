@@ -1,0 +1,377 @@
+// CHỈ `src/services/*` được gọi Prisma.
+// Quy ước: thời gian luôn `@db.Timestamptz(3)`; field camelCase kèm `@map` snake_case.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Prisma 7: chuỗi kết nối nằm ở `prisma.config.ts` và `src/lib/prisma.ts`.
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================================
+// 1. PHÂN QUYỀN (RBAC)
+// ============================================================
+
+model Role {
+  id          String  @id @default(cuid())
+  key         String  @unique
+  name        String
+  description String?
+  /// Chống leo thang: chỉ gán/đụng được vai trò có `level` THẤP HƠN HẲN mình (`assertCanActOn`).
+  level       Int     @default(0)
+  /// Vai trò cốt lõi — không xoá, không đổi key.
+  isSystem    Boolean @default(false) @map("is_system")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  permissions RolePermission[]
+  userRoles   UserRole[]
+
+  @@index([level])
+  @@map("roles")
+}
+
+/// Đồng bộ từ `src/lib/permissions.ts` bằng `pnpm db:seed` — đừng thêm tay.
+model Permission {
+  id          String  @id @default(cuid())
+  key         String  @unique
+  name        String
+  category    String
+  description String?
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  roles RolePermission[]
+
+  @@index([category])
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       String     @map("role_id")
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permissionId String     @map("permission_id")
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+  @@map("role_permissions")
+}
+
+/// Một người nhiều vai trò; quyền = hợp mọi vai trò.
+model UserRole {
+  userId     String  @map("user_id")
+  user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roleId     String  @map("role_id")
+  role       Role    @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  assignedBy String? @map("assigned_by")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@id([userId, roleId])
+  @@index([roleId])
+  @@map("user_roles")
+}
+
+// ============================================================
+// 2. NGƯỜI DÙNG
+// ============================================================
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  BANNED
+
+  @@map("user_status")
+}
+
+/// Chỉ chứa dữ liệu xác thực (đọc ở mọi request); hồ sơ nằm ở `UserProfile`.
+/// ⚠️ email/phone/username duy nhất nhờ PARTIAL unique index viết tay trong migration
+/// (`WHERE deleted_at IS NULL`, email/username theo `lower(...)`) → dùng `findFirst`, không `findUnique`.
+model User {
+  id       String  @id @default(cuid())
+  email    String?
+  phone    String?
+  username String?
+  /// Argon2id. `null` = chưa đặt mật khẩu (chỉ OAuth / admin tạo hộ).
+  password String?
+
+  status          UserStatus @default(ACTIVE)
+  emailVerifiedAt DateTime?  @map("email_verified_at") @db.Timestamptz(3)
+  /// Email mới chờ xác thực.
+  pendingEmail    String?    @map("pending_email")
+  locale          String?    @db.VarChar(10)
+  themeMode       String?    @map("theme_mode") @db.VarChar(10)
+  accent          String?    @db.VarChar(20)
+
+  passwordChangedAt   DateTime? @map("password_changed_at") @db.Timestamptz(3)
+  /// Mọi token/cookie có `iat` trước mốc này bị từ chối ngay.
+  sessionsRevokedAt   DateTime? @map("sessions_revoked_at") @db.Timestamptz(3)
+  failedLoginAttempts Int       @default(0) @map("failed_login_attempts")
+  /// Khoá tạm tự hết hạn (brute-force) — khác `BANNED`.
+  lockedUntil         DateTime? @map("locked_until") @db.Timestamptz(3)
+
+  /// Mã hoá AES-256-GCM bằng `ENCRYPTION_KEY`.
+  twoFactorSecret    String?   @map("two_factor_secret")
+  twoFactorEnabledAt DateTime? @map("two_factor_enabled_at") @db.Timestamptz(3)
+  /// Bước TOTP đã dùng gần nhất — chống dùng lại mã.
+  twoFactorLastStep  Int?      @map("two_factor_last_step")
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  /// Xoá mềm — truy vấn luôn lọc `deletedAt: null`.
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  profile            UserProfile?
+  userRoles          UserRole[]
+  refreshTokens      RefreshToken[]
+  verificationTokens VerificationToken[]
+  oauthAccounts      OAuthAccount[]
+  recoveryCodes      RecoveryCode[]
+  uploadedFiles      File[]
+  matchPlayers       MatchPlayer[]
+  playerRatings      PlayerRating[]
+
+  @@index([email])
+  @@index([phone])
+  @@index([username])
+  @@index([status])
+  @@index([deletedAt, createdAt])
+  @@map("users")
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+
+  @@map("gender")
+}
+
+model UserProfile {
+  id     String @id @default(cuid())
+  userId String @unique @map("user_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  fullName     String?   @map("full_name")
+  /// Ảnh từ nguồn ngoài; `avatarFile` thắng khi có cả hai.
+  avatarUrl    String?   @map("avatar_url")
+  avatarFileId String?   @unique @map("avatar_file_id")
+  avatarFile   File?     @relation(fields: [avatarFileId], references: [id], onDelete: SetNull)
+  gender       Gender?
+  dob          DateTime? @db.Date
+  bio          String?
+  address      String?
+  city         String?
+  district     String?
+  country      String?   @default("VN")
+  /// Field riêng từng dự án; cần lọc/sắp xếp thì tách thành cột thật.
+  metadata     Json?
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("user_profiles")
+}
+
+/// Bảng nghiệp vụ trỏ tới đây bằng khoá ngoại, KHÔNG lưu URL.
+/// `attachedAt = null` (mồ côi) quá 24 giờ thì `pnpm db:purge` xoá.
+model File {
+  id           String    @id @default(cuid())
+  key          String    @unique
+  originalName String    @map("original_name")
+  mimeType     String    @map("mime_type")
+  size         Int
+  uploadedById String?   @map("uploaded_by_id")
+  uploadedBy   User?     @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  attachedAt   DateTime? @map("attached_at") @db.Timestamptz(3)
+  /// Giữ dù không gắn vào đâu (chỉ `file:manage` đặt được).
+  retained     Boolean   @default(false)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  avatarOf UserProfile?
+
+  @@index([uploadedById, createdAt])
+  @@index([attachedAt, createdAt])
+  @@map("files")
+}
+
+/// Mã khôi phục 2FA, dùng một lần.
+model RecoveryCode {
+  id     String @id @default(cuid())
+  userId String @map("user_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  codeHash String    @map("code_hash")
+  usedAt   DateTime? @map("used_at") @db.Timestamptz(3)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([userId, codeHash])
+  @@index([userId])
+  @@map("recovery_codes")
+}
+
+// ============================================================
+// 3. OAUTH, TOKEN & PHIÊN
+// ============================================================
+
+model OAuthAccount {
+  id     String @id @default(cuid())
+  userId String @map("user_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  /// google | github | facebook | apple
+  provider          String
+  providerAccountId String @map("provider_account_id")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+  @@map("oauth_accounts")
+}
+
+/// Chỉ lưu SHA-256 của token.
+model RefreshToken {
+  id     String @id @default(cuid())
+  userId String @map("user_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  /// = `sessionId` trả cho client, không đổi qua các lần xoay vòng.
+  familyId         String    @map("family_id")
+  tokenHash        String    @unique @map("token_hash")
+  userAgent        String?   @map("user_agent")
+  ip               String?
+  twoFactorAt      DateTime? @map("two_factor_at") @db.Timestamptz(3)
+  /// Trần tuyệt đối: `expiresAt` không vượt mốc này + `SESSION_ABSOLUTE_TTL_DAYS`.
+  sessionStartedAt DateTime  @default(now()) @map("session_started_at") @db.Timestamptz(3)
+
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([userId])
+  @@index([familyId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+enum VerificationTokenType {
+  EMAIL_VERIFICATION
+  EMAIL_CHANGE
+  PASSWORD_RESET
+
+  @@map("verification_token_type")
+}
+
+/// Token dùng một lần, chỉ lưu bản băm.
+model VerificationToken {
+  id     String @id @default(cuid())
+  userId String @map("user_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  tokenHash   String                @unique @map("token_hash")
+  type        VerificationTokenType
+  /// Với `EMAIL_CHANGE` là địa chỉ MỚI.
+  destination String?
+
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([userId, type])
+  @@index([expiresAt])
+  @@map("verification_tokens")
+}
+
+// ============================================================
+// 4. NHẬT KÝ
+// ============================================================
+
+/// ⚠️ Cố ý KHÔNG khoá ngoại tới `users` — nhật ký phải sống lâu hơn đối tượng nó ghi.
+model AuditLog {
+  id         String  @id @default(cuid())
+  /// `null` = hệ thống tự làm.
+  actorId    String? @map("actor_id")
+  actorEmail String? @map("actor_email")
+  /// vd. "user.banned", "role.updated"
+  action     String
+  entity     String
+  entityId   String? @map("entity_id")
+  metadata   Json?
+  ip         String?
+  userAgent  String? @map("user_agent")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@index([actorId, createdAt])
+  @@index([entity, entityId])
+  @@index([action, createdAt])
+  @@map("audit_logs")
+}
+
+// ============================================================
+// GAME — ván đã chơi và điểm xếp hạng
+// ============================================================
+
+/// Một ván ĐÃ KẾT THÚC. Ván đang chơi chỉ nằm trong RAM của game server.
+model Match {
+  id        String   @id @default(cuid())
+  /// Khoá trong `src/games/catalog.ts`.
+  gameId    String   @map("game_id") @db.VarChar(40)
+  /// Tính điểm: từ 2 tài khoản trở lên, không có máy, không có khách.
+  rated     Boolean  @default(false)
+  options   Json
+  startedAt DateTime @map("started_at") @db.Timestamptz(3)
+  endedAt   DateTime @map("ended_at") @db.Timestamptz(3)
+
+  players MatchPlayer[]
+
+  @@index([gameId, endedAt])
+  @@map("matches")
+}
+
+model MatchPlayer {
+  id          String  @id @default(cuid())
+  matchId     String  @map("match_id")
+  match       Match   @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  /// `null` = khách hoặc máy.
+  userId      String? @map("user_id")
+  user        User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  seat        Int
+  displayName String  @map("display_name") @db.VarChar(60)
+  isBot       Boolean @default(false) @map("is_bot")
+  /// Hạng 1 là thắng; hoà thì cùng hạng.
+  place       Int
+  forfeited   Boolean @default(false)
+  ratingDelta Int?    @map("rating_delta")
+
+  @@unique([matchId, seat])
+  @@index([userId, matchId])
+  @@map("match_players")
+}
+
+/// Điểm Elo theo từng game.
+model PlayerRating {
+  id     String @id @default(cuid())
+  userId String @map("user_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gameId String @map("game_id") @db.VarChar(40)
+  rating Int    @default(1200)
+  played Int    @default(0)
+  won    Int    @default(0)
+
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([userId, gameId])
+  @@index([gameId, rating(sort: Desc)])
+  @@map("player_ratings")
+}

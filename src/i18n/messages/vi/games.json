@@ -1,0 +1,215 @@
+{
+  "names": {
+    "caro": "Caro",
+    "ludo": "Cờ cá ngựa",
+    "tienlen": "Tiến lên"
+  },
+  "taglines": {
+    "caro": "Năm quân thẳng hàng là thắng",
+    "ludo": "Đổ xúc xắc, đá ngựa, về chuồng",
+    "tienlen": "Tiến lên miền Nam, hết bài trước là nhất"
+  },
+  "home": {
+    "title": "Rủ bạn vào chơi, hoặc đấu với máy",
+    "subtitle": "Không cần đăng ký. Đăng nhập nếu muốn lên bảng xếp hạng.",
+    "play": "Chơi",
+    "openRooms": "Phòng đang mở",
+    "players": "{min} đến {max} người",
+    "playersExact": "{count} người",
+    "minutes": "khoảng {minutes} phút"
+  },
+  "rooms": {
+    "empty": "Chưa có phòng nào. Mở một phòng và gửi link cho bạn bè.",
+    "unavailable": "Không tải được danh sách phòng. Game server có thể đang tắt.",
+    "host": "Phòng của {name}",
+    "noHost": "Phòng chưa có chủ",
+    "seats": "{seated}/{capacity} người",
+    "waiting": "Đang chờ",
+    "playing": "Đang chơi",
+    "finished": "Vừa xong ván",
+    "join": "Vào chơi",
+    "watch": "Xem"
+  },
+  "guest": {
+    "label": "Tên của bạn",
+    "save": "Lưu tên",
+    "saved": "Đã lưu",
+    "loginHint": "Bạn đang chơi với tư cách khách, ván đấu không tính điểm xếp hạng."
+  },
+  "lobby": {
+    "solo": "Chơi với máy",
+    "soloHint": "Vào ván ngay",
+    "quick": "Tìm người chơi",
+    "quickHint": "Sau 20 giây chưa đủ người thì máy ngồi vào chỗ trống",
+    "create": "Mở phòng riêng",
+    "createHint": "Gửi link cho bạn bè",
+    "level": "Độ khó của máy",
+    "capacity": "Số người",
+    "visibility": "Ai vào được",
+    "public": "Hiện trong danh sách phòng",
+    "private": "Chỉ người có link",
+    "failed": "Không vào được. Thử lại sau ít phút.",
+    "rules": "Luật chơi",
+    "top": "Bảng xếp hạng",
+    "topEmpty": "Chưa có ai. Đấu với người đã đăng nhập để lên bảng.",
+    "allRanks": "Xem đầy đủ"
+  },
+  "levels": {
+    "easy": "Dễ",
+    "medium": "Vừa",
+    "hard": "Khó"
+  },
+  "options": {
+    "rule": {
+      "label": "Luật thắng",
+      "free": "Đủ 5 quân là thắng",
+      "blocked": "Bị chặn 2 đầu không thắng"
+    },
+    "pieceCount": {
+      "label": "Số ngựa",
+      "2": "2 ngựa, ván nhanh",
+      "4": "4 ngựa, ván dài"
+    }
+  },
+  "rules": {
+    "caro": {
+      "1": "Hai người lần lượt đặt quân lên bàn 15 × 15.",
+      "2": "Ai có 5 quân liền nhau theo hàng ngang, dọc hoặc chéo thì thắng.",
+      "3": "Với luật chặn 2 đầu, đúng 5 quân mà bị đối thủ chặn cả hai đầu thì chưa thắng.",
+      "4": "Mỗi lượt có 30 giây."
+    },
+    "ludo": {
+      "1": "Đổ 1 hoặc 6 để đưa ngựa ra khỏi chuồng. Đổ 6 được đổ thêm lượt nữa.",
+      "2": "Không được nhảy qua ngựa khác. Đi đúng vào ô có ngựa đối thủ thì đá nó về chuồng.",
+      "3": "Hết một vòng thì lên các nấc đích, phải đổ vừa đủ số.",
+      "4": "Ai xếp đủ ngựa vào những nấc cao nhất (6, 5…) trước là thắng."
+    },
+    "tienlen": {
+      "1": "Mỗi người 13 lá. Ai cầm lá nhỏ nhất đánh trước và phải đánh lá đó.",
+      "2": "Đánh lẻ, đôi, ba lá, sảnh từ 3 lá, đôi thông. Chặn bằng bộ cùng loại lớn hơn.",
+      "3": "Ba đôi thông hoặc tứ quý chặt được một lá 2. Tứ quý hoặc bốn đôi thông chặt được đôi 2.",
+      "4": "Đã bỏ lượt thì chờ hết vòng. Chưa có luật tới trắng và phạt thối 2."
+    }
+  },
+  "room": {
+    "connecting": "Đang vào phòng…",
+    "reconnecting": "Mất kết nối, đang nối lại…",
+    "notFoundTitle": "Phòng không còn nữa",
+    "notFound": "Phòng đã đóng hoặc link không đúng.",
+    "replacedTitle": "Bạn đang mở phòng này ở tab khác",
+    "replaced": "Chỉ một tab điều khiển được ghế của bạn.",
+    "takeBack": "Chơi ở tab này",
+    "backToLobby": "Về sảnh",
+    "leave": "Rời phòng",
+    "confirmLeave": "Ván đang chơi, rời phòng là xử thua. Vẫn rời?",
+    "copyLink": "Chép link mời",
+    "copied": "Đã chép link",
+    "mute": "Tắt tiếng",
+    "unmute": "Bật tiếng",
+    "spectators": "{count} người xem",
+    "youAreWatching": "Bạn đang xem ván này",
+    "waitingTitle": "Chờ người chơi",
+    "autoStart": "Bắt đầu sau {seconds} giây",
+    "emptySeat": "Ghế trống",
+    "sit": "Ngồi vào",
+    "addBot": "Thêm máy",
+    "remove": "Mời {name} ra",
+    "ready": "Sẵn sàng",
+    "notReady": "Chưa sẵn sàng",
+    "unready": "Bỏ sẵn sàng",
+    "start": "Bắt đầu",
+    "needPlayers": "Cần ít nhất {count} người",
+    "waitReady": "Chờ mọi người sẵn sàng",
+    "waitHost": "Chờ chủ phòng bắt đầu",
+    "rematch": "Chơi ván nữa",
+    "host": "chủ phòng",
+    "you": "Bạn",
+    "bot": "Máy, mức {level}",
+    "away": "Vắng mặt, máy đánh hộ",
+    "offline": "Mất kết nối",
+    "left": "Đã bỏ cuộc",
+    "awayYou": "Bạn hết giờ nên máy đang đánh hộ.",
+    "back": "Tôi quay lại rồi",
+    "yourTurn": "Tới lượt bạn",
+    "turnOf": "Lượt của {name}",
+    "finished": "Ván đã xong",
+    "seated": "{count}/{total} người",
+    "readyTitle": "Đủ người rồi"
+  },
+  "result": {
+    "win": "Bạn thắng!",
+    "draw": "Hoà",
+    "place": "Bạn về thứ {place}",
+    "winner": "{name} thắng",
+    "forfeit": "Đối thủ bỏ cuộc",
+    "rating": "{delta} điểm"
+  },
+  "chat": {
+    "title": "Trò chuyện",
+    "placeholder": "Nhắn gì đó",
+    "send": "Gửi",
+    "empty": "Chưa có tin nhắn"
+  },
+  "caro": {
+    "board": "Bàn cờ caro",
+    "cell": "Hàng {row}, cột {col}",
+    "tapAgain": "Chạm lần nữa vào ô đó để đặt quân"
+  },
+  "ludo": {
+    "board": "Bàn cờ cá ngựa",
+    "roll": "Đổ xúc xắc",
+    "rolled": "{name} đổ được {value}",
+    "choose": "Đổ được {value}, chọn ngựa để đi",
+    "piece": "Ngựa {number}"
+  },
+  "tienlen": {
+    "play": "Đánh",
+    "pass": "Bỏ lượt",
+    "clear": "Bỏ chọn",
+    "passed": "Bỏ lượt",
+    "finished": "Hết bài, hạng {place}",
+    "cards": "{count} lá",
+    "lead": "Vòng mới, đánh bộ nào cũng được",
+    "leadLowest": "Nước đầu phải có lá {card}",
+    "hand": "Bài của bạn",
+    "table": "Bài trên chiếu",
+    "lastPlace": "Hạng {place}, còn {count} lá"
+  },
+  "moveErrors": {
+    "notYourTurn": "Chưa tới lượt bạn",
+    "cellTaken": "Ô này có quân rồi",
+    "invalidMove": "Nước đi không hợp lệ",
+    "invalidCombo": "Các lá này không thành bộ",
+    "mustIncludeLowest": "Nước đầu phải có lá nhỏ nhất",
+    "cannotBeat": "Bộ này không chặn được"
+  },
+  "roomErrors": {
+    "notHost": "Chỉ chủ phòng làm được việc này",
+    "notEnoughPlayers": "Chưa đủ người",
+    "notReady": "Còn người chưa sẵn sàng",
+    "seatTaken": "Ghế này có người rồi",
+    "gameInProgress": "Ván đang chơi",
+    "chatTooFast": "Bạn nhắn nhanh quá, chờ vài giây",
+    "staleMove": "Lượt vừa đổi, thử lại"
+  },
+  "leaderboard": {
+    "title": "Bảng xếp hạng",
+    "description": "Tính điểm Elo, bắt đầu từ 1200. Chỉ ván giữa những người đã đăng nhập mới tính điểm.",
+    "rank": "Hạng",
+    "player": "Người chơi",
+    "rating": "Điểm",
+    "played": "Số ván",
+    "winRate": "Tỉ lệ thắng"
+  },
+  "history": {
+    "title": "Ván đã chơi",
+    "empty": "Bạn chưa chơi ván nào.",
+    "won": "Thắng",
+    "draw": "Hoà",
+    "place": "Hạng {place}",
+    "rated": "Tính điểm",
+    "unrated": "Không tính điểm",
+    "newer": "Mới hơn",
+    "older": "Cũ hơn"
+  }
+}

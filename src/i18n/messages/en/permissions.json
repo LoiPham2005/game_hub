@@ -1,0 +1,67 @@
+{
+  "global": {
+    "user:read": {
+      "label": "View users",
+      "description": "View the user list and user details"
+    },
+    "user:create": {
+      "label": "Create users",
+      "description": "Create new accounts on behalf of users"
+    },
+    "user:update": {
+      "label": "Edit users",
+      "description": "Edit user details, status and roles"
+    },
+    "user:delete": {
+      "label": "Delete users",
+      "description": "Soft-delete user accounts"
+    },
+    "profile:read:own": {
+      "label": "View own profile",
+      "description": "View your own profile"
+    },
+    "profile:update:own": {
+      "label": "Edit own profile",
+      "description": "Edit your own profile"
+    },
+    "role:read": {
+      "label": "View roles & permissions",
+      "description": "View the role list and the permission matrix"
+    },
+    "role:create": {
+      "label": "Create roles",
+      "description": "Create new roles"
+    },
+    "role:update": {
+      "label": "Edit roles",
+      "description": "Rename roles and grant/revoke permissions"
+    },
+    "role:delete": {
+      "label": "Delete roles",
+      "description": "Delete roles that are not system roles"
+    },
+    "audit:read": {
+      "label": "View audit log",
+      "description": "View the log of sensitive actions"
+    },
+    "system:manage": {
+      "label": "System administration",
+      "description": "View infrastructure status and operational configuration"
+    },
+    "file:upload": {
+      "label": "Upload files",
+      "description": "Upload and manage (view, rename, delete) YOUR OWN files"
+    },
+    "file:manage": {
+      "label": "Manage all files",
+      "description": "View, rename and delete files of ALL users"
+    }
+  },
+  "groups": {
+    "users": "User Management",
+    "profile": "Personal Profile",
+    "rbac": "Access Control (RBAC)",
+    "system": "System & Security",
+    "files": "Files"
+  }
+}

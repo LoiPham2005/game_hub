@@ -1,0 +1,44 @@
+node_modules
+.pnpm-store
+
+# build outputs
+.next
+out
+dist
+build
+.turbo
+*.tsbuildinfo
+
+# test
+coverage
+
+# env — chỉ .env.example được commit
+.env
+.env.*
+!.env.example
+
+# logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# editor / OS
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea
+.DS_Store
+
+# playwright
+test-results
+playwright-report
+blob-report
+.playwright
+
+# Deploy Docker (docker/deploy.sh): bản đang chạy / bản trước, và sao lưu DB trước deploy
+.deploy-tag
+.deploy-tag-previous
+backups/
+
+# Secret cho Kubernetes (k8s/deploy.sh) — chỉ secrets.example.env được commit
+k8s/overlays/*/secrets.env

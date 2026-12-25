@@ -1,0 +1,74 @@
+# Proxy Caddy — chạy trong container `proxy` (docker-compose.yml), là cửa DUY
+# NHẤT từ Internet vào. Đổi file này xong: `make docker-deploy` tự nạp lại, hoặc
+#   docker compose exec proxy caddy reload --config /etc/caddy/Caddyfile
+#
+# HTTPS tự động: đặt SITE_ADDRESS="example.com, www.example.com" trong .env,
+# domain trỏ A/AAAA về IP máy, mở cổng 80 + 443. Caddy tự xin và tự gia hạn
+# chứng chỉ (lưu ở volume caddy_data). Đứng sau Cloudflare (mây cam) thì bật SSL
+# mode "Full (strict)".
+#
+# DEPLOY KHÔNG GIÁN ĐOẠN — vì sao dùng `dynamic a` thay vì `reverse_proxy web:3000`:
+# lúc deploy, tên `web` trỏ tới HAI container (bản cũ + bản mới). Upstream tĩnh
+# chỉ phân giải DNS một lần lúc khởi động -> không bao giờ thấy container mới,
+# và trả 502 ngay khi bản cũ tắt. `dynamic a` hỏi lại DNS của Docker mỗi 5 giây
+# nên tự thấy container mới; container cũ vừa tắt mà còn trong danh sách thì
+# `dial_timeout 1s` + `lb_try_duration` chuyển yêu cầu sang container còn sống
+# (chỉ thử lại khi CHƯA gửi được yêu cầu, nên POST không bị gửi hai lần).
+# docker/deploy.sh đợi quá 5 giây sau khi bản mới khoẻ mới tắt bản cũ.
+
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	# Giới hạn kích thước request. Upload qua máy chủ tối đa 50MB (âm thanh,
+	# src/lib/storage.ts).
+	request_body {
+		max_size 55MB
+	}
+
+	# Game server (Colyseus): vào phòng bằng HTTP rồi nâng lên WebSocket. `handle_path` bỏ tiền
+	# tố /gs trước khi chuyển tiếp. Đường /internal chỉ dành cho web gọi trong mạng Docker.
+	handle /gs/internal/* {
+		respond 404
+	}
+	handle_path /gs/* {
+		reverse_proxy {
+			dynamic a {
+				name game
+				port 2567
+				refresh 5s
+			}
+			lb_try_duration 5s
+			transport http {
+				dial_timeout 1s
+			}
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Real-IP {remote_host}
+		}
+	}
+
+	handle {
+		reverse_proxy {
+			dynamic a {
+				name web
+				port 3000
+				refresh 5s
+			}
+			lb_policy ip_hash
+			lb_try_duration 5s
+			lb_try_interval 250ms
+			transport http {
+				dial_timeout 1s
+			}
+			# QUAN TRỌNG — chỗ dễ sai nhất của cả file. Mặc định Caddy NỐI THÊM IP
+			# client vào X-Forwarded-For đã có sẵn: client tự gửi
+			# "X-Forwarded-For: 1.2.3.4" là app đọc được giá trị giả đó và né sạch
+			# rate limit đăng nhập. `{remote_host}` là IP thật ở tầng TCP, và
+			# `header_up` với một giá trị sẽ GHI ĐÈ chứ không nối thêm.
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Real-IP {remote_host}
+		}
+	}
+
+	# Header bảo mật (HSTS, CSP...) do chính app đặt trong next.config.mjs và
+	# src/proxy.ts. Cố tình không khai báo lại ở đây để tránh hai nguồn sự thật.
+}

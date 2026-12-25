@@ -1,0 +1,132 @@
+# Docker Compose tối ưu cho Dokploy (hoặc Coolify) khi dùng Database ngoài (Neon / Supabase)
+
+services:
+  # Chạy migration một lần lúc deploy để apply schema vào Neon DB rồi dừng lại
+  migrate:
+    # Database do Dokploy quản lý (service riêng, khác project) nằm trên mạng `dokploy-network`.
+    # Thiếu dòng này thì tên nội bộ kiểu `nextjsbase-db-xxxx` không phân giải được -> P1001.
+    networks: [default, dokploy-network]
+    build:
+      context: .
+      target: migrator
+    restart: "no"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL là bắt buộc}
+      DIRECT_DATABASE_URL: ${DIRECT_DATABASE_URL:-${DATABASE_URL}}
+
+  # Nạp quyền + vai trò (thiếu thì ĐĂNG KÝ tài khoản lỗi) và admin từ ADMIN_EMAIL/ADMIN_PASSWORD.
+  # Chạy lại mỗi lần deploy, không ghi đè gì. Web không đợi nó: seed hỏng thì khách vẫn chơi được.
+  seed:
+    networks: [default, dokploy-network]
+    build:
+      context: .
+      target: builder
+    command: ["node_modules/.bin/tsx", "prisma/seed.ts"]
+    restart: "no"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # `production` = không tạo tài khoản mẫu *@dev.local.
+      NODE_ENV: production
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL là bắt buộc}
+      DIRECT_DATABASE_URL: ${DIRECT_DATABASE_URL:-${DATABASE_URL}}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    # Database do Dokploy quản lý (service riêng, khác project) nằm trên mạng `dokploy-network`.
+    # Thiếu dòng này thì tên nội bộ kiểu `nextjsbase-db-xxxx` không phân giải được -> P1001.
+    networks: [default, dokploy-network]
+    build:
+      context: .
+      target: runner
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL là bắt buộc}
+      DIRECT_DATABASE_URL: ${DIRECT_DATABASE_URL:-${DATABASE_URL}}
+      NODE_ENV: production
+      PORT: 3000
+      # Link trong email + redirect_uri OAuth. Đặt APP_URL hoặc NEXT_PUBLIC_APP_URL đều được.
+      APP_URL: ${APP_URL:-${NEXT_PUBLIC_APP_URL:-}}
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-}
+      SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET là bắt buộc}
+      REDIS_URL: redis://game-hub-redis:6379
+      GAME_SERVER_INTERNAL_URL: http://game-hub-game:2567
+      # Dokploy → Domains: thêm cùng tên miền, Path /gs, bật Strip Path, service game, port 2567.
+      GAME_SERVER_PUBLIC_URL: ${GAME_SERVER_PUBLIC_URL:?GAME_SERVER_PUBLIC_URL là bắt buộc, vd https://example.com/gs}
+    # Không publish cổng ra host: Traefik của Dokploy đi vào qua mạng nội bộ
+    # (Domains → service web, port 3000). Publish 3000 sẽ đụng app khác trên server.
+    expose:
+      - "3000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_started
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 25s
+      retries: 3
+
+  # Giữ ván đang chơi trong RAM, luôn chạy đúng MỘT bản. Dokploy dựng lại nó mỗi lần deploy,
+  # nên deploy bằng đường này là các ván đang chơi bị huỷ.
+  game:
+    # Tên riêng, không dùng thẳng `game`: `dokploy-network` là mạng chung mọi dự án, dự án khác cũng
+    # có service tên `game`/`redis` là web có thể gọi nhầm sang đó.
+    networks:
+      default:
+        aliases: [game-hub-game]
+      dokploy-network:
+    build:
+      context: .
+      target: game
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL là bắt buộc}
+      NODE_ENV: production
+      GAME_SERVER_PORT: 2567
+      SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET là bắt buộc}
+    expose:
+      - "2567"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  redis:
+    networks:
+      default:
+        aliases: [game-hub-redis]
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+# Mạng chung của Dokploy — có sẵn trên máy chủ (external), app chỉ "tham gia" chứ không tạo. Nhờ nó
+# DATABASE_URL dùng được địa chỉ NỘI BỘ (`postgresql://...@<tên-service-db>:5432/...`) thay vì đi vòng
+# qua IP công khai + cổng External — không phải mở cổng database ra internet.
+networks:
+  dokploy-network:
+    external: true

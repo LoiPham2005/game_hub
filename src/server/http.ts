@@ -1,0 +1,77 @@
+import { createEndpoint, createRouter, matchMaker, type IRoomCache } from "@colyseus/core";
+import { ROOM_NAME, type RoomListing } from "@/games/protocol";
+import { verifyInternal } from "@/lib/game-ticket";
+import { createRoomSchema, listRoomsSchema, type CreateRoomInput } from "@/schemas/game.schema";
+import type { RoomMetadata } from "./game-room";
+
+/**
+ * Route nội bộ, chỉ web gọi được (token ký bằng SESSION_SECRET). Trình duyệt và app đi qua
+ * `/api/v1/games/*` của web, nơi đã có rate limit và định dạng lỗi chung.
+ */
+const denied = () => Response.json({ error: "UNAUTHENTICATED" }, { status: 401 });
+
+const isInternal = (headers: Headers | undefined) =>
+  verifyInternal(headers?.get("authorization")?.replace(/^Bearer /i, ""));
+
+async function openRooms(): Promise<{ roomId: string; metadata: RoomMetadata }[]> {
+  const rooms = (await matchMaker.query({ name: ROOM_NAME })) as IRoomCache<RoomMetadata>[];
+  return rooms.flatMap(({ roomId, metadata }) =>
+    metadata?.visibility === "public" ? [{ roomId, metadata }] : [],
+  );
+}
+
+// Xếp hàng để hai người bấm "tìm người chơi" cùng lúc không mở ra hai phòng.
+let quickQueue: Promise<unknown> = Promise.resolve();
+
+async function findOrCreate(input: CreateRoomInput): Promise<string> {
+  if (input.mode === "quick") {
+    const sameOptions = (metadata: RoomMetadata) =>
+      Object.entries(input.options).every(([key, value]) => metadata.options[key] === value);
+    const waiting = (await openRooms()).find(
+      ({ metadata }) =>
+        metadata.mode === "quick" &&
+        metadata.gameId === input.gameId &&
+        metadata.status === "waiting" &&
+        metadata.seated < metadata.capacity &&
+        sameOptions(metadata),
+    );
+    if (waiting) return waiting.roomId;
+  }
+  return (await matchMaker.createRoom(ROOM_NAME, input)).roomId;
+}
+
+export const gameRoutes = createRouter({
+  health: createEndpoint("/health", { method: "GET" }, () =>
+    Promise.resolve(Response.json({ status: "ok" })),
+  ),
+
+  listRooms: createEndpoint(
+    "/internal/rooms",
+    { method: "GET", query: listRoomsSchema },
+    async ({ headers, query }) => {
+      if (!(await isInternal(headers))) return denied();
+      const rooms: RoomListing[] = (await openRooms())
+        .filter(({ metadata }) => !query.gameId || metadata.gameId === query.gameId)
+        .map(({ roomId, metadata: { visibility: _v, mode: _m, ...rest } }) => ({
+          roomId,
+          ...rest,
+        }))
+        .filter((room) => room.seated > 0)
+        // Phòng còn chỗ lên trước.
+        .sort((a, b) => Number(a.status === "playing") - Number(b.status === "playing"))
+        .slice(0, 50);
+      return Response.json({ rooms });
+    },
+  ),
+
+  createRoom: createEndpoint(
+    "/internal/rooms",
+    { method: "POST", body: createRoomSchema },
+    async ({ headers, body }) => {
+      if (!(await isInternal(headers))) return denied();
+      const task = quickQueue.then(() => findOrCreate(body));
+      quickQueue = task.catch(() => undefined);
+      return Response.json({ roomId: await task }, { status: 201 });
+    },
+  ),
+});

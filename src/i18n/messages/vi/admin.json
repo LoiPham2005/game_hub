@@ -1,0 +1,127 @@
+{
+  "nav": {
+    "heading": "Quản trị",
+    "users": "Người dùng",
+    "roles": "Vai trò & phân quyền",
+    "files": "Tệp tin"
+  },
+  "loading": {
+    "text": "Đang tải…",
+    "srOnly": "Đang tải nội dung"
+  },
+  "shared": {
+    "backHome": "← Quay lại trang chủ",
+    "total": "Tổng: {total}",
+    "errorAlert": "Lỗi: {message}",
+    "delete": "Xoá",
+    "deleting": "Đang xoá...",
+    "processing": "Đang xử lý..."
+  },
+  "users": {
+    "title": "Quản lý người dùng",
+    "createHeading": "Thêm người dùng mới",
+    "listHeading": "Danh sách người dùng",
+    "empty": "Chưa có người dùng nào trong cơ sở dữ liệu.",
+    "banned": "Đã khoá",
+    "tempLocked": "Khoá tạm (sai mật khẩu)",
+    "you": "Bạn",
+    "pageInfo": "Trang {page}/{totalPages} · {total} người dùng",
+    "prevPage": "← Trang trước",
+    "nextPage": "Trang sau →",
+    "form": {
+      "emailPlaceholder": "Email (ví dụ: user@example.com)",
+      "fullNamePlaceholder": "Họ và tên (không bắt buộc)",
+      "usernamePlaceholder": "Tên đăng nhập (không bắt buộc)",
+      "submit": "+ Thêm người dùng",
+      "submitting": "Đang thêm..."
+    },
+    "deleteButton": {
+      "confirm": "Bạn có chắc chắn muốn xoá người dùng {email}?"
+    },
+    "statusButton": {
+      "confirmBan": "Khoá tài khoản {email}? Người này sẽ không đăng nhập được nữa.",
+      "confirmUnban": "Mở khoá tài khoản {email}?",
+      "unlockTempTitle": "Đăng nhập sai quá nhiều lần — mở khoá sớm thay vì đợi tự hết hạn",
+      "unlockTemp": "Mở khoá tạm",
+      "unban": "Mở khoá",
+      "ban": "Khoá"
+    },
+    "errors": {
+      "createFailed": "Không thể tạo người dùng lúc này. Vui lòng thử lại.",
+      "invalidStatus": "Trạng thái không hợp lệ",
+      "setStatusFailed": "Không thể đổi trạng thái lúc này. Vui lòng thử lại.",
+      "unlockFailed": "Không thể mở khoá lúc này. Vui lòng thử lại.",
+      "deleteFailed": "Không thể xoá người dùng lúc này. Vui lòng thử lại."
+    }
+  },
+  "roles": {
+    "title": "Vai trò & phân quyền",
+    "backToUsers": "← Quản lý người dùng",
+    "subtitle": "Thay đổi có hiệu lực ngay. Riêng người đang đăng nhập giữ vai trò cũ trong token cho tới khi phiên hết hạn.",
+    "createHeading": "Tạo vai trò mới",
+    "system": "Hệ thống",
+    "stats": "{userCount} người dùng · {granted}/{total} quyền",
+    "createForm": {
+      "keyPlaceholder": "KHOA_VAI_TRO (ví dụ: KE_TOAN)",
+      "keyHint": "Không đổi được sau khi tạo — khoá này nằm trong các phiên đăng nhập đang chạy.",
+      "namePlaceholder": "Tên hiển thị (ví dụ: Kế toán)",
+      "descriptionPlaceholder": "Mô tả (không bắt buộc)",
+      "submit": "+ Tạo vai trò",
+      "submitting": "Đang tạo…"
+    },
+    "deleteButton": {
+      "inUse": "Vai trò \"{roleKey}\" đang có {userCount} người dùng. Chuyển họ sang vai trò khác trước khi xoá.",
+      "confirm": "Xoá vai trò \"{roleKey}\"?"
+    },
+    "permissionForm": {
+      "save": "Lưu phân quyền",
+      "saving": "Đang lưu…"
+    },
+    "results": {
+      "missingKey": "Thiếu khoá vai trò.",
+      "saveFailed": "Không thể lưu phân quyền lúc này. Vui lòng thử lại.",
+      "saved": "Đã lưu phân quyền cho vai trò \"{key}\".",
+      "createFailed": "Không thể tạo vai trò lúc này. Vui lòng thử lại.",
+      "created": "Đã tạo vai trò \"{key}\". Hãy tick quyền cho nó bên dưới.",
+      "deleteFailed": "Không thể xoá vai trò lúc này. Vui lòng thử lại."
+    }
+  },
+  "files": {
+    "title": "Thư viện tệp",
+    "uploadHeading": "Tải tệp lên",
+    "kinds": {
+      "image": "Ảnh",
+      "document": "Tài liệu",
+      "audio": "Âm thanh"
+    },
+    "searchPlaceholder": "Tìm theo tên tệp...",
+    "allKinds": "Mọi loại",
+    "filter": "Lọc",
+    "empty": "Chưa có tệp nào.",
+    "attached": "Đang được dùng",
+    "retained": "Lưu trong thư viện",
+    "pendingCleanup": "Chưa dùng · tự xoá sau 24h",
+    "pageInfo": "Trang {page}/{totalPages} · {total} tệp",
+    "prevPage": "← Trước",
+    "nextPage": "Sau →",
+    "itemActions": {
+      "renamePrompt": "Tên mới cho tệp:",
+      "deleteConfirm": "Xoá vĩnh viễn tệp \"{name}\"? Không khôi phục được.",
+      "rename": "Đổi tên",
+      "attachedTitle": "Tệp đang được dùng — gỡ ra trước rồi mới xoá"
+    },
+    "uploader": {
+      "connectionLost": "Mất kết nối khi tải lên",
+      "httpError": "Lỗi HTTP {status}",
+      "uploadingItem": "Đang tải {current}/{total}: {name}",
+      "uploadFailed": "tải lên thất bại",
+      "uploading": "Đang tải lên...",
+      "choose": "Chọn tệp để tải lên",
+      "limits": "Ảnh 5MB · Tài liệu (PDF, Word, Excel, PowerPoint) 20MB · Âm thanh 50MB"
+    },
+    "errors": {
+      "renameFailed": "Không đổi tên được lúc này. Vui lòng thử lại.",
+      "deleteFailed": "Không xoá được tệp lúc này. Vui lòng thử lại."
+    }
+  }
+}

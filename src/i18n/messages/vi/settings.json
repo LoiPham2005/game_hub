@@ -1,0 +1,28 @@
+{
+  "title": "Cài đặt",
+  "description": "Tuỳ chọn lưu trên trình duyệt này; khi đã đăng nhập, chúng được lưu cả vào tài khoản để máy khác và ứng dụng di động cùng theo.",
+  "appearance": {
+    "title": "Giao diện",
+    "mode": "Chế độ",
+    "accent": "Màu chủ đạo"
+  },
+  "modes": {
+    "system": "Theo hệ thống",
+    "light": "Sáng",
+    "dark": "Tối"
+  },
+  "accents": {
+    "indigo": "Chàm",
+    "sakura": "Hoa anh đào",
+    "emerald": "Ngọc lục bảo",
+    "ocean": "Đại dương",
+    "sunset": "Hoàng hôn"
+  },
+  "language": {
+    "title": "Ngôn ngữ"
+  },
+  "locales": {
+    "vi": "Tiếng Việt",
+    "en": "English"
+  }
+}

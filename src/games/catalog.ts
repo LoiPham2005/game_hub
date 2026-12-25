@@ -1,0 +1,41 @@
+/** Thông tin game an toàn cho trình duyệt — không kéo theo luật và bot vào bundle. */
+export const GAME_IDS = ["caro", "ludo", "tienlen"] as const;
+export type GameId = (typeof GAME_IDS)[number];
+
+export type GameOptionField = {
+  key: string;
+  values: readonly (string | number)[];
+  defaultValue: string | number;
+};
+
+export type GameInfo = {
+  id: GameId;
+  minPlayers: number;
+  maxPlayers: number;
+  minutes: number;
+  options: readonly GameOptionField[];
+};
+
+export const GAME_CATALOG: Record<GameId, GameInfo> = {
+  caro: {
+    id: "caro",
+    minPlayers: 2,
+    maxPlayers: 2,
+    minutes: 5,
+    options: [{ key: "rule", values: ["free", "blocked"], defaultValue: "free" }],
+  },
+  ludo: {
+    id: "ludo",
+    minPlayers: 2,
+    maxPlayers: 4,
+    minutes: 15,
+    options: [{ key: "pieceCount", values: [2, 4], defaultValue: 2 }],
+  },
+  tienlen: { id: "tienlen", minPlayers: 2, maxPlayers: 4, minutes: 5, options: [] },
+};
+
+export const GAMES: readonly GameInfo[] = GAME_IDS.map((id) => GAME_CATALOG[id]);
+
+export function isGameId(value: unknown): value is GameId {
+  return typeof value === "string" && (GAME_IDS as readonly string[]).includes(value);
+}

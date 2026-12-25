@@ -1,0 +1,28 @@
+{
+  "title": "Settings",
+  "description": "Preferences are saved in this browser; when signed in, they are also saved to your account so your other devices and the mobile app follow along.",
+  "appearance": {
+    "title": "Appearance",
+    "mode": "Mode",
+    "accent": "Accent color"
+  },
+  "modes": {
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "accents": {
+    "indigo": "Indigo",
+    "sakura": "Sakura",
+    "emerald": "Emerald",
+    "ocean": "Ocean",
+    "sunset": "Sunset"
+  },
+  "language": {
+    "title": "Language"
+  },
+  "locales": {
+    "vi": "Tiếng Việt",
+    "en": "English"
+  }
+}

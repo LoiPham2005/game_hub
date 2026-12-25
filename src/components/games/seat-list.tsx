@@ -1,0 +1,133 @@
+"use client";
+
+import { Bot, Crown, X } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useState, type CSSProperties } from "react";
+import { Button } from "@/components/ui/button";
+import type { RoomSnapshot, SeatView } from "@/games/protocol";
+import { BOT_LEVELS, type BotLevel } from "@/games/types";
+import { seatColor } from "./boards/types";
+import type { useGameRoom } from "./use-game-room";
+
+type Send = ReturnType<typeof useGameRoom>["send"];
+
+export function SeatList({ snapshot, send }: { snapshot: RoomSnapshot; send: Send }) {
+  const t = useTranslations("games.room");
+  const [level, setLevel] = useState<BotLevel>("medium");
+  const tLevels = useTranslations("games.levels");
+  const { seats, you, hostId, status, game } = snapshot;
+  const isHost = you.playerId === hostId;
+  const idle = status !== "playing";
+  const canAddBot = isHost && idle && seats.includes(null);
+
+  const statusOf = (seat: SeatView) => {
+    if (seat.forfeited) return t("left");
+    if (!seat.connected) return t("offline");
+    if (seat.away) return t("away");
+    if (seat.isBot) return t("bot", { level: tLevels(seat.level ?? "medium").toLowerCase() });
+    if (seat.playerId === hostId) return t("host");
+    return idle ? t(seat.ready ? "ready" : "notReady") : null;
+  };
+
+  return (
+    <div>
+      <ul className="grid grid-cols-2 gap-x-4 lg:grid-cols-1">
+        {seats.map((seat, index) => {
+          const style = { "--seat": seatColor(index) } as CSSProperties;
+          const onTurn = game?.turnSeat === index;
+          return (
+            <li key={index} className="border-b border-line py-2.5" style={style}>
+              <div className="flex min-h-9 items-center gap-2">
+                <span className="seat-dot" aria-hidden="true" />
+                {seat ? (
+                  <>
+                    <div className="min-w-0 flex-1 leading-tight">
+                      <p
+                        className={`flex items-center gap-1.5 ${onTurn ? "font-extrabold" : "font-semibold"}`}
+                      >
+                        <span className="truncate">{seat.name}</span>
+                        {seat.isBot && <Bot className="size-4 flex-none" aria-hidden="true" />}
+                        {seat.playerId === hostId && (
+                          <Crown className="size-4 flex-none" aria-hidden="true" />
+                        )}
+                      </p>
+                      <p className="truncate text-sm text-muted">
+                        {[index === you.seat ? t("you") : null, statusOf(seat)]
+                          .filter(Boolean)
+                          .join(", ")}
+                      </p>
+                    </div>
+                    {isHost && idle && index !== you.seat && (
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        aria-label={t("remove", { name: seat.name })}
+                        onClick={() => send("removeSeat", { seat: index })}
+                      >
+                        <X className="size-4" aria-hidden="true" />
+                      </Button>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <span className="flex-1 text-muted">{t("emptySeat")}</span>
+                    {idle && you.seat === null && (
+                      <Button size="sm" onClick={() => send("sit", { seat: index })}>
+                        {t("sit")}
+                      </Button>
+                    )}
+                    {canAddBot && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => send("addBot", { seat: index, level })}
+                      >
+                        {t("addBot")}
+                      </Button>
+                    )}
+                  </>
+                )}
+              </div>
+              <TurnClock game={onTurn ? game : null} />
+            </li>
+          );
+        })}
+      </ul>
+      {canAddBot && (
+        <div className="mt-3 flex items-center gap-2 text-sm">
+          <label htmlFor="bot-level">{t("addBot")}:</label>
+          <select
+            id="bot-level"
+            value={level}
+            onChange={(event) => setLevel(event.target.value as BotLevel)}
+            className="h-10 rounded-token-md border border-line bg-surface px-2 text-base"
+          >
+            {BOT_LEVELS.map((value) => (
+              <option key={value} value={value}>
+                {tLevels(value)}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Đồng hồ lượt chạy bằng CSS: server gửi số ms còn lại, không phụ thuộc giờ máy khách. */
+function TurnClock({ game }: { game: RoomSnapshot["game"] }) {
+  if (!game || game.turnMsLeft === null) return <div className="h-1" />;
+  return (
+    <div className="turn-clock">
+      <span
+        key={`${game.ply}-${game.turnMsLeft}`}
+        style={
+          {
+            "--from": game.turnMsLeft / game.turnMsTotal,
+            animationDuration: `${game.turnMsLeft}ms`,
+          } as CSSProperties
+        }
+      />
+    </div>
+  );
+}
