@@ -58,6 +58,7 @@ const updated = {
   roles: ["USER"],
   phone: null,
   avatarUrl: null,
+  avatar: "cat" as const,
   twoFactorEnabled: false,
   locale: null,
   themeMode: null,

@@ -68,6 +68,12 @@
   border-radius: 50%;
   background: var(--seat);
 }
+/* Viền là màu quân của ghế trên bàn. */
+.seat-avatar {
+  margin: 3px;
+  border: 2px solid var(--surface-color);
+  outline: 3px solid var(--seat);
+}
 .turn-clock {
   height: 4px;
   overflow: hidden;

@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { GameThumb } from "@/components/games/game-art";
 import { Button } from "@/components/ui/button";
-import type { RoomInvite } from "@/games/protocol";
-import type { Person } from "./social-provider";
+import { Avatar } from "@/components/avatar";
+import type { Person, RoomInvite } from "@/games/protocol";
 
 export type SocialToast = { id: string } & (
   | { kind: "invite"; invite: RoomInvite }
@@ -36,6 +36,7 @@ export function SocialToasts({
           className="pointer-events-auto flex items-center gap-3 rounded-token-lg border border-line bg-surface p-3 shadow-lg"
         >
           {toast.kind === "invite" && <GameThumb gameId={toast.invite.gameId} />}
+          {toast.kind === "request" && <Avatar id={toast.person.avatar} />}
           <p className="min-w-0 flex-1 text-sm font-semibold break-words">
             {toast.kind === "invite"
               ? t("invite.title", {

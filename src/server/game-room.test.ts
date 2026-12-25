@@ -11,7 +11,12 @@ vi.mock("@/services/match.service", () => ({ matchService: { record } }));
 const PORT = 26_567;
 const BASE = `http://127.0.0.1:${PORT}`;
 
-const user = (id: string): GamePlayer => ({ playerId: `user:${id}`, userId: id, name: id });
+const user = (id: string): GamePlayer => ({
+  playerId: `user:${id}`,
+  userId: id,
+  name: id,
+  avatar: "cat",
+});
 
 class Player {
   snapshot!: RoomSnapshot;
@@ -248,14 +253,14 @@ describe("game room", () => {
     const inviteTo = async (from: string, toUserId: string, roomId: string) =>
       (
         await internal<{ outcome: string }>("/invites", {
-          from: { userId: from, name: from },
+          from: { userId: from, name: from, avatar: "cat" },
           toUserId,
           roomId,
         })
       ).outcome;
 
     it("is for accounts only, and its routes need the internal token", async () => {
-      const guest = { playerId: "guest:1", userId: null, name: "Khách" };
+      const guest = { playerId: "guest:1", userId: null, name: "Khách", avatar: "dog" as const };
       await expect(
         new Client(BASE).joinById(PRESENCE_ROOM_ID, { ticket: await signTicket(guest) }),
       ).rejects.toThrow();
@@ -264,7 +269,7 @@ describe("game room", () => {
         const response = await fetch(`${BASE}/internal/${path}`, {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ ...body, from: { userId: "a", name: "a" } }),
+          body: JSON.stringify({ ...body, from: { userId: "a", name: "a", avatar: "cat" } }),
         });
         expect(response.status).toBe(401);
       }
@@ -299,7 +304,7 @@ describe("game room", () => {
       expect(await inviteTo("an", "chi", roomId)).toBe("sent");
       await vi.waitFor(() =>
         expect(chi.messages).toEqual([
-          ["invite", { from: { userId: "an", name: "an" }, roomId, gameId: "caro" }],
+          ["invite", { from: { userId: "an", name: "an", avatar: "cat" }, roomId, gameId: "caro" }],
         ]),
       );
       expect(dung.messages).toEqual([]);
@@ -315,9 +320,14 @@ describe("game room", () => {
       await join(open, "em");
       await vi.waitFor(async () => expect(await inviteTo("em", "chi", open)).toBe("busy"));
 
-      await internal("/friends/notify", { userId: "dung", request: { userId: "an", name: "an" } });
+      await internal("/friends/notify", {
+        userId: "dung",
+        request: { userId: "an", name: "an", avatar: "cat" },
+      });
       await vi.waitFor(() =>
-        expect(dung.messages).toEqual([["friends", { request: { userId: "an", name: "an" } }]]),
+        expect(dung.messages).toEqual([
+          ["friends", { request: { userId: "an", name: "an", avatar: "cat" } }],
+        ]),
       );
       await Promise.all([chi.room.leave(), dung.room.leave()]);
     });
@@ -326,8 +336,12 @@ describe("game room", () => {
   it("gives the seat back on reload and closes the older tab", async () => {
     const { roomId, host } = await startCaro();
     host.move({ cell: 100 });
-    const again = await join(roomId, "an");
+    const renamed = await signTicket({ ...user("an"), name: "An mới", avatar: "dragon" });
+    const again = new Player(await new Client(BASE).joinById(roomId, { ticket: renamed }));
+    joined.push(again);
+    await again.until(() => true);
     expect(again.snapshot).toMatchObject({ status: "playing", you: { seat: 0 } });
+    expect(again.snapshot.seats[0]).toMatchObject({ name: "An mới", avatar: "dragon" });
     expect((again.snapshot.game!.view as CaroView).cells[100]).toBe(0);
     await vi.waitFor(() => expect(host.closeCode).toBe(CLOSE_REPLACED));
   });

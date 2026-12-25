@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { Avatar } from "@/components/avatar";
 import type { GameId } from "@/games/catalog";
 import { cn } from "@/lib/cn";
 import { matchService } from "@/services/match.service";
@@ -54,7 +55,12 @@ export async function LeaderboardTable({
                 {row.rank}
               </span>
             </td>
-            <td className="w-full max-w-0 truncate py-2.5 pr-3 font-medium">{row.name}</td>
+            <td className="w-full max-w-0 py-2 pr-3 font-medium">
+              <span className="flex items-center gap-2.5">
+                <Avatar id={row.avatar} className="size-8" />
+                <span className="truncate">{row.name}</span>
+              </span>
+            </td>
             <td className="py-2.5 pr-3 text-right font-bold">{row.rating}</td>
             <td className="py-2.5 text-right">{Math.round((row.won / row.played) * 100)}%</td>
           </tr>

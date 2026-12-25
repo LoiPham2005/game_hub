@@ -1,3 +1,4 @@
+import type { AvatarId } from "@/lib/avatars";
 import type { GameId } from "./catalog";
 import type { BotLevel } from "./types";
 
@@ -10,6 +11,7 @@ export type RoomVisibility = "public" | "private";
 export type SeatView = {
   playerId: string;
   name: string;
+  avatar: AvatarId;
   isBot: boolean;
   level: BotLevel | null;
   ready: boolean;
@@ -67,8 +69,9 @@ export const PRESENCE_ROOM_ID = "presence";
 export const PRESENCE_MESSAGES = { friends: "friends", invite: "invite" } as const;
 
 /** Danh sách bạn vừa đổi; có `request` khi ai đó vừa xin kết bạn. */
-export type FriendsChanged = { request: { userId: string; name: string } | null };
-export type RoomInvite = { from: { userId: string; name: string }; roomId: string; gameId: GameId };
+export type Person = { userId: string; name: string; avatar: AvatarId };
+export type FriendsChanged = { request: Person | null };
+export type RoomInvite = { from: Person; roomId: string; gameId: GameId };
 export type InviteOutcome = "sent" | "offline" | "busy" | "roomNotFound" | "roomFull" | "notInRoom";
 
 export type RoomErrorCode =

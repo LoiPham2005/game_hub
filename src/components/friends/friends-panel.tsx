@@ -5,8 +5,9 @@ import { useTranslations } from "next-intl";
 import { useEffect, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { useDialog } from "@/components/ui/dialog";
-import type { Presence } from "@/games/protocol";
-import { useSocial, type Person } from "./social-provider";
+import { Avatar } from "@/components/avatar";
+import type { Person, Presence } from "@/games/protocol";
+import { useSocial } from "./social-provider";
 
 const REFRESH_MS = 8_000;
 
@@ -99,7 +100,8 @@ export function FriendsPanel() {
 
 function Row({ person, note, children }: { person: Person; note: ReactNode; children: ReactNode }) {
   return (
-    <li className="flex items-center gap-2 py-2.5">
+    <li className="flex items-center gap-3 py-2.5">
+      <Avatar id={person.avatar} />
       <div className="min-w-0 flex-1">
         <p className="truncate font-semibold">{person.name}</p>
         <div className="text-sm text-muted">{note}</div>

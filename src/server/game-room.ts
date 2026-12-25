@@ -25,6 +25,7 @@ import {
   type BotLevel,
   type MoveErrorCode,
 } from "@/games/types";
+import { AVATAR_IDS } from "@/lib/avatars";
 import { verifyTicket, type GamePlayer } from "@/lib/game-ticket";
 import { logger } from "@/lib/logger";
 import { createRoomSchema } from "@/schemas/game.schema";
@@ -41,6 +42,7 @@ const QUICK_FULL_MS = 3_000;
 const MISSED_TURNS_UNTIL_AWAY = 2;
 const MAX_CONNECTIONS = 24;
 const CHAT_HISTORY = 30;
+/** Tên theo con giáp, khớp thứ tự với `AVATAR_IDS`. */
 const BOT_NAMES = ["Tí", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi"];
 
 type RoomScore = Pick<SeatView, "wins" | "streak">;
@@ -134,7 +136,8 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
       const seat = this.seats[index]!;
       const previous = seat.client;
       clearTimeout(seat.leaveTimer);
-      Object.assign(seat, { client, connected: true, away: false, missedTurns: 0 });
+      const { name, avatar } = auth;
+      Object.assign(seat, { name, avatar, client, connected: true, away: false, missedTurns: 0 });
       if (previous && previous !== client) previous.leave(CLOSE_REPLACED);
       this.rescheduleTurn(index);
     } else if (this.status !== "playing" && !this.kicked.has(auth.playerId)) {
@@ -205,6 +208,7 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
       playerId: `bot:${name}`,
       userId: null,
       name,
+      avatar: AVATAR_IDS[BOT_NAMES.indexOf(name)] ?? AVATAR_IDS[0],
       isBot: true,
       level,
       ready: true,
@@ -595,6 +599,7 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
           s && {
             playerId: s.playerId,
             name: s.name,
+            avatar: s.avatar,
             isBot: s.isBot,
             level: s.level,
             ready: s.ready,

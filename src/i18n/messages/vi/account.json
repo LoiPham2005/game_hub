@@ -60,5 +60,34 @@
     "errors": {
       "notFound": "Không tìm thấy phiên đăng nhập này."
     }
+  },
+  "profile": {
+    "title": "Hồ sơ",
+    "name": "Tên hiển thị",
+    "nameHint": "Tên này hiện trong phòng chơi, bảng xếp hạng và danh sách bạn bè.",
+    "avatar": "Chọn nhân vật",
+    "save": "Lưu",
+    "saving": "Đang lưu…",
+    "saved": "Đã lưu",
+    "failed": "Chưa lưu được. Thử lại sau ít phút.",
+    "account": "Tài khoản",
+    "history": "Ván đã chơi",
+    "security": "Bảo mật",
+    "sessions": "Thiết bị đang đăng nhập",
+    "settings": "Giao diện và ngôn ngữ",
+    "characters": {
+      "rat": "Chuột",
+      "buffalo": "Trâu",
+      "tiger": "Hổ",
+      "cat": "Mèo",
+      "dragon": "Rồng",
+      "snake": "Rắn",
+      "horse": "Ngựa",
+      "goat": "Dê",
+      "monkey": "Khỉ",
+      "rooster": "Gà",
+      "dog": "Chó",
+      "pig": "Heo"
+    }
   }
 }

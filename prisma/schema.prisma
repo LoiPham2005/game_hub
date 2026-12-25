@@ -161,6 +161,8 @@ model UserProfile {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   fullName     String?   @map("full_name")
+  /// Nhân vật có sẵn đã chọn (`src/lib/avatars.ts`); `null` = lấy theo id.
+  avatar       String?   @db.VarChar(20)
   /// Ảnh từ nguồn ngoài; `avatarFile` thắng khi có cả hai.
   avatarUrl    String?   @map("avatar_url")
   avatarFileId String?   @unique @map("avatar_file_id")

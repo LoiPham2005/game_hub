@@ -1,6 +1,8 @@
 import { SignJWT, jwtVerify } from "jose";
 import { z } from "zod";
+import { avatarOf, type AvatarId } from "./avatars";
 import { env } from "./env";
+import { PLAYER_NAME_MAX } from "./player-name";
 
 /**
  * Vé vào phòng chơi: web ký, game server kiểm, chung `SESSION_SECRET`.
@@ -19,15 +21,20 @@ export const TICKET_TTL_SECONDS = 5 * 60;
 export const GUEST_COOKIE_NAME = "guest";
 export const GUEST_MAX_AGE_SECONDS = 365 * 24 * 60 * 60;
 
-export const PLAYER_NAME_MAX = 24;
-
 const playerSchema = z.object({
   /** `user:<id>` hoặc `guest:<uuid>`. */
   sub: z.string().min(1),
   name: z.string().min(1).max(PLAYER_NAME_MAX),
+  /** Cookie khách phát trước khi có ảnh nhân vật thì không có trường này. */
+  avatar: z.string().optional(),
 });
 
-export type GamePlayer = { playerId: string; userId: string | null; name: string };
+export type GamePlayer = {
+  playerId: string;
+  userId: string | null;
+  name: string;
+  avatar: AvatarId;
+};
 
 async function sign(payload: Record<string, string>, audience: string, ttlSeconds: number) {
   const { sub, ...claims } = payload;
@@ -44,19 +51,26 @@ async function verifyPlayer(token: unknown, audience: string): Promise<GamePlaye
   if (typeof token !== "string") return null;
   try {
     const { payload } = await jwtVerify(token, secretKey, { algorithms: [ALGORITHM], audience });
-    const { sub, name } = playerSchema.parse(payload);
-    return { playerId: sub, name, userId: sub.startsWith("user:") ? sub.slice(5) : null };
+    const { sub, name, avatar } = playerSchema.parse(payload);
+    return {
+      playerId: sub,
+      name,
+      avatar: avatarOf(avatar, sub),
+      userId: sub.startsWith("user:") ? sub.slice(5) : null,
+    };
   } catch {
     return null;
   }
 }
 
+const claimsOf = ({ playerId, name, avatar }: GamePlayer) => ({ sub: playerId, name, avatar });
+
 export const signTicket = (player: GamePlayer) =>
-  sign({ sub: player.playerId, name: player.name }, TICKET_AUDIENCE, TICKET_TTL_SECONDS);
+  sign(claimsOf(player), TICKET_AUDIENCE, TICKET_TTL_SECONDS);
 export const verifyTicket = (token: unknown) => verifyPlayer(token, TICKET_AUDIENCE);
 
 export const signGuest = (player: GamePlayer) =>
-  sign({ sub: player.playerId, name: player.name }, GUEST_AUDIENCE, GUEST_MAX_AGE_SECONDS);
+  sign(claimsOf(player), GUEST_AUDIENCE, GUEST_MAX_AGE_SECONDS);
 export const verifyGuest = (token: unknown) => verifyPlayer(token, GUEST_AUDIENCE);
 
 /** Token cho web gọi các route nội bộ của game server. */

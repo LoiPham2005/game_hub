@@ -11,7 +11,8 @@
     "register": "Đăng ký",
     "logout": "Đăng xuất",
     "leaderboard": "Xếp hạng",
-    "history": "Ván đã chơi"
+    "history": "Ván đã chơi",
+    "profile": "Hồ sơ"
   },
   "footer": {
     "copyright": "© {year} Góc Chơi"

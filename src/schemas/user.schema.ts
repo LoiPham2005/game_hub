@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { emptyToUndefined, paginationSchema } from "@/schemas/common.schema";
+import { AVATAR_IDS } from "@/lib/avatars";
+import { PLAYER_NAME_MAX } from "@/lib/player-name";
 import { ACCENTS, LOCALES, THEME_MODES } from "@/lib/preferences";
 
 /**
@@ -62,6 +64,8 @@ export const publicUserSchema = z.object({
   username: z.string().nullable(),
   fullName: z.string().nullable(),
   avatarUrl: z.string().nullable(),
+  /** Nhân vật đại diện; chưa chọn thì server tự lấy một con theo id. */
+  avatar: z.enum(AVATAR_IDS),
   /** Ngôn ngữ đã chọn; `null` = chưa chọn (dùng mặc định `vi`). */
   locale: z.enum(LOCALES).nullable(),
   /** Giao diện đã chọn; `null` = chưa chọn (mặc định `system`). */
@@ -118,6 +122,8 @@ export const updateUserSchema = z.object({
   fullName: emptyToUndefined(fullNameSchema.optional()),
   status: userStatusSchema.optional(),
   roleKeys: z.array(z.string()).optional(),
+  /** Nhân vật đại diện có sẵn. */
+  avatar: z.enum(AVATAR_IDS).optional(),
   /**
    * Ảnh đại diện: `id` lấy từ `POST /api/v1/files`. `null` = gỡ ảnh. Tệp phải là ảnh, do chính chủ hồ
    * sơ hoặc người đang sửa tải lên, và chưa gắn ở nơi khác.
@@ -125,6 +131,12 @@ export const updateUserSchema = z.object({
   avatarFileId: z.string().min(1).nullable().optional(),
 });
 export type UpdateUserInput = z.infer<typeof updateUserSchema>;
+
+/** Trang hồ sơ. Tên này hiện trong phòng chơi nên ngắn hơn họ tên thông thường. */
+export const profileFormSchema = z.object({
+  fullName: z.string().trim().min(2, "playerNameLength").max(PLAYER_NAME_MAX, "playerNameLength"),
+  avatar: z.enum(AVATAR_IDS),
+});
 
 export const updateProfileSchema = z.object({
   fullName: emptyToUndefined(fullNameSchema.optional()),

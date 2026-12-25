@@ -60,5 +60,34 @@
     "errors": {
       "notFound": "This session wasn't found."
     }
+  },
+  "profile": {
+    "title": "Profile",
+    "name": "Display name",
+    "nameHint": "Shown in game rooms, on the leaderboard and to your friends.",
+    "avatar": "Pick a character",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "failed": "Could not save. Please try again in a few minutes.",
+    "account": "Account",
+    "history": "Your games",
+    "security": "Security",
+    "sessions": "Signed-in devices",
+    "settings": "Appearance and language",
+    "characters": {
+      "rat": "Rat",
+      "buffalo": "Buffalo",
+      "tiger": "Tiger",
+      "cat": "Cat",
+      "dragon": "Dragon",
+      "snake": "Snake",
+      "horse": "Horse",
+      "goat": "Goat",
+      "monkey": "Monkey",
+      "rooster": "Rooster",
+      "dog": "Dog",
+      "pig": "Pig"
+    }
   }
 }

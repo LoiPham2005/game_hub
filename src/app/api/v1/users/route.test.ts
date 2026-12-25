@@ -161,6 +161,7 @@ describe("POST /api/v1/users", () => {
       username: "u",
       fullName: null,
       avatarUrl: null,
+      avatar: "cat",
       status: "ACTIVE",
       emailVerifiedAt: null,
       lockedUntil: null,

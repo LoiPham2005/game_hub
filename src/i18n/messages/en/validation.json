@@ -35,5 +35,6 @@
   "identifierMissing": "At least one of email, phone number or username is required",
   "avatarUrlInvalid": "Invalid image URL",
   "roleKeysRequired": "Select at least one role",
-  "fileRequired": "Missing file in the `file` field"
+  "fileRequired": "Missing file in the `file` field",
+  "playerNameLength": "Name must be 2 to 24 characters"
 }

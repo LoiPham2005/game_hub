@@ -11,7 +11,8 @@
     "register": "Sign up",
     "logout": "Sign out",
     "leaderboard": "Leaderboard",
-    "history": "Your games"
+    "history": "Your games",
+    "profile": "Profile"
   },
   "footer": {
     "copyright": "© {year} Góc Chơi"

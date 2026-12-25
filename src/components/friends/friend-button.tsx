@@ -28,7 +28,7 @@ export function FriendButton({ seat }: { seat: SeatView }) {
   return (
     <button
       type="button"
-      className="mt-1.5 flex h-8 cursor-pointer items-center gap-1.5 rounded-token-md bg-brand px-2.5 text-sm font-semibold text-on-brand hover:bg-brand-hover"
+      className="mt-1.5 flex h-8 cursor-pointer items-center gap-1 rounded-token-md bg-brand px-2 text-sm font-semibold whitespace-nowrap text-on-brand hover:bg-brand-hover"
       aria-label={t(incoming ? "acceptFrom" : "add", { name: seat.name })}
       onClick={() => void social.add({ userId, name: seat.name })}
     >

@@ -21,7 +21,11 @@ type Row = {
 };
 type Where = Partial<Row> & { OR?: Partial<Row>[] };
 
-const person = (id: string) => ({ id, username: id, profile: { fullName: `Tên ${id}` } });
+const person = (id: string) => ({
+  id,
+  username: id,
+  profile: { fullName: `Tên ${id}`, avatar: "cat" },
+});
 
 /** Bảng `friendships` thu nhỏ trong RAM, đủ các phép mà service dùng. */
 function setup(users = ["a", "b", "c"]) {
@@ -95,7 +99,7 @@ describe("FriendService", () => {
     ]);
     expect(ctx.gameServer.notifyFriends).toHaveBeenCalledOnce();
     expect(ctx.gameServer.notifyFriends).toHaveBeenCalledWith("a", {
-      request: { userId: "b", name: "Tên b" },
+      request: { userId: "b", name: "Tên b", avatar: "cat" },
     });
   });
 
@@ -135,11 +139,11 @@ describe("FriendService", () => {
     ctx.gameServer.presenceOf.mockResolvedValue({ c: { status: "playing", gameId: "caro" } });
     expect(await ctx.service.list("a")).toEqual({
       friends: [
-        { userId: "c", name: "Tên c", status: "playing", gameId: "caro" },
-        { userId: "b", name: "Tên b", status: "offline", gameId: null },
+        { userId: "c", name: "Tên c", avatar: "cat", status: "playing", gameId: "caro" },
+        { userId: "b", name: "Tên b", avatar: "cat", status: "offline", gameId: null },
       ],
-      incoming: [{ userId: "d", name: "Tên d" }],
-      outgoing: [{ userId: "e", name: "Tên e" }],
+      incoming: [{ userId: "d", name: "Tên d", avatar: "cat" }],
+      outgoing: [{ userId: "e", name: "Tên e", avatar: "cat" }],
     });
   });
 
@@ -163,7 +167,7 @@ describe("FriendService", () => {
 
     await ctx.service.invite("a", "b", "room");
     expect(ctx.gameServer.sendInvite).toHaveBeenCalledWith(
-      { userId: "a", name: "Tên a" },
+      { userId: "a", name: "Tên a", avatar: "cat" },
       "b",
       "room",
     );

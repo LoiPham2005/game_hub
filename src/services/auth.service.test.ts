@@ -88,6 +88,7 @@ const PUBLIC_USER = {
   updatedAt: new Date(),
   fullName: "Nguyễn Văn A",
   avatarUrl: null,
+  avatar: "cat",
   roles: ["USER"],
   twoFactorEnabled: false,
   locale: null,

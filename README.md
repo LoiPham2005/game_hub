@@ -120,6 +120,10 @@ TypeScript báo đỏ; thiếu nhãn `options` thì không, nhớ mở sảnh xe
 **Tỉ số phòng**: đếm số ván thắng và chuỗi thắng liền của từng người (kể cả khách, máy) từ lúc mở phòng;
 phòng đóng là mất. Hoà thì không ai được tính và chuỗi về 0.
 
+**Hồ sơ** (`/profile`): đổi tên và chọn một trong 12 nhân vật, không tải ảnh lên. Danh sách ở
+`src/lib/avatars.ts`, tranh ở `src/components/avatar.tsx`. Cột `user_profiles.avatar` trống thì lấy một con theo
+id, nên khách và người chưa chọn vẫn có ảnh. App mobile đổi qua `PATCH /api/v1/users/{id}` (`fullName`, `avatar`).
+
 **Bạn bè**: chỉ dành cho tài khoản. Quan hệ lưu ở bảng `friendships` (`friend.service.ts`); mọi trang giữ
 một kết nối tới phòng Colyseus `presence` (`src/server/presence-room.ts`) để biết ai online và đẩy lời mời
 xuống ngay. Giao diện ở `src/components/friends/`.

@@ -3,6 +3,7 @@ import { Settings, Trophy } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/auth";
 import { apiPath } from "@/lib/api/version";
+import { Avatar } from "@/components/avatar";
 import { Logo } from "@/components/layout/logo";
 import { NavLink } from "@/components/layout/nav-link";
 import { Button } from "@/components/ui/button";
@@ -66,30 +67,18 @@ export async function Header() {
               <Trophy className="size-5" aria-hidden />
             </Link>
           </Button>
-          {/* Ai cũng vào được, kể cả chưa đăng nhập — giao diện và ngôn ngữ
-              không gắn với tài khoản. */}
-          <Button asChild size="icon-sm" variant="ghost">
-            <Link href="/settings" aria-label={t("settings")} title={t("settings")}>
-              <Settings className="size-5" aria-hidden />
-            </Link>
-          </Button>
           {user ? (
             <>
-              {/* Tên người dùng dẫn thẳng tới màn quản lý thiết bị — đó là
-                  chỗ người ta tìm khi nghi ngờ tài khoản bị đăng nhập lạ. */}
               <Link
-                href="/sessions"
-                className="flex items-center gap-2 text-sm font-medium text-content hover:text-brand max-sm:hidden"
+                href="/profile"
+                aria-label={t("profile")}
+                className="flex flex-none items-center gap-2 text-sm font-medium text-content hover:text-brand"
               >
-                <span
-                  className="flex size-8 flex-none items-center justify-center rounded-full bg-brand font-bold text-on-brand uppercase"
-                  aria-hidden="true"
-                >
-                  {displayName.charAt(0)}
-                </span>
-                <span className="max-w-32 truncate">{displayName}</span>
+                <Avatar id={user.avatar} />
+                <span className="max-w-32 truncate max-sm:hidden">{displayName}</span>
               </Link>
-              <form action={apiPath("/auth/logout")} method="POST">
+              {/* Màn hẹp: nút đăng xuất nằm ở trang hồ sơ. */}
+              <form action={apiPath("/auth/logout")} method="POST" className="max-sm:hidden">
                 <Button size="sm" variant="outline" type="submit">
                   {t("logout")}
                 </Button>
@@ -97,6 +86,12 @@ export async function Header() {
             </>
           ) : (
             <>
+              {/* Người đã đăng nhập vào Cài đặt từ trang hồ sơ. */}
+              <Button asChild size="icon-sm" variant="ghost">
+                <Link href="/settings" aria-label={t("settings")} title={t("settings")}>
+                  <Settings className="size-5" aria-hidden />
+                </Link>
+              </Button>
               <Button asChild size="sm" variant="ghost">
                 <Link href="/login">{t("login")}</Link>
               </Button>

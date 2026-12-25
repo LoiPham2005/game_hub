@@ -35,5 +35,6 @@
   "identifierMissing": "Phải có ít nhất một trong: email, số điện thoại, tên đăng nhập",
   "avatarUrlInvalid": "Đường dẫn ảnh không hợp lệ",
   "roleKeysRequired": "Phải chọn ít nhất một vai trò",
-  "fileRequired": "Thiếu tệp trong trường `file`"
+  "fileRequired": "Thiếu tệp trong trường `file`",
+  "playerNameLength": "Tên dài từ 2 đến 24 ký tự"
 }

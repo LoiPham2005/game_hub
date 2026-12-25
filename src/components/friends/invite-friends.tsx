@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/ui/button";
 import type { RoomSnapshot } from "@/games/protocol";
 import { PresenceText, useLiveFriends } from "./friends-panel";
@@ -43,6 +44,7 @@ export function InviteFriends({ snapshot }: { snapshot: RoomSnapshot }) {
         <ul className="divide-y divide-line">
           {online.map((friend) => (
             <li key={friend.userId} className="flex items-center gap-3 py-2.5">
+              <Avatar id={friend.avatar} />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{friend.name}</p>
                 <PresenceText status={friend.status} gameId={friend.gameId} />

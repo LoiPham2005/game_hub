@@ -24,6 +24,7 @@ import {
 import { createRoleSchema, updateRoleSchema } from "@/schemas/role.schema";
 import { API_PREFIX } from "@/lib/api/version";
 import { GAME_IDS } from "@/games/catalog";
+import { AVATAR_IDS } from "@/lib/avatars";
 import { addFriendSchema, inviteFriendSchema } from "@/schemas/friend.schema";
 import { createRoomSchema, ticketSchema } from "@/schemas/game.schema";
 import { FILE_KINDS, renameFileSchema } from "@/schemas/file.schema";
@@ -319,7 +320,11 @@ const gameTicketResponse = envelope(
     player: z.object({ playerId: z.string(), name: z.string(), isGuest: z.boolean() }),
   }),
 );
-const friendPerson = z.object({ userId: z.string(), name: z.string() });
+const friendPerson = z.object({
+  userId: z.string(),
+  name: z.string(),
+  avatar: z.enum(AVATAR_IDS),
+});
 const friendsResponse = envelope(
   "FriendsResponse",
   z.object({
@@ -347,6 +352,7 @@ const leaderboardResponse = envelope(
         rank: z.number().int(),
         userId: z.string(),
         name: z.string(),
+        avatar: z.enum(AVATAR_IDS),
         rating: z.number().int(),
         played: z.number().int(),
         won: z.number().int(),

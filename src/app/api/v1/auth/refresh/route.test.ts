@@ -53,6 +53,7 @@ beforeEach(() => {
     username: null,
     fullName: null,
     avatarUrl: null,
+    avatar: "cat",
     status: "ACTIVE",
     emailVerifiedAt: null,
     lockedUntil: null,

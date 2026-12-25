@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
+import { avatarOf } from "@/lib/avatars";
 import { prisma } from "@/lib/prisma";
 import { SYSTEM_ROLES } from "@/lib/permissions";
 import { buildPaginationMeta, toPrismaPage, type Paginated } from "@/schemas/common.schema";
@@ -36,6 +37,7 @@ import { msg } from "@/i18n/translate";
  */
 export const PROFILE_SUMMARY_SELECT = {
   fullName: true,
+  avatar: true,
   avatarUrl: true,
   avatarFile: { select: { key: true } },
 } satisfies Prisma.UserProfileSelect;
@@ -95,6 +97,7 @@ export function toPublicUser(row: UserRow): PublicUser {
     accent: parseAccentOrNull(accent),
     fullName: profile?.fullName ?? null,
     avatarUrl: avatarUrlOf(profile),
+    avatar: avatarOf(profile?.avatar, row.id),
     roles: userRoles.map((item) => item.role.key),
     // Trả cờ boolean chứ không trả mốc thời gian: client chỉ cần biết có bật
     // hay không, còn "bật từ khi nào" là thông tin của riêng chủ tài khoản
@@ -433,7 +436,10 @@ export class UserService {
           });
         }
 
-        const hasProfileChange = input.fullName !== undefined;
+        const profile = {
+          ...(input.fullName !== undefined ? { fullName: input.fullName } : {}),
+          ...(input.avatar !== undefined ? { avatar: input.avatar } : {}),
+        };
 
         if (input.avatarFileId !== undefined) {
           await this.setAvatar(tx, id, input.avatarFileId, options.actorId ?? null);
@@ -446,15 +452,8 @@ export class UserService {
             ...(input.phone !== undefined ? { phone: input.phone } : {}),
             ...(input.username !== undefined ? { username: input.username } : {}),
             ...(input.status !== undefined ? { status: input.status } : {}),
-            ...(hasProfileChange
-              ? {
-                  profile: {
-                    upsert: {
-                      create: { fullName: input.fullName ?? null },
-                      update: { fullName: input.fullName ?? null },
-                    },
-                  },
-                }
+            ...(Object.keys(profile).length > 0
+              ? { profile: { upsert: { create: profile, update: profile } } }
               : {}),
           },
           select: USER_SELECT,

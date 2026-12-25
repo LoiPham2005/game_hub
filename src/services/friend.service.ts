@@ -1,6 +1,6 @@
 import "server-only";
 import type { Prisma, PrismaClient } from "@prisma/client";
-import type { Presence } from "@/games/protocol";
+import type { Person, Presence } from "@/games/protocol";
 import {
   FriendInviteError,
   FriendLimitError,
@@ -9,19 +9,19 @@ import {
   SelfFriendError,
   UserNotFoundError,
 } from "@/lib/errors";
+import { avatarOf } from "@/lib/avatars";
 import { playerFromUser } from "@/lib/game-player";
 import { logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 import { MAX_FRIENDS } from "@/schemas/friend.schema";
 import { gameServerService, type GameServerService } from "./game-server.service";
 
-export type FriendPerson = { userId: string; name: string };
 export type FriendList = {
-  friends: (FriendPerson & Presence)[];
+  friends: (Person & Presence)[];
   /** Người ta xin kết bạn với mình. */
-  incoming: FriendPerson[];
+  incoming: Person[];
   /** Mình đã xin, đang chờ. */
-  outgoing: FriendPerson[];
+  outgoing: Person[];
 };
 export type FriendStatus = "pending" | "accepted";
 
@@ -29,14 +29,18 @@ const ACTIVE_USER = { deletedAt: null, status: "ACTIVE" } as const;
 const PERSON_SELECT = {
   id: true,
   username: true,
-  profile: { select: { fullName: true } },
+  profile: { select: { fullName: true, avatar: true } },
 } satisfies Prisma.UserSelect;
 
-const toPerson = (user: Prisma.UserGetPayload<{ select: typeof PERSON_SELECT }>): FriendPerson => ({
-  userId: user.id,
+function toPerson(user: Prisma.UserGetPayload<{ select: typeof PERSON_SELECT }>): Person {
   // Cùng một cách lấy tên với lúc ngồi trong phòng.
-  name: playerFromUser({ ...user, fullName: user.profile?.fullName ?? null }).name,
-});
+  const { name, avatar } = playerFromUser({
+    ...user,
+    fullName: user.profile?.fullName ?? null,
+    avatar: avatarOf(user.profile?.avatar, user.id),
+  });
+  return { userId: user.id, name, avatar };
+}
 
 const pairOf = (a: string, b: string) =>
   a < b ? { userLowId: a, userHighId: b } : { userLowId: b, userHighId: a };
@@ -143,7 +147,7 @@ export class FriendService {
     return count > 0;
   }
 
-  private async personOf(userId: string): Promise<FriendPerson> {
+  private async personOf(userId: string): Promise<Person> {
     const user = await this.db.user.findFirst({
       where: { id: userId, ...ACTIVE_USER },
       select: PERSON_SELECT,
@@ -164,7 +168,7 @@ export class FriendService {
   }
 
   /** Quan hệ đã lưu xong; không báo được thì người kia thấy ở lần tải danh sách sau. */
-  private async notify(userId: string, request: FriendPerson | null = null): Promise<void> {
+  private async notify(userId: string, request: Person | null = null): Promise<void> {
     try {
       await this.gameServer.notifyFriends(userId, { request });
     } catch (error) {

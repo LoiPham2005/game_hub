@@ -17,12 +17,12 @@ import {
   PRESENCE_MESSAGES,
   PRESENCE_ROOM_ID,
   type FriendsChanged,
+  type Person,
   type Presence,
   type RoomInvite,
 } from "@/games/protocol";
 import { SocialToasts, type SocialToast } from "./social-toasts";
 
-export type Person = { userId: string; name: string };
 type FriendList = {
   friends: (Person & Presence)[];
   incoming: Person[];
@@ -34,7 +34,7 @@ type Social = {
   list: FriendList | null;
   refresh: () => Promise<void>;
   /** Xin kết bạn, hoặc đồng ý nếu người kia đã xin trước. */
-  add: (person: Person) => Promise<void>;
+  add: (person: Pick<Person, "userId" | "name">) => Promise<void>;
   /** Huỷ kết bạn, từ chối hoặc rút lời mời. */
   remove: (userId: string) => Promise<void>;
   /** `true` khi lời mời đã tới máy bạn. */

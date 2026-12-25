@@ -1,7 +1,12 @@
 import { z } from "zod";
+import { AVATAR_IDS } from "@/lib/avatars";
 
 const userIdSchema = z.string().min(1).max(64);
-const personSchema = z.object({ userId: userIdSchema, name: z.string() });
+const personSchema = z.object({
+  userId: userIdSchema,
+  name: z.string(),
+  avatar: z.enum(AVATAR_IDS),
+});
 
 export const MAX_FRIENDS = 200;
 

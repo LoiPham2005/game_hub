@@ -3,6 +3,7 @@
 import { Bot, Crown, Flame, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type CSSProperties } from "react";
+import { Avatar } from "@/components/avatar";
 import { FriendButton } from "@/components/friends/friend-button";
 import { Button } from "@/components/ui/button";
 import type { RoomSnapshot, SeatView } from "@/games/protocol";
@@ -44,7 +45,11 @@ export function SeatList({ snapshot, send }: { snapshot: RoomSnapshot; send: Sen
               style={style}
             >
               <div className={`flex min-h-9 items-center gap-2 ${seat ? "" : "flex-wrap"}`}>
-                <span className="seat-dot" aria-hidden="true" />
+                {seat ? (
+                  <Avatar id={seat.avatar} className="seat-avatar size-8 sm:size-9" />
+                ) : (
+                  <span className="seat-dot" aria-hidden="true" />
+                )}
                 {seat ? (
                   <>
                     <div className="min-w-0 flex-1 leading-tight">

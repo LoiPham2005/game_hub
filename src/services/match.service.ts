@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
 import type { GameId } from "@/games/catalog";
+import { avatarOf } from "@/lib/avatars";
 import { eloDeltas } from "@/lib/elo";
 import { prisma } from "@/lib/prisma";
 import { buildPaginationMeta, toPrismaPage, type PaginationInput } from "@/schemas/common.schema";
@@ -103,13 +104,14 @@ export class MatchService {
         rating: true,
         played: true,
         won: true,
-        user: { select: { username: true, profile: { select: { fullName: true } } } },
+        user: { select: { username: true, profile: { select: { fullName: true, avatar: true } } } },
       },
     });
     return rows.map(({ user, ...row }, index) => ({
       rank: index + 1,
       ...row,
       name: displayNameOf(user),
+      avatar: avatarOf(user.profile?.avatar, row.userId),
     }));
   }
 
