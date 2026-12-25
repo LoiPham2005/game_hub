@@ -4,7 +4,14 @@ import { chooseBilliardsMove } from "@/games/billiards/bot";
 import type { BilliardsView } from "@/games/billiards/game";
 import type { TienLenView } from "@/games/tienlen/game";
 import type { CaroView } from "@/games/caro/game";
-import { CLOSE_REPLACED, PRESENCE_ROOM_ID, type RoomSnapshot } from "@/games/protocol";
+import type { WerewolfView } from "@/games/werewolf/game";
+import {
+  CLOSE_REPLACED,
+  PRESENCE_ROOM_ID,
+  type ChatMessage,
+  type PrankEvent,
+  type RoomSnapshot,
+} from "@/games/protocol";
 import { signInternal, signTicket, type GamePlayer } from "@/lib/game-ticket";
 
 const record = vi.hoisted(() => vi.fn());
@@ -23,13 +30,16 @@ const user = (id: string): GamePlayer => ({
 class Player {
   snapshot!: RoomSnapshot;
   errors: string[] = [];
+  heard: ChatMessage[] = [];
+  pranks: PrankEvent[] = [];
   closeCode: number | null = null;
 
   constructor(readonly room: Room) {
     room.reconnection.enabled = false;
     room.onMessage("room", (snapshot: RoomSnapshot) => (this.snapshot = snapshot));
     room.onMessage("error", ({ code }: { code: string }) => this.errors.push(code));
-    room.onMessage("chat", () => undefined);
+    room.onMessage("chat", (message: ChatMessage) => this.heard.push(message));
+    room.onMessage("prank", (prank: PrankEvent) => this.pranks.push(prank));
     room.onLeave((code) => (this.closeCode = code));
   }
 
@@ -188,6 +198,75 @@ describe("game room", () => {
     expect(final.result).toMatchObject({ reason: "finished" });
     expect(final.result!.places[winner!]).toBe(1);
   }, 20_000);
+
+  it("shows pranks to the whole room, but not too many at once", async () => {
+    const { host, guest } = await startGame();
+    host.room.send("prank", { type: "throw", item: "tomato", seat: 1 });
+    guest.room.send("prank", { type: "face", face: "tongue" });
+    await vi.waitFor(() => {
+      for (const player of [host, guest]) {
+        expect(player.pranks).toContainEqual(
+          expect.objectContaining({ type: "throw", item: "tomato", from: 0, to: 1 }),
+        );
+        expect(player.pranks).toContainEqual(
+          expect.objectContaining({ type: "face", face: "tongue", from: 1 }),
+        );
+      }
+    });
+    host.room.send("prank", { type: "throw", item: "egg", seat: 0 });
+    await vi.waitFor(() => expect(host.errors).toEqual(["invalidMove"]));
+    for (let i = 0; i < 9; i++) host.room.send("prank", { type: "face", face: "laugh" });
+    await vi.waitFor(() => expect(host.errors).toContain("prankTooFast"));
+  });
+
+  it("runs a werewolf night with private chat, and lets the dead leave freely", async () => {
+    const roomId = await createRoom({ gameId: "werewolf", mode: "custom", capacity: 5 });
+    const players: Player[] = [];
+    for (const id of ["an", "binh", "chi", "dung", "em"]) players.push(await join(roomId, id));
+    for (const player of players.slice(1)) player.room.send("ready", { ready: true });
+    await players[0]!.until((s) => s.seats.every((seat, i) => i === 0 || seat?.ready));
+    players[0]!.room.send("start");
+    await Promise.all(players.map((p) => p.until((s) => s.status === "playing")));
+
+    const viewOf = (player: Player) => player.snapshot.game!.view as WerewolfView;
+    const inPhase = (phase: string) => (s: RoomSnapshot) =>
+      (s.game!.view as WerewolfView).phase === phase;
+    for (const player of players) player.move({ type: "ready" });
+    await Promise.all(players.map((p) => p.until(inPhase("night"), 8_000)));
+
+    // Mỗi người chỉ thấy vai của mình.
+    const wolf = players.find((p) => viewOf(p).role === "wolf")!;
+    const others = players.filter((p) => p !== wolf);
+    for (const player of players) {
+      expect(viewOf(player).players.filter(({ role }) => role !== null)).toHaveLength(1);
+    }
+    wolf.room.send("chat", { text: "đói quá" });
+    others[0]!.room.send("chat", { text: "có ai không" });
+    await vi.waitFor(() => {
+      expect(wolf.heard.map(({ channel }) => channel)).toEqual(["wolves"]);
+      expect(others[0]!.errors).toEqual(["chatSilent"]);
+    });
+    expect(others.flatMap((p) => p.heard)).toEqual([]);
+
+    const victim = others.find((p) => viewOf(p).role === "villager")!;
+    wolf.move({ type: "pick", target: victim.snapshot.you.seat });
+    for (const player of others) {
+      const { role } = viewOf(player);
+      if (role === "seer") player.move({ type: "pick", target: wolf.snapshot.you.seat });
+      if (role === "guard") player.move({ type: "pick", target: player.snapshot.you.seat });
+    }
+    await Promise.all(players.map((p) => p.until(inPhase("dawn"), 12_000)));
+    const seat = victim.snapshot.you.seat!;
+    expect(viewOf(wolf).news).toMatchObject([{ seat, cause: "bite" }]);
+    expect(victim.snapshot.seats[seat]!.out).toBe(true);
+
+    victim.room.send("prank", { type: "face", face: "cry" });
+    await vi.waitFor(() => expect(victim.errors).toEqual(["prankFromGrave"]));
+    await victim.room.leave(true);
+    const after = await wolf.until((s) => s.seats[seat]?.connected === false);
+    expect(after.status).toBe("playing");
+    expect(after.seats[seat]!.forfeited).toBe(false);
+  }, 30_000);
 
   it("keeps a room score by player across rounds, seats and reloads", async () => {
     record.mockResolvedValue([0, 0]);

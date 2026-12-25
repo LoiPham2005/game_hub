@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type { GameId } from "@/games/catalog";
 import { cn } from "@/lib/cn";
 import { ChessPiece } from "./chess-pieces";
+import { WolfHead } from "./werewolf-art";
 
 type GameLook = {
   /** Màu hộp game. */
@@ -22,6 +23,7 @@ export const GAME_LOOKS: Record<GameId, GameLook> = {
   chess: { color: "#6a4ba3", edge: "#4c3379", ink: "#ffffff", Art: ChessArt },
   xiangqi: { color: "#b9682a", edge: "#8a4a19", ink: "#ffffff", Art: XiangqiArt },
   billiards: { color: "#128079", edge: "#0a5a55", ink: "#ffffff", Art: BilliardsArt },
+  werewolf: { color: "#2b2a63", edge: "#15153a", ink: "#ffffff", Art: WerewolfArt },
 };
 
 export function gameStyle(gameId: GameId): CSSProperties {
@@ -317,6 +319,35 @@ function BilliardsArt() {
       ))}
       <circle cx="117" cy="177" r="42" fill="#0a5a55" />
       <circle cx="112" cy="168" r="42" fill="#fffdf6" />
+    </g>
+  );
+}
+
+function WerewolfArt() {
+  return (
+    <g>
+      {[
+        [40, 50, 2.5],
+        [92, 24, 1.8],
+        [350, 40, 2.5],
+        [312, 90, 1.8],
+        [66, 118, 2],
+        [372, 130, 2],
+      ].map(([x, y, r]) => (
+        <circle key={x} cx={x} cy={y} r={r} fill="#ffffff" />
+      ))}
+      <circle cx="200" cy="140" r="126" fill="#45437f" />
+      <circle cx="200" cy="140" r="104" fill="#fdf3cf" />
+      <circle cx="146" cy="92" r="16" fill="#efe2b4" />
+      <circle cx="262" cy="180" r="12" fill="#efe2b4" />
+      <path d="M0 246C80 214 140 232 200 226S330 212 400 242V300H0Z" fill="#15153a" />
+      <path
+        d="M34 262V240H12L34 206H22L48 160 74 206H62L84 240H62V262ZM338 262V240H316L338 206H326L352 160 378 206H366L388 240H366V262Z"
+        fill="#15153a"
+      />
+      <g transform="translate(82 46) scale(1.18)">
+        <WolfHead />
+      </g>
     </g>
   );
 }

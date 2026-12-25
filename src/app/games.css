@@ -6,6 +6,15 @@
   --seat-1: #1d57b8;
   --seat-2: #1c8a4b;
   --seat-3: #e09a00;
+  /* Ghế 5..12, chỉ có ở game đông người. */
+  --seat-4: #8a4bc9;
+  --seat-5: #0f9c9c;
+  --seat-6: #e0609a;
+  --seat-7: #8a5a2b;
+  --seat-8: #6b7a1c;
+  --seat-9: #f07a2a;
+  --seat-10: #4a5670;
+  --seat-11: #33a1de;
 
   --paper: #fbfaf2;
   --paper-line: #a9c8e6;

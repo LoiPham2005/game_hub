@@ -5,7 +5,8 @@
     "tienlen": "Tiến lên",
     "chess": "Cờ vua",
     "xiangqi": "Cờ tướng",
-    "billiards": "Bida 8 bi"
+    "billiards": "Bida 8 bi",
+    "werewolf": "Ma Sói"
   },
   "taglines": {
     "caro": "Năm quân thẳng hàng là thắng",
@@ -13,7 +14,8 @@
     "tienlen": "Tiến lên miền Nam, hết bài trước là nhất",
     "chess": "Chiếu hết vua đối phương là thắng",
     "xiangqi": "Xe, pháo, mã sang sông bắt tướng",
-    "billiards": "Dọn hết bi của mình rồi hạ số 8"
+    "billiards": "Dọn hết bi của mình rồi hạ số 8",
+    "werewolf": "Đêm sói cắn, ngày cả làng tìm sói"
   },
   "home": {
     "title": "Rủ bạn vào chơi, hoặc đấu với máy",
@@ -75,6 +77,12 @@
       "label": "Số ngựa",
       "2": "2 ngựa, ván nhanh",
       "4": "4 ngựa, ván dài"
+    },
+    "discussSeconds": {
+      "label": "Thời gian bàn bạc",
+      "45": "45 giây",
+      "90": "90 giây",
+      "180": "3 phút"
     }
   },
   "rules": {
@@ -116,6 +124,14 @@
       "3": "Số 8 vào lỗ khi chưa dọn hết bi, hoặc vào trong cú phạm lỗi, là thua.",
       "4": "Lỗi: bi cái rơi lỗ, không chạm bi nào, chạm sai bi trước, hoặc sau khi chạm không có bi nào vào lỗ hay chạm băng. Đối thủ được đặt bi cái ở bất kỳ đâu.",
       "5": "Mỗi cú có 45 giây."
+    },
+    "werewolf": {
+      "1": "Mỗi người nhận một vai bí mật. Sói biết nhau, người khác thì không.",
+      "2": "Ban đêm sói chọn một người để cắn. Tiên tri soi một người, bảo vệ che chở một người, phù thuỷ có một bình cứu và một bình độc.",
+      "3": "Trời sáng, cả làng biết ai chết rồi bàn bạc. Bấm vào một người để nói nhanh, hoặc nhắn trong khung chat.",
+      "4": "Bỏ phiếu: ai nhiều phiếu nhất bị thiêu. Hoà phiếu hoặc phiếu trắng nhiều hơn thì không ai bị.",
+      "5": "Dân thắng khi hết sói. Sói thắng khi số sói bằng số người còn lại. Chú hề thắng một mình nếu bị làng thiêu.",
+      "6": "Người chết thấy hết vai và chỉ nhắn được với nhau. Ban đêm chỉ sói nhắn được với nhau."
     }
   },
   "friends": {
@@ -199,7 +215,8 @@
     "turnOf": "Lượt của {name}",
     "finished": "Ván đã xong",
     "seated": "{count}/{total} người",
-    "readyTitle": "Đủ người rồi"
+    "readyTitle": "Đủ người rồi",
+    "fillBots": "Lấp đầy bằng máy"
   },
   "result": {
     "win": "Bạn thắng!",
@@ -207,13 +224,20 @@
     "place": "Bạn về thứ {place}",
     "winner": "{name} thắng",
     "forfeit": "Đối thủ bỏ cuộc",
-    "rating": "{delta} điểm"
+    "rating": "{delta} điểm",
+    "teamLost": "Phe bạn thua",
+    "ended": "Ván đã xong",
+    "winners": "Người thắng: {names}"
   },
   "chat": {
     "title": "Trò chuyện",
     "placeholder": "Nhắn gì đó",
     "send": "Gửi",
-    "empty": "Chưa có tin nhắn"
+    "empty": "Chưa có tin nhắn",
+    "channels": {
+      "wolves": "bầy sói",
+      "dead": "người chết"
+    }
   },
   "caro": {
     "board": "Bàn cờ caro",
@@ -317,7 +341,9 @@
     "invalidMove": "Nước đi không hợp lệ",
     "invalidCombo": "Các lá này không thành bộ",
     "mustIncludeLowest": "Nước đầu phải có lá nhỏ nhất",
-    "cannotBeat": "Bộ này không chặn được"
+    "cannotBeat": "Bộ này không chặn được",
+    "sameGuard": "Không che một người hai đêm liền",
+    "saidEnough": "Hôm nay bạn nói nhanh đủ rồi, nhắn trong khung chat nhé"
   },
   "roomErrors": {
     "notHost": "Chỉ chủ phòng làm được việc này",
@@ -326,7 +352,10 @@
     "seatTaken": "Ghế này có người rồi",
     "gameInProgress": "Ván đang chơi",
     "chatTooFast": "Bạn nhắn nhanh quá, chờ vài giây",
-    "staleMove": "Lượt vừa đổi, thử lại"
+    "staleMove": "Lượt vừa đổi, thử lại",
+    "chatSilent": "Ban đêm phải im lặng",
+    "prankTooFast": "Từ từ thôi, chờ vài giây",
+    "prankFromGrave": "Người chết không trêu ai được"
   },
   "leaderboard": {
     "title": "Bảng xếp hạng",
@@ -346,5 +375,173 @@
     "unrated": "Không tính điểm",
     "newer": "Mới hơn",
     "older": "Cũ hơn"
+  },
+  "werewolf": {
+    "roles": {
+      "wolf": {
+        "name": "Ma Sói",
+        "about": "Mỗi đêm cùng đồng bọn cắn một người. Ban ngày giả làm dân."
+      },
+      "seer": {
+        "name": "Tiên tri",
+        "about": "Mỗi đêm soi một người để biết có phải sói không."
+      },
+      "guard": {
+        "name": "Bảo vệ",
+        "about": "Mỗi đêm che chở một người khỏi sói, không che một người hai đêm liền."
+      },
+      "witch": {
+        "name": "Phù thuỷ",
+        "about": "Có một bình cứu người vừa bị cắn và một bình độc, mỗi bình dùng một lần."
+      },
+      "hunter": {
+        "name": "Thợ săn",
+        "about": "Khi chết được bắn theo một người, trừ khi chết vì độc."
+      },
+      "jester": {
+        "name": "Chú hề",
+        "about": "Thắng một mình nếu bị cả làng bỏ phiếu thiêu."
+      },
+      "villager": {
+        "name": "Dân làng",
+        "about": "Không có phép gì. Quan sát, bàn bạc và bỏ phiếu tìm ra sói."
+      }
+    },
+    "roleCount": "{count, plural, =1 {{role}} other {# {role}}}",
+    "deck": "Các vai trong ván",
+    "log": "Diễn biến",
+    "logDay": "Đêm và ngày {day}",
+    "logVotes": "Phiếu: {votes}",
+    "logVote": "{from} chọn {to}",
+    "logSkip": "{from} bỏ trắng",
+    "you": "Bạn",
+    "youAre": "Bạn là {role}",
+    "dead": "đã chết",
+    "markWolf": "Bạn đã soi: là sói",
+    "markGood": "Bạn đã soi: không phải sói",
+    "phases": {
+      "roles": "Chia vai",
+      "night": "Đêm {day}",
+      "witch": "Đêm {day}, phù thuỷ thức",
+      "dawn": "Trời sáng",
+      "discuss": "Bàn bạc",
+      "vote": "Bỏ phiếu",
+      "verdict": "Phán quyết",
+      "hunter": "Thợ săn",
+      "shot": "Phát súng cuối",
+      "over": "Hết ván"
+    },
+    "titles": {
+      "night": "Đêm {day}",
+      "sleep": "Cả làng đi ngủ. Sói thức dậy…",
+      "day": "Ngày {day}",
+      "discuss": "Ai là sói?"
+    },
+    "news": {
+      "peace": "Đêm bình yên, không ai chết",
+      "nobody": "Không ai bị thiêu",
+      "bite": "{name} đã bị sói cắn",
+      "poison": "{name} đã bị đầu độc",
+      "vote": "Làng đã thiêu {name}",
+      "shot": "{name} đã bị thợ săn bắn",
+      "role": "Vai: {role}"
+    },
+    "ownDeath": {
+      "bite": "Bạn đã bị sói cắn",
+      "poison": "Bạn đã bị đầu độc",
+      "vote": "Bạn bị cả làng thiêu",
+      "shot": "Bạn đã bị thợ săn bắn"
+    },
+    "winners": {
+      "wolves": "Phe Sói thắng",
+      "village": "Dân làng thắng",
+      "jester": "Chú hề thắng"
+    },
+    "says": {
+      "suspect": "Tôi nghi {name}",
+      "trust": "Tôi tin {name}",
+      "seenWolf": "Tôi là tiên tri, {name} là SÓI",
+      "seenGood": "Tôi là tiên tri, {name} không phải sói",
+      "innocent": "Tôi vô tội!"
+    },
+    "hints": {
+      "over": "Ván đã xong, vai của mọi người đã lật.",
+      "watching": "Bạn đang xem ván này.",
+      "hunter": "Bạn sắp chết. Chọn một người để bắn theo.",
+      "hunterWait": "{name} là thợ săn, đang chọn người để bắn theo.",
+      "dawn": "Trời sáng, cả làng ra xem đêm qua có chuyện gì.",
+      "verdict": "Kết quả bỏ phiếu.",
+      "shot": "Thợ săn đã nổ súng.",
+      "dead": "Bạn đã chết. Bạn thấy hết vai của mọi người và chỉ nhắn được với người chết.",
+      "roles": "Xem vai của bạn, đừng để ai biết.",
+      "asleep": "Bạn đang ngủ. Chờ trời sáng.",
+      "done": "Đã xong. Chờ trời sáng.",
+      "witchVictim": "Đêm nay {name} bị sói cắn. Bạn có cứu không?",
+      "witchCalm": "Đêm nay sói không cắn ai.",
+      "witchNoHeal": "Bạn đã dùng bình cứu nên không biết ai bị cắn.",
+      "wolf": "Bấm vào một người để cắn. Con số 🐾 là đồng bọn đang chọn ai.",
+      "wolfDone": "Đã chọn. Vẫn đổi được cho tới khi hết đêm.",
+      "seer": "Bấm vào một người để soi.",
+      "seenWolf": "{name} là SÓI!",
+      "seenGood": "{name} không phải sói.",
+      "guard": "Bấm vào một người để che chở đêm nay. Chọn chính mình cũng được.",
+      "vote": "Bấm vào người bạn muốn thiêu.",
+      "voted": "Đã bỏ phiếu. Vẫn đổi được cho tới khi hết giờ.",
+      "readyWait": "Chờ những người khác bàn xong.",
+      "discuss": "Bấm vào một người trên sân để nói về họ, hoặc nhắn trong khung chat.",
+      "discussTarget": "Bạn muốn nói gì về {name}?"
+    },
+    "actions": {
+      "chooseFirst": "Chọn một người trên sân",
+      "waiting": "Chờ những người khác",
+      "understood": "Tôi đã rõ vai",
+      "see": "Soi {name}",
+      "bite": "Cắn {name}",
+      "protect": "Che chở {name}",
+      "noBite": "Không cắn ai",
+      "noProtect": "Không che ai",
+      "shoot": "Bắn {name}",
+      "noShoot": "Không bắn",
+      "vote": "Thiêu {name}",
+      "abstain": "Phiếu trắng",
+      "heal": "Cứu {name}",
+      "healOn": "Sẽ cứu {name}, bấm lại để thôi",
+      "poisonHint": "Muốn đầu độc ai thì bấm vào người đó trên sân.",
+      "poisonUsed": "Bình độc đã dùng.",
+      "poison": "Đầu độc {name}",
+      "healAndPoison": "Cứu người và đầu độc {name}",
+      "healOnly": "Dùng bình cứu",
+      "noPotion": "Không dùng bình nào",
+      "ready": "Bàn xong, bỏ phiếu thôi",
+      "readyCount": "{ready}/{living} người đã xong",
+      "say": {
+        "suspect": "Tôi nghi người này",
+        "trust": "Tôi tin người này",
+        "seenWolf": "Đã soi: là sói",
+        "seenGood": "Đã soi: không phải sói",
+        "innocent": "Tôi vô tội"
+      }
+    }
+  },
+  "pranks": {
+    "throw": "Ném đồ",
+    "face": "Làm mặt",
+    "chooseTarget": "Ném {item} vào ai?",
+    "items": {
+      "tomato": "cà chua",
+      "banana": "vỏ chuối",
+      "egg": "trứng",
+      "poop": "cục phân",
+      "shoe": "chiếc giày",
+      "rose": "hoa hồng"
+    },
+    "faces": {
+      "tongue": "Lè lưỡi",
+      "laugh": "Cười to",
+      "angry": "Tức giận",
+      "cry": "Khóc",
+      "shock": "Hoảng hốt",
+      "kiss": "Hôn gió"
+    }
   }
 }

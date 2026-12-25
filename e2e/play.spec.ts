@@ -46,3 +46,27 @@ test("khách đánh bida với máy", async ({ page }) => {
   await expect(shoot).toBeDisabled();
   await expect(page.locator('[data-ball="8"]')).not.toHaveAttribute("transform", rack!);
 });
+
+test("khách chơi ma sói với máy tới lúc trời sáng", async ({ page }) => {
+  test.setTimeout(100_000);
+  await page.goto("/games/werewolf");
+  await page.getByRole("button", { name: "Chơi với máy" }).click();
+
+  const stage = page.locator(".ww-stage");
+  await page.getByRole("button", { name: "Tôi đã rõ vai" }).click({ timeout: 15_000 });
+  await expect(stage).toHaveAttribute("data-phase", "night", { timeout: 20_000 });
+  await expect(page.locator(".ww-player")).toHaveCount(8);
+  // Mình không làm gì thì hết giờ đêm vẫn qua.
+  await expect(stage).toHaveAttribute("data-phase", "dawn", { timeout: 50_000 });
+});
+
+test("ném cà chua và lè lưỡi trong phòng", async ({ page }) => {
+  await page.goto("/games/caro");
+  await page.getByRole("button", { name: "Chơi với máy" }).click();
+  const flying = page.locator("main > div[aria-hidden] > div");
+  await page.getByRole("button", { name: "cà chua" }).click({ timeout: 15_000 });
+  await expect(flying.first()).toBeAttached();
+  await expect(flying).toHaveCount(0, { timeout: 10_000 });
+  await page.getByRole("button", { name: "Lè lưỡi" }).click();
+  await expect(flying.filter({ hasText: "😜" }).first()).toBeAttached();
+});

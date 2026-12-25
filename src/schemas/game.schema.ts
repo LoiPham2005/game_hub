@@ -10,14 +10,17 @@ export const createRoomSchema = z
   .object({
     gameId: gameIdSchema,
     mode: z.enum(["quick", "custom", "solo"]),
-    capacity: z.number().int().min(2).max(4).optional(),
+    capacity: z.number().int().min(2).max(12).optional(),
     visibility: z.enum(["public", "private"]).default("public"),
     botLevel: z.enum(BOT_LEVELS).default("medium"),
     /** Tuỳ chọn riêng của từng game, xem `GET /games`. */
     options: z.record(z.string(), z.union([z.string(), z.number()])).default({}),
   })
   .refine(
-    ({ gameId, capacity }) => capacity === undefined || capacity <= GAME_CATALOG[gameId].maxPlayers,
+    ({ gameId, capacity }) => {
+      const { minPlayers, maxPlayers } = GAME_CATALOG[gameId];
+      return capacity === undefined || (capacity >= minPlayers && capacity <= maxPlayers);
+    },
     { path: ["capacity"] },
   );
 export type CreateRoomInput = z.infer<typeof createRoomSchema>;

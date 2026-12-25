@@ -56,7 +56,13 @@ describe("every game", () => {
       let state = game.createState({ playerCount, options, startSeat: 0, rng });
       const level = BOT_LEVELS[seed % 2]!;
       let steps = 0;
-      for (let seat = game.currentSeat(state); seat !== null; seat = game.currentSeat(state)) {
+      while (!game.result(state)) {
+        const pending = game.phase?.(state).pending;
+        if (pending?.length === 0) {
+          state = game.endPhase!(state, rng);
+          continue;
+        }
+        const seat = pending ? pending[steps % pending.length]! : game.currentSeat(state)!;
         const move = game.moveSchema.parse(game.chooseMove({ state, seat, level, rng }));
         const before = JSON.stringify(state);
         const next = game.applyMove(state, seat, move, rng);

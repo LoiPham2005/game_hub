@@ -20,7 +20,34 @@ export class IllegalMoveError extends Error {
 }
 
 export type MoveErrorCode =
-  "notYourTurn" | "cellTaken" | "invalidMove" | "invalidCombo" | "mustIncludeLowest" | "cannotBeat";
+  | "notYourTurn"
+  | "cellTaken"
+  | "invalidMove"
+  | "invalidCombo"
+  | "mustIncludeLowest"
+  | "cannotBeat"
+  | "sameGuard"
+  | "saidEnough";
+
+/** Một chặng mà nhiều người cùng làm việc (đêm, bỏ phiếu). */
+export type GamePhase = {
+  /** Đổi mỗi khi sang chặng mới. */
+  id: number;
+  durationMs: number;
+  /** Mọi người xong sớm thì vẫn chờ tới mốc này. */
+  minMs: number;
+  /** Ghế còn việc chưa làm. */
+  pending: number[];
+  /** Không làm gì cũng được, đừng coi là vắng mặt. */
+  optional: boolean;
+};
+
+export type ChatChannel = "all" | "wolves" | "dead";
+/** Ai nghe được lời của một ghế; `null` là không được nói. Kênh "all" thì cả phòng nghe. */
+export type ChatRule =
+  | { channel: "all" }
+  | { channel: Exclude<ChatChannel, "all">; seats: number[]; spectators?: boolean }
+  | null;
 
 /**
  * Khuôn chung của mọi game. Thêm game = viết một object thoả khuôn này rồi khai báo
@@ -51,6 +78,16 @@ export interface GameDefinition<State, Move, View, Options> {
   result(state: State): GameResult | null;
   /** Số ms trình duyệt cần để chiếu xong nước vừa rồi; lượt sau và kết quả ván chờ hết quãng này. */
   settleMs?(state: State): number;
+
+  /**
+   * Game cả bàn cùng chơi một lúc: có `phase` thì phòng chạy theo chặng, không theo `currentSeat`.
+   * `applyMove` chỉ ghi nhận việc của từng người; `endPhase` mới chuyển chặng.
+   */
+  phase?(state: State): GamePhase;
+  endPhase?(state: State, rng: Rng): State;
+  /** Đã bị loại: rời phòng không tính là bỏ cuộc. */
+  isOut?(state: State, seat: number): boolean;
+  chatRule?(state: State, seat: number | null): ChatRule;
 }
 
 export type AnyGame = GameDefinition<unknown, unknown, unknown, unknown>;

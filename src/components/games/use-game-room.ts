@@ -7,6 +7,7 @@ import {
   CLOSE_REPLACED,
   SERVER_MESSAGES,
   type ChatMessage,
+  type PrankEvent,
   type RoomErrorCode,
   type RoomSnapshot,
 } from "@/games/protocol";
@@ -28,8 +29,8 @@ function playSnapshotSound(previous: RoomSnapshot | null, next: RoomSnapshot): v
     return;
   }
   if (previous.game.ply === next.game.ply) return;
-  // Bida tự phát tiếng theo từng va chạm trong lúc chiếu cú đánh.
-  if (next.gameId === "billiards") return;
+  // Bida phát tiếng theo từng va chạm, Ma Sói theo từng cảnh: bàn chơi tự lo.
+  if (next.gameId === "billiards" || next.gameId === "werewolf") return;
   if (next.gameId === "ludo") {
     const before = previous.game.view as LudoView;
     const after = next.game.view as LudoView;
@@ -48,6 +49,7 @@ export function useGameRoom(roomId: string) {
   const [snapshot, setSnapshot] = useState<RoomSnapshot | null>(null);
   const [status, setStatus] = useState<ConnectionStatus>("connecting");
   const [chat, setChat] = useState<ChatMessage[]>([]);
+  const [pranks, setPranks] = useState<PrankEvent[]>([]);
   const [notice, setNotice] = useState<RoomNotice | null>(null);
   const [attempt, setAttempt] = useState(0);
   const roomRef = useRef<Room | null>(null);
@@ -92,6 +94,9 @@ export function useGameRoom(roomId: string) {
           setChat((list) =>
             list.some(({ id }) => id === message.id) ? list : [...list, message].slice(-60),
           ),
+        );
+        room.onMessage(SERVER_MESSAGES.prank, (prank: PrankEvent) =>
+          setPranks((list) => [...list, prank].slice(-12)),
         );
         room.onMessage(SERVER_MESSAGES.error, ({ code }: { code: RoomNotice["code"] }) =>
           setNotice({ id: ++noticeId, code }),
@@ -143,5 +148,5 @@ export function useGameRoom(roomId: string) {
     setAttempt((value) => value + 1);
   }, []);
 
-  return { snapshot, status, chat, notice, send, leave, reconnect };
+  return { snapshot, status, chat, pranks, notice, send, leave, reconnect };
 }

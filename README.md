@@ -1,7 +1,7 @@
 # Góc Chơi (game_hub)
 
-Web chơi game nhiều người: **caro**, **cờ vua**, **cờ tướng**, **bida 8 bi** (2 người), **cờ cá ngựa** và
-**tiến lên miền Nam** (2–4 người).
+Web chơi game nhiều người: **caro**, **cờ vua**, **cờ tướng**, **bida 8 bi** (2 người), **cờ cá ngựa**,
+**tiến lên miền Nam** (2–4 người) và **ma sói** (5–12 người).
 Chơi với người, với máy ba mức, hoặc trộn cả hai trong một phòng. Khách vào chơi không cần tài
 khoản; ván giữa các tài khoản đã đăng nhập thì tính điểm xếp hạng.
 
@@ -121,6 +121,15 @@ môn chỉ viết `position.ts` (sinh nước đi, chấm điểm). Sửa luật
 Bida: server tính cú đánh, trình duyệt chạy lại cùng `billiards/physics.ts` để chiếu. File đó chỉ được dùng
 `+ - * /` và `Math.sqrt`, không thì hai bên lệch nhau. Game có nước đi cần thời gian chiếu thì khai báo
 `settleMs`; phòng sẽ chờ hết quãng đó mới tính giờ lượt sau và báo kết quả.
+
+Ma sói: cả bàn cùng làm một lúc nên game khai báo `phase` và `endPhase` thay cho lượt; phòng tự chạy đồng hồ
+từng chặng. Kịch bản, số sói theo số người và thời gian mỗi chặng nằm ở `werewolf/logic.ts`. Mọi thứ gửi
+xuống trình duyệt phải qua `viewWerewolf`, máy cũng chỉ đọc cái đó, nên không ai thấy vai của người khác.
+`chatRule` quyết định ai nghe được ai: đêm chỉ sói nói với nhau, người chết chỉ nói với người chết.
+
+**Ném đồ, làm mặt**: có ở mọi game (`prank-bar.tsx`, `prank-layer.tsx`), server chỉ chuyển tiếp và giới hạn
+số lần. Bàn chơi mới muốn đồ bay trúng chỗ nào thì đặt `data-seat-anchor={ghế}` ở đó. Thêm món: `THROWABLES`
+hoặc `FACES` trong `src/games/protocol.ts`, rồi TypeScript chỉ ra những chỗ còn thiếu.
 
 **Link mời**: gửi link phòng qua Zalo, Messenger… thì hiện ảnh kèm tên chủ phòng (`opengraph-image.tsx`
 ở từng trang, vẽ bằng `components/games/share-image.tsx`). Cần đặt `APP_URL` đúng tên miền thật, nếu không

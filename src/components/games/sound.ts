@@ -2,10 +2,25 @@
 
 import { useSyncExternalStore } from "react";
 
-type Sound = "place" | "roll" | "kick" | "turn" | "win" | "lose" | "ball" | "rail" | "pocket";
+type Note =
+  "place" | "roll" | "kick" | "turn" | "win" | "lose" | "ball" | "rail" | "pocket" | "pop";
+type Effect =
+  | "howl"
+  | "growl"
+  | "bite"
+  | "bubble"
+  | "fire"
+  | "gun"
+  | "bell"
+  | "whoosh"
+  | "splat"
+  | "thud"
+  | "kiss"
+  | "raspberry";
+type Sound = Note | Effect;
 
 /** [tần số Hz, bắt đầu s, dài s] — tổng hợp bằng WebAudio, không cần tệp âm thanh. */
-const NOTES: Record<Sound, [number, number, number][]> = {
+const NOTES: Record<Note, [number, number, number][]> = {
   place: [[320, 0, 0.06]],
   roll: [
     [210, 0, 0.04],
@@ -15,6 +30,10 @@ const NOTES: Record<Sound, [number, number, number][]> = {
   kick: [
     [240, 0, 0.08],
     [120, 0.08, 0.16],
+  ],
+  pop: [
+    [420, 0, 0.05],
+    [840, 0.04, 0.09],
   ],
   ball: [[1500, 0, 0.03]],
   rail: [[170, 0, 0.06]],
@@ -35,6 +54,248 @@ const NOTES: Record<Sound, [number, number, number][]> = {
   lose: [
     [330, 0, 0.18],
     [247, 0.18, 0.3],
+  ],
+};
+
+/** Một lớp tiếng: âm trượt cao độ (`wave`) hoặc tiếng xì xào qua bộ lọc (`noise`). */
+type Layer = {
+  source: OscillatorType | "noise";
+  /** [giây, Hz] — với tiếng xì xào là tần số bộ lọc. */
+  pitch: [number, number][];
+  /** [giây, độ to 0..1]; điểm cuối là lúc tắt. */
+  loudness: [number, number][];
+  /** Rung cao độ: số lần mỗi giây và biên độ Hz. */
+  vibrato?: [number, number];
+};
+
+const EFFECTS: Record<Effect, Layer[]> = {
+  howl: [
+    {
+      source: "triangle",
+      pitch: [
+        [0, 260],
+        [0.5, 560],
+        [1.6, 600],
+        [2.8, 330],
+      ],
+      loudness: [
+        [0, 0],
+        [0.4, 0.2],
+        [1.7, 0.18],
+        [2.8, 0],
+      ],
+      vibrato: [5.5, 9],
+    },
+    {
+      source: "sine",
+      pitch: [
+        [0.5, 330],
+        [1.1, 700],
+        [2.2, 740],
+        [3.4, 420],
+      ],
+      loudness: [
+        [0.5, 0],
+        [1, 0.09],
+        [2.3, 0.08],
+        [3.4, 0],
+      ],
+      vibrato: [5, 12],
+    },
+  ],
+  growl: [
+    {
+      source: "sawtooth",
+      pitch: [
+        [0, 70],
+        [0.8, 95],
+        [1.2, 60],
+      ],
+      loudness: [
+        [0, 0],
+        [0.3, 0.13],
+        [1.2, 0],
+      ],
+      vibrato: [26, 22],
+    },
+  ],
+  bite: [
+    {
+      source: "noise",
+      pitch: [
+        [0, 2600],
+        [0.12, 500],
+      ],
+      loudness: [
+        [0, 0.7],
+        [0.14, 0],
+      ],
+    },
+    {
+      source: "noise",
+      pitch: [
+        [0.2, 1900],
+        [0.4, 300],
+      ],
+      loudness: [
+        [0.2, 0],
+        [0.21, 0.6],
+        [0.42, 0],
+      ],
+    },
+    {
+      source: "sawtooth",
+      pitch: [
+        [0, 160],
+        [0.35, 45],
+      ],
+      loudness: [
+        [0, 0.2],
+        [0.4, 0],
+      ],
+    },
+  ],
+  bubble: [0, 0.16, 0.3, 0.5].map((start, index) => ({
+    source: "sine" as const,
+    pitch: [
+      [start, 220 + index * 60],
+      [start + 0.12, 620 + index * 80],
+    ],
+    loudness: [
+      [start, 0.14],
+      [start + 0.13, 0],
+    ],
+  })),
+  fire: [
+    {
+      source: "noise",
+      pitch: [
+        [0, 300],
+        [0.8, 1100],
+        [2.6, 400],
+      ],
+      loudness: [
+        [0, 0],
+        [0.5, 0.35],
+        [1.8, 0.25],
+        [2.6, 0],
+      ],
+      vibrato: [13, 260],
+    },
+  ],
+  gun: [
+    {
+      source: "noise",
+      pitch: [
+        [0, 4000],
+        [0.5, 200],
+      ],
+      loudness: [
+        [0, 1],
+        [0.08, 0.35],
+        [0.6, 0],
+      ],
+    },
+  ],
+  bell: [660, 1320, 1980].map((frequency, index) => ({
+    source: "sine" as const,
+    pitch: [[0, frequency]],
+    loudness: [
+      [0, 0.12 / (index + 1)],
+      [1.1 - index * 0.3, 0],
+    ],
+  })),
+  whoosh: [
+    {
+      source: "noise",
+      pitch: [
+        [0, 400],
+        [0.35, 1800],
+        [0.65, 600],
+      ],
+      loudness: [
+        [0, 0],
+        [0.35, 0.22],
+        [0.65, 0],
+      ],
+    },
+  ],
+  splat: [
+    {
+      source: "noise",
+      pitch: [
+        [0, 1500],
+        [0.22, 200],
+      ],
+      loudness: [
+        [0, 0.8],
+        [0.24, 0],
+      ],
+    },
+    {
+      source: "sine",
+      pitch: [
+        [0, 190],
+        [0.2, 55],
+      ],
+      loudness: [
+        [0, 0.25],
+        [0.22, 0],
+      ],
+    },
+  ],
+  thud: [
+    {
+      source: "sine",
+      pitch: [
+        [0, 180],
+        [0.2, 60],
+      ],
+      loudness: [
+        [0, 0.4],
+        [0.22, 0],
+      ],
+    },
+  ],
+  kiss: [
+    {
+      source: "sine",
+      pitch: [
+        [0, 700],
+        [0.09, 1700],
+      ],
+      loudness: [
+        [0, 0.12],
+        [0.11, 0],
+      ],
+    },
+    {
+      source: "sine",
+      pitch: [
+        [0.2, 900],
+        [0.32, 1500],
+      ],
+      loudness: [
+        [0.2, 0],
+        [0.24, 0.1],
+        [0.4, 0],
+      ],
+    },
+  ],
+  raspberry: [
+    {
+      source: "sawtooth",
+      pitch: [
+        [0, 130],
+        [0.6, 85],
+      ],
+      loudness: [
+        [0, 0.14],
+        [0.5, 0.1],
+        [0.65, 0],
+      ],
+      vibrato: [30, 40],
+    },
   ],
 };
 
@@ -70,6 +331,65 @@ export function useMuted(): boolean {
   );
 }
 
+let noiseBuffer: AudioBuffer | null = null;
+function createNoise(audio: AudioContext): AudioBufferSourceNode {
+  if (!noiseBuffer) {
+    noiseBuffer = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
+    const samples = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+  }
+  const source = audio.createBufferSource();
+  source.buffer = noiseBuffer;
+  source.loop = true;
+  return source;
+}
+
+function follow(param: AudioParam, points: [number, number][], now: number, scale = 1): void {
+  points.forEach(([time, value], index) => {
+    if (index === 0) param.setValueAtTime(value * scale, now + time);
+    else param.linearRampToValueAtTime(value * scale, now + time);
+  });
+}
+
+function playLayer(audio: AudioContext, layer: Layer, volume: number): void {
+  const now = audio.currentTime;
+  const start = now + layer.loudness[0]![0];
+  const end = now + layer.loudness.at(-1)![0];
+  const gain = audio.createGain();
+  gain.gain.value = 0;
+  follow(gain.gain, layer.loudness, now, volume);
+  gain.connect(audio.destination);
+
+  let source: OscillatorNode | AudioBufferSourceNode;
+  let pitch: AudioParam;
+  if (layer.source === "noise") {
+    source = createNoise(audio);
+    const filter = audio.createBiquadFilter();
+    filter.type = "lowpass";
+    pitch = filter.frequency;
+    source.connect(filter).connect(gain);
+  } else {
+    const oscillator = audio.createOscillator();
+    oscillator.type = layer.source;
+    pitch = oscillator.frequency;
+    oscillator.connect(gain);
+    source = oscillator;
+  }
+  follow(pitch, layer.pitch, now);
+  if (layer.vibrato) {
+    const [rate, depth] = layer.vibrato;
+    const wobble = audio.createOscillator();
+    const amount = audio.createGain();
+    wobble.frequency.value = rate;
+    amount.gain.value = depth;
+    wobble.connect(amount).connect(pitch);
+    wobble.start(start);
+    wobble.stop(end);
+  }
+  source.start(start);
+  source.stop(end);
+}
+
 /** `volume`: 0 tới 1. */
 export function playSound(sound: Sound, volume = 1): void {
   if (isMuted()) return;
@@ -78,7 +398,11 @@ export function playSound(sound: Sound, volume = 1): void {
   if (context.state === "suspended") void context.resume();
   if (context.state !== "running") return;
 
-  for (const [frequency, start, length] of NOTES[sound]) {
+  if (sound in EFFECTS) {
+    for (const layer of EFFECTS[sound as Effect]) playLayer(context, layer, volume);
+    return;
+  }
+  for (const [frequency, start, length] of NOTES[sound as Note]) {
     const oscillator = context.createOscillator();
     const gain = context.createGain();
     const at = context.currentTime + start;

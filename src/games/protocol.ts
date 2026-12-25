@@ -1,6 +1,6 @@
 import type { AvatarId } from "@/lib/avatars";
 import type { GameId } from "./catalog";
-import type { BotLevel } from "./types";
+import type { BotLevel, ChatChannel } from "./types";
 
 /** Hợp đồng tin nhắn giữa trình duyệt và game server. */
 
@@ -19,6 +19,8 @@ export type SeatView = {
   /** Hết giờ nhiều lần nên máy đang đánh hộ. */
   away: boolean;
   forfeited: boolean;
+  /** Đã bị loại khỏi ván (chết trong Ma Sói) nhưng ván chưa xong. */
+  out: boolean;
   /** Số ván đã thắng từ lúc mở phòng này. */
   wins: number;
   /** Số ván thắng liền tính tới ván gần nhất; hoà hoặc thua thì về 0. */
@@ -58,7 +60,23 @@ export type RoomSnapshot = {
   result: RoomResult | null;
 };
 
-export type ChatMessage = { id: number; playerId: string; name: string; text: string };
+export type ChatMessage = {
+  id: number;
+  playerId: string;
+  name: string;
+  text: string;
+  channel: ChatChannel;
+};
+
+/** Trêu nhau, có ở mọi game: ném đồ vào một người, hoặc làm mặt. */
+export const THROWABLES = ["tomato", "banana", "egg", "poop", "shoe", "rose"] as const;
+export const FACES = ["tongue", "laugh", "angry", "cry", "shock", "kiss"] as const;
+export type Throwable = (typeof THROWABLES)[number];
+export type Face = (typeof FACES)[number];
+export type Prank = { from: number } & (
+  { type: "throw"; item: Throwable; to: number } | { type: "face"; face: Face }
+);
+export type PrankEvent = Prank & { id: number };
 
 /** Bạn bè thấy nhau ở mức này, không thấy mã phòng. */
 export type PresenceStatus = "offline" | "online" | "playing";
@@ -81,6 +99,9 @@ export type RoomErrorCode =
   | "seatTaken"
   | "gameInProgress"
   | "chatTooFast"
+  | "chatSilent"
+  | "prankTooFast"
+  | "prankFromGrave"
   | "staleMove";
 
 export const CLIENT_MESSAGES = {
@@ -92,9 +113,15 @@ export const CLIENT_MESSAGES = {
   move: "move",
   back: "back",
   chat: "chat",
+  prank: "prank",
 } as const;
 
-export const SERVER_MESSAGES = { room: "room", chat: "chat", error: "error" } as const;
+export const SERVER_MESSAGES = {
+  room: "room",
+  chat: "chat",
+  prank: "prank",
+  error: "error",
+} as const;
 
 export const CHAT_MAX_LENGTH = 200;
 export const ROOM_NAME = "game";

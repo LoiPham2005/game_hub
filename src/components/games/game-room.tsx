@@ -8,12 +8,15 @@ import { useCallback, useEffect, useState } from "react";
 import { InviteFriends } from "@/components/friends/invite-friends";
 import { Button } from "@/components/ui/button";
 import { useDialog } from "@/components/ui/dialog";
+import { GAME_CATALOG } from "@/games/catalog";
 import type { RoomSnapshot } from "@/games/protocol";
 import type { MoveErrorCode } from "@/games/types";
 import { GAME_BOARDS } from "./boards";
 import { ChatBox } from "./chat-box";
 import { GameThumb } from "./game-art";
 import { InviteCard, useCopyLink } from "./invite-card";
+import { PrankBar } from "./prank-bar";
+import { PrankLayer } from "./prank-layer";
 import { SeatList } from "./seat-list";
 import { setMuted, useMuted } from "./sound";
 import { useGameRoom } from "./use-game-room";
@@ -25,13 +28,15 @@ const MOVE_ERRORS: ReadonlySet<string> = new Set<MoveErrorCode>([
   "invalidCombo",
   "mustIncludeLowest",
   "cannotBeat",
+  "sameGuard",
+  "saidEnough",
 ]);
 
 export function GameRoom({ roomId }: { roomId: string }) {
   const t = useTranslations("games");
   const router = useRouter();
   const dialog = useDialog();
-  const { snapshot, status, chat, notice, send, leave, reconnect } = useGameRoom(roomId);
+  const { snapshot, status, chat, pranks, notice, send, leave, reconnect } = useGameRoom(roomId);
 
   const ply = snapshot?.game?.ply;
   const onMove = useCallback((move: unknown) => send("move", { ply, move }), [send, ply]);
@@ -70,7 +75,7 @@ export function GameRoom({ roomId }: { roomId: string }) {
   const me = seat === null ? null : snapshot.seats[seat];
 
   async function exit() {
-    if (playing && me && !me.forfeited) {
+    if (playing && me && !me.forfeited && !me.out) {
       const message = t("room.confirmLeave");
       const confirmLabel = t("room.leave");
       if (!(await dialog.confirm({ message, confirmLabel, destructive: true }))) return;
@@ -127,13 +132,14 @@ export function GameRoom({ roomId }: { roomId: string }) {
         )}
       </div>
 
-      <div className="grid gap-4 lg:gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr]">
-        <div className="min-w-0 max-lg:order-2 lg:row-span-2">
+      <div className="grid gap-4 lg:gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_auto_1fr]">
+        <div className="min-w-0 max-lg:order-2 lg:col-start-1 lg:row-span-3 lg:row-start-1">
           {snapshot.status !== "playing" && <Controls snapshot={snapshot} send={send} />}
           {snapshot.game && <Board snapshot={snapshot} onMove={onMove} />}
         </div>
         <SeatList snapshot={snapshot} send={send} />
-        <div className="panel order-3 self-start lg:col-start-2">
+        <PrankBar snapshot={snapshot} send={send} />
+        <div className="panel order-4 self-start lg:col-start-2">
           <ChatBox
             messages={chat}
             youId={snapshot.you.playerId}
@@ -141,6 +147,7 @@ export function GameRoom({ roomId }: { roomId: string }) {
           />
         </div>
       </div>
+      <PrankLayer pranks={pranks} you={seat} />
     </main>
   );
 }
@@ -249,14 +256,17 @@ function Result({ snapshot }: { snapshot: RoomSnapshot }) {
   const isDraw = places.every((place) => place === 1);
   const winner = names[places.indexOf(1)] ?? "";
   const place = played ? places[seat]! : null;
+  const isParty = GAME_CATALOG[snapshot.gameId].party === true;
 
   const title = isDraw
     ? t("draw")
     : place === 1
       ? t("win")
-      : place !== null && places.length > 2
-        ? t("place", { place })
-        : t("winner", { name: winner });
+      : isParty
+        ? t(place === null ? "ended" : "teamLost")
+        : place !== null && places.length > 2
+          ? t("place", { place })
+          : t("winner", { name: winner });
   const delta = played ? ratingDeltas[seat] : null;
 
   return (
@@ -268,7 +278,12 @@ function Result({ snapshot }: { snapshot: RoomSnapshot }) {
           {t("rating", { delta: format.number(delta, { signDisplay: "exceptZero" }) })}
         </p>
       )}
-      {places.length > 2 && (
+      {isParty && (
+        <p className="mt-1 text-muted">
+          {t("winners", { names: names.filter((_, index) => places[index] === 1).join(", ") })}
+        </p>
+      )}
+      {!isParty && places.length > 2 && (
         <ol className="mt-2 flex flex-wrap justify-center gap-x-5 text-muted">
           {places
             .map((value, index) => ({ value, index }))

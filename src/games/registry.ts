@@ -5,6 +5,7 @@ import { chess } from "./chess/game";
 import { ludo } from "./ludo/game";
 import { tienlen } from "./tienlen/game";
 import type { AnyGame, GameDefinition } from "./types";
+import { werewolf } from "./werewolf/game";
 import { xiangqi } from "./xiangqi/game";
 
 /**
@@ -22,4 +23,5 @@ export const GAME_REGISTRY: Record<GameId, AnyGame> = {
   chess: erase(chess),
   xiangqi: erase(xiangqi),
   billiards: erase(billiards),
+  werewolf: erase(werewolf),
 };

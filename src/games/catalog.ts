@@ -1,5 +1,13 @@
 /** Thông tin game an toàn cho trình duyệt — không kéo theo luật và bot vào bundle. */
-export const GAME_IDS = ["caro", "ludo", "tienlen", "chess", "xiangqi", "billiards"] as const;
+export const GAME_IDS = [
+  "caro",
+  "ludo",
+  "tienlen",
+  "chess",
+  "xiangqi",
+  "billiards",
+  "werewolf",
+] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
 export type GameOptionField = {
@@ -12,6 +20,10 @@ export type GameInfo = {
   id: GameId;
   minPlayers: number;
   maxPlayers: number;
+  /** Số người chọn sẵn ở sảnh và khi ghép nhanh; không ghi thì lấy tối đa. */
+  defaultPlayers?: number;
+  /** Game đông người theo phe: bàn tự vẽ người chơi, kết quả tính theo phe. */
+  party?: boolean;
   minutes: number;
   options: readonly GameOptionField[];
 };
@@ -35,6 +47,15 @@ export const GAME_CATALOG: Record<GameId, GameInfo> = {
   chess: { id: "chess", minPlayers: 2, maxPlayers: 2, minutes: 20, options: [] },
   xiangqi: { id: "xiangqi", minPlayers: 2, maxPlayers: 2, minutes: 20, options: [] },
   billiards: { id: "billiards", minPlayers: 2, maxPlayers: 2, minutes: 10, options: [] },
+  werewolf: {
+    id: "werewolf",
+    minPlayers: 5,
+    maxPlayers: 12,
+    defaultPlayers: 8,
+    party: true,
+    minutes: 15,
+    options: [{ key: "discussSeconds", values: [45, 90, 180], defaultValue: 90 }],
+  },
 };
 
 export const GAMES: readonly GameInfo[] = GAME_IDS.map((id) => GAME_CATALOG[id]);

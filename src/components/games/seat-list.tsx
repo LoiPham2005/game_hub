@@ -7,6 +7,7 @@ import { Avatar } from "@/components/avatar";
 import { FriendButton } from "@/components/friends/friend-button";
 import { Button } from "@/components/ui/button";
 import type { RoomSnapshot, SeatView } from "@/games/protocol";
+import { GAME_CATALOG } from "@/games/catalog";
 import { BOT_LEVELS, type BotLevel } from "@/games/types";
 import { seatColor } from "./boards/types";
 import type { useGameRoom } from "./use-game-room";
@@ -23,6 +24,10 @@ export function SeatList({ snapshot, send }: { snapshot: RoomSnapshot; send: Sen
   const scored = seats.some((seat) => seat && seat.wins > 0);
   const canAddBot = isHost && idle && seats.includes(null);
 
+  // Bàn đông người tự vẽ từng người rồi, liệt kê thêm lần nữa chỉ đẩy bàn xuống dưới.
+  if (!idle && GAME_CATALOG[snapshot.gameId].party) return null;
+
+  const emptySeats = seats.flatMap((seat, index) => (seat ? [] : [index]));
   const statusOf = (seat: SeatView) => {
     if (seat.forfeited) return t("left");
     if (!seat.connected) return t("offline");
@@ -33,7 +38,7 @@ export function SeatList({ snapshot, send }: { snapshot: RoomSnapshot; send: Sen
   };
 
   return (
-    <div className="panel max-lg:p-3">
+    <div className="panel max-lg:p-3 lg:col-start-2">
       <ul className="grid grid-cols-2 gap-1 lg:grid-cols-1">
         {seats.map((seat, index) => {
           const style = { "--seat": seatColor(index) } as CSSProperties;
@@ -46,7 +51,9 @@ export function SeatList({ snapshot, send }: { snapshot: RoomSnapshot; send: Sen
             >
               <div className={`flex min-h-9 items-center gap-2 ${seat ? "" : "flex-wrap"}`}>
                 {seat ? (
-                  <Avatar id={seat.avatar} className="seat-avatar size-8 sm:size-9" />
+                  <span data-seat-anchor={index} className="flex-none">
+                    <Avatar id={seat.avatar} className="seat-avatar size-8 sm:size-9" />
+                  </span>
                 ) : (
                   <span className="seat-dot" aria-hidden="true" />
                 )}
@@ -107,7 +114,7 @@ export function SeatList({ snapshot, send }: { snapshot: RoomSnapshot; send: Sen
         })}
       </ul>
       {canAddBot && (
-        <div className="mt-3 flex items-center gap-2 text-sm">
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
           <label htmlFor="bot-level">{t("addBot")}:</label>
           <select
             id="bot-level"
@@ -121,6 +128,16 @@ export function SeatList({ snapshot, send }: { snapshot: RoomSnapshot; send: Sen
               </option>
             ))}
           </select>
+          {emptySeats.length > 1 && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="ml-auto"
+              onClick={() => emptySeats.forEach((seat) => send("addBot", { seat, level }))}
+            >
+              {t("fillBots")}
+            </Button>
+          )}
         </div>
       )}
     </div>

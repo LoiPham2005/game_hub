@@ -6,8 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CHAT_MAX_LENGTH, type ChatMessage } from "@/games/protocol";
 
-const REACTIONS = ["👏", "😂", "😱", "😭", "🔥"];
-
 export function ChatBox({
   messages,
   youId,
@@ -42,24 +40,13 @@ export function ChatBox({
             <span className={`font-semibold ${message.playerId === youId ? "text-brand" : ""}`}>
               {message.name}:
             </span>{" "}
+            {message.channel !== "all" && (
+              <span className="text-sm text-muted">({t(`channels.${message.channel}`)}) </span>
+            )}
             {message.text}
           </li>
         ))}
       </ul>
-      <div className="mt-2 flex gap-1">
-        {REACTIONS.map((reaction) => (
-          <Button
-            key={reaction}
-            size="icon"
-            variant="ghost"
-            className="text-xl"
-            aria-label={reaction}
-            onClick={() => onSend(reaction)}
-          >
-            {reaction}
-          </Button>
-        ))}
-      </div>
       <form onSubmit={submit} className="mt-2 flex gap-2">
         <Input
           id="chat-text"

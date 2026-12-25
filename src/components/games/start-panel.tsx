@@ -15,7 +15,7 @@ export function StartPanel({ gameId }: { gameId: GameId }) {
   const game = GAME_CATALOG[gameId];
 
   const [level, setLevel] = useState<BotLevel>("medium");
-  const [capacity, setCapacity] = useState(game.maxPlayers);
+  const [capacity, setCapacity] = useState(game.defaultPlayers ?? game.maxPlayers);
   const [visibility, setVisibility] = useState<RoomVisibility>("public");
   const [options, setOptions] = useState<Record<string, string | number>>(() =>
     Object.fromEntries(game.options.map((option) => [option.key, option.defaultValue])),

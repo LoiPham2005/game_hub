@@ -5,7 +5,8 @@
     "tienlen": "Tien len",
     "chess": "Chess",
     "xiangqi": "Chinese chess",
-    "billiards": "8-ball pool"
+    "billiards": "8-ball pool",
+    "werewolf": "Werewolf"
   },
   "taglines": {
     "caro": "Five in a row wins",
@@ -13,7 +14,8 @@
     "tienlen": "Southern rules, first to empty their hand wins",
     "chess": "Checkmate the enemy king to win",
     "xiangqi": "Send chariot, cannon and horse across the river",
-    "billiards": "Clear your balls, then sink the 8"
+    "billiards": "Clear your balls, then sink the 8",
+    "werewolf": "Wolves bite at night, the village hunts them by day"
   },
   "home": {
     "title": "Play with friends, or against the computer",
@@ -75,6 +77,12 @@
       "label": "Horses",
       "2": "2 horses, quick game",
       "4": "4 horses, long game"
+    },
+    "discussSeconds": {
+      "label": "Discussion time",
+      "45": "45 seconds",
+      "90": "90 seconds",
+      "180": "3 minutes"
     }
   },
   "rules": {
@@ -116,6 +124,14 @@
       "3": "Potting the 8 early, or on a foul, loses the game.",
       "4": "Fouls: potting the cue ball, hitting nothing, hitting the wrong ball first, or no ball potted or reaching a cushion after contact. Your opponent then places the cue ball anywhere.",
       "5": "Each shot has 45 seconds."
+    },
+    "werewolf": {
+      "1": "Everyone gets a secret role. Wolves know each other, nobody else does.",
+      "2": "At night the wolves pick someone to bite. The seer checks one player, the guard protects one, and the witch has one healing and one poison potion.",
+      "3": "At sunrise the village learns who died, then talks. Tap a player for quick phrases, or use the chat.",
+      "4": "Vote: whoever gets the most votes is burned. A tie, or more blank votes, spares everyone.",
+      "5": "The village wins when no wolves are left. Wolves win when they match everyone else in number. The jester wins alone if the village burns them.",
+      "6": "The dead see every role and can only chat with each other. At night only wolves can chat, among themselves."
     }
   },
   "friends": {
@@ -199,7 +215,8 @@
     "turnOf": "{name}’s turn",
     "finished": "Game over",
     "seated": "{count} of {total} players",
-    "readyTitle": "Ready to play"
+    "readyTitle": "Ready to play",
+    "fillBots": "Fill with bots"
   },
   "result": {
     "win": "You win!",
@@ -207,13 +224,20 @@
     "place": "You finished in place {place}",
     "winner": "{name} wins",
     "forfeit": "Opponent gave up",
-    "rating": "{delta} points"
+    "rating": "{delta} points",
+    "teamLost": "Your side lost",
+    "ended": "Game over",
+    "winners": "Winners: {names}"
   },
   "chat": {
     "title": "Chat",
     "placeholder": "Say something",
     "send": "Send",
-    "empty": "No messages yet"
+    "empty": "No messages yet",
+    "channels": {
+      "wolves": "pack",
+      "dead": "the dead"
+    }
   },
   "caro": {
     "board": "Caro board",
@@ -317,7 +341,9 @@
     "invalidMove": "That move is not allowed",
     "invalidCombo": "These cards do not form a set",
     "mustIncludeLowest": "The first play must include the lowest card",
-    "cannotBeat": "This set does not beat the table"
+    "cannotBeat": "This set does not beat the table",
+    "sameGuard": "You cannot protect the same player twice in a row",
+    "saidEnough": "No quick phrases left today, use the chat"
   },
   "roomErrors": {
     "notHost": "Only the host can do that",
@@ -326,7 +352,10 @@
     "seatTaken": "That seat is taken",
     "gameInProgress": "The game is in progress",
     "chatTooFast": "You are typing too fast, wait a few seconds",
-    "staleMove": "The turn just changed, try again"
+    "staleMove": "The turn just changed, try again",
+    "chatSilent": "Stay quiet at night",
+    "prankTooFast": "Slow down for a few seconds",
+    "prankFromGrave": "The dead cannot prank anyone"
   },
   "leaderboard": {
     "title": "Leaderboard",
@@ -346,5 +375,173 @@
     "unrated": "Unrated",
     "newer": "Newer",
     "older": "Older"
+  },
+  "werewolf": {
+    "roles": {
+      "wolf": {
+        "name": "Werewolf",
+        "about": "Bite someone with your pack each night. Act like a villager by day."
+      },
+      "seer": {
+        "name": "Seer",
+        "about": "Check one player each night to learn if they are a wolf."
+      },
+      "guard": {
+        "name": "Guard",
+        "about": "Protect one player each night, never the same one twice in a row."
+      },
+      "witch": {
+        "name": "Witch",
+        "about": "One potion heals a bitten player, one poisons. Each works once."
+      },
+      "hunter": {
+        "name": "Hunter",
+        "about": "Shoots one player when dying, unless killed by poison."
+      },
+      "jester": {
+        "name": "Jester",
+        "about": "Wins alone if the village votes to burn them."
+      },
+      "villager": {
+        "name": "Villager",
+        "about": "No special power. Watch, talk and vote to find the wolves."
+      }
+    },
+    "roleCount": "{count, plural, =1 {{role}} other {# × {role}}}",
+    "deck": "Roles in this game",
+    "log": "What happened",
+    "logDay": "Night and day {day}",
+    "logVotes": "Votes: {votes}",
+    "logVote": "{from} chose {to}",
+    "logSkip": "{from} voted blank",
+    "you": "You",
+    "youAre": "You are the {role}",
+    "dead": "dead",
+    "markWolf": "You checked: a wolf",
+    "markGood": "You checked: not a wolf",
+    "phases": {
+      "roles": "Roles",
+      "night": "Night {day}",
+      "witch": "Night {day}, the witch wakes",
+      "dawn": "Sunrise",
+      "discuss": "Discussion",
+      "vote": "Vote",
+      "verdict": "Verdict",
+      "hunter": "Hunter",
+      "shot": "Last shot",
+      "over": "Game over"
+    },
+    "titles": {
+      "night": "Night {day}",
+      "sleep": "The village sleeps. The wolves wake…",
+      "day": "Day {day}",
+      "discuss": "Who is the wolf?"
+    },
+    "news": {
+      "peace": "A quiet night, nobody died",
+      "nobody": "Nobody was burned",
+      "bite": "{name} was bitten by the wolves",
+      "poison": "{name} was poisoned",
+      "vote": "The village burned {name}",
+      "shot": "{name} was shot by the hunter",
+      "role": "Role: {role}"
+    },
+    "ownDeath": {
+      "bite": "The wolves got you",
+      "poison": "You were poisoned",
+      "vote": "The village burned you",
+      "shot": "The hunter shot you"
+    },
+    "winners": {
+      "wolves": "The wolves win",
+      "village": "The village wins",
+      "jester": "The jester wins"
+    },
+    "says": {
+      "suspect": "I suspect {name}",
+      "trust": "I trust {name}",
+      "seenWolf": "I am the seer, {name} is a WOLF",
+      "seenGood": "I am the seer, {name} is not a wolf",
+      "innocent": "I am innocent!"
+    },
+    "hints": {
+      "over": "The game is over and every role is revealed.",
+      "watching": "You are watching this game.",
+      "hunter": "You are dying. Choose someone to shoot.",
+      "hunterWait": "{name} is the hunter and is choosing someone to shoot.",
+      "dawn": "The sun is up. The village checks what happened last night.",
+      "verdict": "The result of the vote.",
+      "shot": "The hunter fired.",
+      "dead": "You are dead. You can see every role and chat only with the dead.",
+      "roles": "Look at your role and keep it secret.",
+      "asleep": "You are asleep. Wait for sunrise.",
+      "done": "Done. Wait for sunrise.",
+      "witchVictim": "The wolves bit {name} tonight. Will you save them?",
+      "witchCalm": "The wolves bit nobody tonight.",
+      "witchNoHeal": "Your healing potion is used, so you cannot see who was bitten.",
+      "wolf": "Tap a player to bite. The 🐾 number shows what your pack is choosing.",
+      "wolfDone": "Chosen. You can still change it until the night ends.",
+      "seer": "Tap a player to check.",
+      "seenWolf": "{name} is a WOLF!",
+      "seenGood": "{name} is not a wolf.",
+      "guard": "Tap a player to protect tonight. You may choose yourself.",
+      "vote": "Tap the player you want to burn.",
+      "voted": "Vote cast. You can still change it until time runs out.",
+      "readyWait": "Waiting for the others to finish talking.",
+      "discuss": "Tap a player to talk about them, or use the chat.",
+      "discussTarget": "What do you want to say about {name}?"
+    },
+    "actions": {
+      "chooseFirst": "Choose a player",
+      "waiting": "Waiting for the others",
+      "understood": "Got it",
+      "see": "Check {name}",
+      "bite": "Bite {name}",
+      "protect": "Protect {name}",
+      "noBite": "Bite nobody",
+      "noProtect": "Protect nobody",
+      "shoot": "Shoot {name}",
+      "noShoot": "Do not shoot",
+      "vote": "Burn {name}",
+      "abstain": "Blank vote",
+      "heal": "Save {name}",
+      "healOn": "Saving {name}, tap to undo",
+      "poisonHint": "To poison someone, tap them in the village.",
+      "poisonUsed": "Your poison is used.",
+      "poison": "Poison {name}",
+      "healAndPoison": "Save, and poison {name}",
+      "healOnly": "Use the healing potion",
+      "noPotion": "Use no potion",
+      "ready": "Done talking, let us vote",
+      "readyCount": "{ready}/{living} players are done",
+      "say": {
+        "suspect": "I suspect them",
+        "trust": "I trust them",
+        "seenWolf": "Checked: a wolf",
+        "seenGood": "Checked: not a wolf",
+        "innocent": "I am innocent"
+      }
+    }
+  },
+  "pranks": {
+    "throw": "Throw something",
+    "face": "Make a face",
+    "chooseTarget": "Throw the {item} at whom?",
+    "items": {
+      "tomato": "tomato",
+      "banana": "banana peel",
+      "egg": "egg",
+      "poop": "poop",
+      "shoe": "shoe",
+      "rose": "rose"
+    },
+    "faces": {
+      "tongue": "Stick out tongue",
+      "laugh": "Laugh",
+      "angry": "Angry",
+      "cry": "Cry",
+      "shock": "Shocked",
+      "kiss": "Blow a kiss"
+    }
   }
 }

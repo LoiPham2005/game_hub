@@ -23,7 +23,9 @@ export function PlayerBar({
         onTurn && "border-brand bg-surface",
       )}
     >
-      {icon}
+      <span data-seat-anchor={seat} className="flex-none">
+        {icon}
+      </span>
       <span className="max-w-[45%] truncate font-semibold">{seatName(snapshot, seat)}</span>
       <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-2 text-sm text-muted">
         {children}
