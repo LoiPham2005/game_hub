@@ -36,6 +36,27 @@ test.describe("Đăng nhập", () => {
     await expect(page.getByRole("heading", { name: "Quản lý người dùng" })).toBeVisible();
   });
 
+  for (const [device, viewport, path] of [
+    ["máy tính", { width: 1280, height: 800 }, "/"],
+    ["điện thoại", { width: 375, height: 812 }, "/profile"],
+  ] as const) {
+    test(`đăng xuất trên ${device} thì về trang chủ và hết phiên`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.goto("/login");
+      await page.getByLabel("Email hoặc tên đăng nhập").fill("user@dev.local");
+      await page.getByLabel("Mật khẩu").fill(DEV_PASSWORD);
+      await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
+      await expect(page).toHaveURL(/:\d+\/$/);
+
+      await page.goto(path);
+      await page.getByRole("button", { name: "Đăng xuất" }).click();
+      await expect(page.getByRole("link", { name: "Đăng nhập" })).toBeVisible();
+      await expect(page).toHaveURL(/:\d+\/$/);
+      await page.goto("/profile");
+      await expect(page).toHaveURL(/\/login/);
+    });
+  }
+
   test("đăng nhập bằng TÊN ĐĂNG NHẬP — cùng một ô nhập", async ({ page }) => {
     // Ô `identifier` nhận cả hai loại; có ký tự `@` thì tra theo email, không
     // thì tra theo username. Không test nhánh này thì việc gộp hai ô làm một

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ChevronRight, History, MonitorSmartphone, Palette, ShieldCheck } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/button";
-import { apiPath } from "@/lib/api/version";
+import { logoutAction } from "@/app/(auth)/actions";
 import { requireUser } from "@/lib/auth";
 import { playerFromUser } from "@/lib/game-player";
 import { ProfileForm } from "./profile-form";
@@ -47,7 +47,7 @@ export default async function ProfilePage() {
           </li>
         ))}
       </ul>
-      <form action={apiPath("/auth/logout")} method="POST" className="mt-4 sm:hidden">
+      <form action={logoutAction} className="mt-4 sm:hidden">
         <Button type="submit" variant="outline" size="lg" className="w-full">
           {tNav("logout")}
         </Button>

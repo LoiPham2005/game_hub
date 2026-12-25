@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Settings, Trophy } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/auth";
-import { apiPath } from "@/lib/api/version";
+import { logoutAction } from "@/app/(auth)/actions";
 import { Avatar } from "@/components/avatar";
 import { Logo } from "@/components/layout/logo";
 import { NavLink } from "@/components/layout/nav-link";
@@ -78,7 +78,7 @@ export async function Header() {
                 <span className="max-w-32 truncate max-sm:hidden">{displayName}</span>
               </Link>
               {/* Màn hẹp: nút đăng xuất nằm ở trang hồ sơ. */}
-              <form action={apiPath("/auth/logout")} method="POST" className="max-sm:hidden">
+              <form action={logoutAction} className="max-sm:hidden">
                 <Button size="sm" variant="outline" type="submit">
                   {t("logout")}
                 </Button>

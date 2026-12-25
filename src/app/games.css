@@ -30,8 +30,57 @@
 .game-shelf {
   display: grid;
   /* Tự chia cột: thêm game thì kệ tự xuống hàng, không phải sửa layout. */
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  align-content: start;
+  gap: 1.25rem;
+}
+
+/* --- Cột bạn bè và phòng ở trang chủ ---------------------------------------- */
+
+.home-side {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 1.25rem;
+}
+.home-side section {
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .home-side {
+    position: sticky;
+    /* Ngay dưới thanh đầu trang. */
+    top: 5.5rem;
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: start;
+  }
+  .home-side ul {
+    /* Hai danh sách dài vẫn cùng nằm trọn trong một màn hình. */
+    max-height: max(11rem, calc(50dvh - 6.5rem));
+    overflow-y: auto;
+    padding-inline: 1rem;
+  }
+}
+@media (max-width: 1023px) {
+  .home-side ul {
+    display: flex;
+    gap: 0.75rem;
+    overflow-x: auto;
+    padding: 1px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    scrollbar-width: none;
+  }
+  .home-side li {
+    flex: 0 0 min(18rem, 84%);
+    min-width: 0;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    background: var(--surface-color);
+  }
 }
 .game-box {
   display: flex;

@@ -19,14 +19,28 @@ export default async function HomePage() {
   const guest = user ? null : await verifyGuest(store.get(GUEST_COOKIE_NAME)?.value);
 
   return (
-    <main className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 sm:pt-12 lg:px-8">
-      <div className="mb-8 grid items-end gap-6 sm:mb-10 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-12">
-        <div>
-          <h1 className="text-4xl leading-[1.1] font-extrabold sm:text-5xl">{t("home.title")}</h1>
-          {!user && <p className="mt-3 text-lg text-muted">{t("home.subtitle")}</p>}
-        </div>
-        {!user && <GuestName initialName={guest?.name ?? ""} />}
+    <main className="mx-auto grid max-w-6xl gap-x-8 gap-y-6 px-4 pt-6 sm:px-6 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr] lg:px-8">
+      <div>
+        <h1 className="text-3xl leading-[1.15] font-extrabold sm:text-4xl">{t("home.title")}</h1>
+        {!user && <p className="mt-2 text-muted sm:text-lg">{t("home.subtitle")}</p>}
       </div>
+
+      {/* Người và phòng đứng cạnh kệ game, cuộn theo màn hình: thêm bao nhiêu game cũng không bị đẩy
+          xuống dưới. Màn hẹp thì nằm trên kệ game, thành hàng vuốt ngang cho đỡ tốn chỗ. */}
+      <aside className="home-side">
+        {user ? (
+          <section>
+            <h2 className="mb-2 text-xl">{t("friends.title")}</h2>
+            <FriendsPanel />
+          </section>
+        ) : (
+          <GuestName initialName={guest?.name ?? ""} />
+        )}
+        <section className="max-lg:has-[[data-empty]]:hidden">
+          <h2 className="mb-2 text-xl">{t("home.openRooms")}</h2>
+          <RoomList />
+        </section>
+      </aside>
 
       <div className="game-shelf">
         {GAMES.map((game) => (
@@ -37,12 +51,10 @@ export default async function HomePage() {
             style={gameStyle(game.id)}
           >
             <GameArt gameId={game.id} className="w-32 flex-none sm:aspect-[4/3] sm:w-full" />
-            <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
-              <h2 className="text-xl font-extrabold sm:text-2xl">{t(`names.${game.id}`)}</h2>
-              <p className="mt-1 mb-3 text-muted max-sm:text-sm sm:mb-4">
-                {t(`taglines.${game.id}`)}
-              </p>
-              <p className="mt-auto flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold">
+            <div className="flex min-w-0 flex-1 flex-col p-4">
+              <h2 className="text-xl font-extrabold">{t(`names.${game.id}`)}</h2>
+              <p className="mt-1 mb-3 text-sm text-muted">{t(`taglines.${game.id}`)}</p>
+              <p className="mt-auto flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold">
                 <span className="flex items-center gap-1.5">
                   <Users className="size-4" aria-hidden="true" />
                   {game.minPlayers === game.maxPlayers
@@ -57,22 +69,6 @@ export default async function HomePage() {
             </div>
           </Link>
         ))}
-      </div>
-
-      <div
-        className={`mt-14 grid items-start gap-10 ${user ? "lg:grid-cols-[minmax(0,1fr)_22rem]" : ""}`}
-      >
-        <section className="min-w-0">
-          <h2 className="mb-4 text-2xl">{t("home.openRooms")}</h2>
-          <RoomList />
-        </section>
-        {/* Màn hẹp: lời mời kết bạn và ai đang online quan trọng hơn phòng của người lạ. */}
-        {user && (
-          <section className="min-w-0 max-lg:order-first">
-            <h2 className="mb-4 text-2xl">{t("friends.title")}</h2>
-            <FriendsPanel />
-          </section>
-        )}
       </div>
     </main>
   );

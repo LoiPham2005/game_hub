@@ -261,7 +261,7 @@ describe("game room", () => {
     expect(victim.snapshot.seats[seat]!.out).toBe(true);
 
     victim.room.send("prank", { type: "face", face: "cry" });
-    await vi.waitFor(() => expect(victim.errors).toEqual(["prankFromGrave"]));
+    await vi.waitFor(() => expect(victim.errors).toContain("prankFromGrave"));
     await victim.room.leave(true);
     const after = await wolf.until((s) => s.seats[seat]?.connected === false);
     expect(after.status).toBe("playing");

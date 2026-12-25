@@ -346,6 +346,12 @@ export async function resetPasswordAction(
   redirect("/login?reset=1");
 }
 
+/** Đăng xuất web: xoá cookie phiên. `POST /auth/logout` là của mobile, chỉ thu hồi token và trả JSON. */
+export async function logoutAction(): Promise<void> {
+  await destroySession();
+  redirect("/");
+}
+
 /**
  * Xác thực địa chỉ email.
  *
