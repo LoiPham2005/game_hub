@@ -5,6 +5,8 @@ import type { BilliardsView } from "@/games/billiards/game";
 import type { TienLenView } from "@/games/tienlen/game";
 import type { BomberView } from "@/games/bomber/game";
 import type { CaroView } from "@/games/caro/game";
+import { GAME_REGISTRY } from "@/games/registry";
+import type { TycoonView } from "@/games/tycoon/logic";
 import type { WerewolfView } from "@/games/werewolf/game";
 import {
   CLOSE_REPLACED,
@@ -299,6 +301,31 @@ describe("game room", () => {
     const done = await host.until((s) => s.status === "finished", 12_000);
     expect(done.result?.places).toHaveLength(2);
     expect(done.game?.view).toMatchObject({ overAt: expect.any(Number) as number });
+  }, 25_000);
+
+  it("keeps the tycoon deck secret, and stops once every human is out", async () => {
+    const { host, guest } = await startGame("tycoon");
+    const { snapshot } = host;
+    expect(snapshot.game!.turnSeat).toBe(0);
+    expect(JSON.stringify([snapshot, guest.snapshot])).not.toContain("deck");
+    guest.move({ type: "roll" });
+    await vi.waitFor(() => expect(guest.errors).toContain("notYourTurn"));
+    host.move({ type: "sell", tiles: [1] });
+    await vi.waitFor(() => expect(host.errors).toContain("invalidMove"));
+
+    host.move({ type: "roll" });
+    const rolled = await guest.until((s) => s.game!.ply > snapshot.game!.ply);
+    const view = rolled.game!.view as TycoonView;
+    expect(view.events[0]).toMatchObject({ type: "roll", seat: 0 });
+    // Người tới lượt có đủ 20 giây tính từ lúc chiếu xong nước vừa rồi.
+    expect(rolled.game!.turnMsLeft).toBeGreaterThan(20_000);
+
+    const out = vi.spyOn(GAME_REGISTRY.tycoon, "isOut").mockReturnValue(true);
+    const mover = [host, guest][rolled.game!.turnSeat!]!;
+    mover.move(view.phase === "buy" ? { type: "skip" } : { type: "roll" });
+    const done = await host.until((s) => s.status === "finished", 15_000);
+    out.mockRestore();
+    expect(done.result?.reason).toBe("finished");
   }, 25_000);
 
   it("keeps a room score by player across rounds, seats and reloads", async () => {

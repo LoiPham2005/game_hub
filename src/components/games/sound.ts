@@ -24,7 +24,12 @@ type Effect =
   | "whistle"
   | "beep"
   | "go"
-  | "pickup";
+  | "pickup"
+  | "coin"
+  | "cash"
+  | "hammer"
+  | "clank"
+  | "step";
 type Sound = Note | Effect;
 
 /** [tần số Hz, bắt đầu s, dài s] — tổng hợp bằng WebAudio, không cần tệp âm thanh. */
@@ -423,6 +428,101 @@ const EFFECTS: Record<Effect, Layer[]> = {
       loudness: [
         [0.14, 0.13],
         [0.26, 0],
+      ],
+    },
+  ],
+  coin: [
+    {
+      source: "sine",
+      pitch: [[0, 1320]],
+      loudness: [
+        [0, 0.1],
+        [0.08, 0],
+      ],
+    },
+    {
+      source: "sine",
+      pitch: [[0.07, 1760]],
+      loudness: [
+        [0.07, 0.1],
+        [0.32, 0],
+      ],
+    },
+  ],
+  cash: [
+    {
+      source: "noise",
+      pitch: [
+        [0, 5000],
+        [0.06, 2500],
+      ],
+      loudness: [
+        [0, 0.22],
+        [0.07, 0],
+      ],
+    },
+    {
+      source: "triangle",
+      pitch: [[0.08, 1568]],
+      loudness: [
+        [0.08, 0.16],
+        [0.5, 0],
+      ],
+    },
+    {
+      source: "triangle",
+      pitch: [[0.08, 2093]],
+      loudness: [
+        [0.08, 0.1],
+        [0.5, 0],
+      ],
+    },
+  ],
+  hammer: [0, 0.18, 0.36].map((start) => ({
+    source: "noise" as const,
+    pitch: [
+      [start, 1700],
+      [start + 0.07, 350],
+    ],
+    loudness: [
+      [start, 0.5],
+      [start + 0.09, 0],
+    ],
+  })),
+  clank: [
+    {
+      source: "square",
+      pitch: [
+        [0, 310],
+        [0.4, 290],
+      ],
+      loudness: [
+        [0, 0.12],
+        [0.45, 0],
+      ],
+    },
+    {
+      source: "noise",
+      pitch: [
+        [0, 3800],
+        [0.3, 700],
+      ],
+      loudness: [
+        [0, 0.5],
+        [0.32, 0],
+      ],
+    },
+  ],
+  step: [
+    {
+      source: "sine",
+      pitch: [
+        [0, 520],
+        [0.05, 380],
+      ],
+      loudness: [
+        [0, 0.12],
+        [0.06, 0],
       ],
     },
   ],

@@ -37,9 +37,12 @@ export function SeatList({ snapshot, send }: { snapshot: RoomSnapshot; send: Sen
     return idle ? t(seat.ready ? "ready" : "notReady") : null;
   };
 
+  // Lúc chờ, mỗi ghế có thêm nút xoá và số ván thắng; điện thoại chia hai cột thì mất tên.
+  const stacked = idle && seats.length <= 4;
+
   return (
     <div className="panel max-lg:p-3 lg:col-start-2">
-      <ul className="grid grid-cols-2 gap-1 lg:grid-cols-1">
+      <ul className={`grid gap-1 lg:grid-cols-1 ${stacked ? "sm:grid-cols-2" : "grid-cols-2"}`}>
         {seats.map((seat, index) => {
           const style = { "--seat": seatColor(index) } as CSSProperties;
           const onTurn = game?.turnSeat === index;
@@ -171,7 +174,7 @@ function Score({ wins, streak }: { wins: number; streak: number }) {
 }
 
 /** Đồng hồ lượt chạy bằng CSS: server gửi số ms còn lại, không phụ thuộc giờ máy khách. */
-function TurnClock({ game }: { game: RoomSnapshot["game"] }) {
+export function TurnClock({ game }: { game: RoomSnapshot["game"] }) {
   if (!game || game.turnMsLeft === null) return <div className="h-1" />;
   return (
     <div className="turn-clock">

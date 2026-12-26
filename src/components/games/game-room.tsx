@@ -92,7 +92,7 @@ export function GameRoom({ roomId }: { roomId: string }) {
   return (
     <main className="mx-auto max-w-6xl px-3 pt-4 sm:px-6 lg:px-8">
       <header className="mb-4 flex items-center gap-2">
-        <GameThumb gameId={snapshot.gameId} className="mr-1 size-11" />
+        <GameThumb gameId={snapshot.gameId} className="mr-1 size-11 max-sm:hidden" />
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-xl font-extrabold">{t(`names.${snapshot.gameId}`)}</h1>
           <p className="text-sm text-muted" aria-live="polite">

@@ -7,7 +7,8 @@
     "xiangqi": "Chinese chess",
     "billiards": "8-ball pool",
     "werewolf": "Werewolf",
-    "bomber": "Bomb Party"
+    "bomber": "Bomb Party",
+    "tycoon": "Tycoon Vietnam"
   },
   "taglines": {
     "caro": "Five in a row wins",
@@ -17,7 +18,8 @@
     "xiangqi": "Send chariot, cannon and horse across the river",
     "billiards": "Clear your balls, then sink the 8",
     "werewolf": "Wolves bite at night, the village hunts them by day",
-    "bomber": "Drop bombs, break crates, be the last one alive"
+    "bomber": "Drop bombs, break crates, be the last one alive",
+    "tycoon": "Buy provinces, build and collect rent"
   },
   "home": {
     "title": "Play with friends, or against the computer",
@@ -148,6 +150,14 @@
       "4": "Items: extra bomb 💣, longer fire 🔥, faster run 👟, kick 🦵 (walk straight into a bomb), and a shield 🛡️ that blocks one hit.",
       "5": "After 2 minutes rocks fall from the outside in and the arena shrinks. Near the end, bombs drop from the sky.",
       "6": "Players who are out drop their items, and can still throw tomatoes at the living."
+    },
+    "tycoon": {
+      "1": "Roll around Vietnam, buy provinces, build and collect rent. If you cannot pay what you owe, you go bankrupt. The last player left wins, or the richest one when the rounds run out.",
+      "2": "Land on an unowned tile to buy it. On someone else's land you pay rent, then you may take it over for twice its value unless it has a hotel.",
+      "3": "At the start of each turn you may build once on your own land. After 3 houses comes a hotel. Own both provinces of a colour and rent is ×1.5.",
+      "4": "A double gives you another roll, but three in a row send you to jail. Leave by paying 50, rolling a double or using a card. Passing Start pays 200.",
+      "5": "Taxes and fines fill the gold pot, and whoever stops on it takes everything. The Lucky tiles hold 18 cards, good and bad.",
+      "6": "Short of money? Sell land to the bank for half its value. The last 5 rounds are a land rush: all rent is doubled."
     }
   },
   "friends": {
@@ -595,6 +605,199 @@
       "speed": "Faster",
       "kick": "Kick bombs",
       "shield": "Shield"
+    }
+  },
+  "tycoon": {
+    "board": "Tycoon board",
+    "round": "Round {round}/{total}",
+    "fever": "Land rush: rent ×2",
+    "feverTag": "Rent ×2",
+    "roll": "Roll the dice",
+    "yourTurn": "Your turn",
+    "yourTurnBuild": "Tap + to build",
+    "setBanner": "{group} complete! Rent ×1.5",
+    "feverBanner": "Land rush! Rent is doubled for the last {count} rounds",
+    "you": "You",
+    "worth": "Worth {amount}",
+    "out": "Bankrupt",
+    "hasPass": "Has a get-out-of-jail card",
+    "bank": "the bank",
+    "pot": "the gold pot",
+    "ownedBy": "Owned by {name}",
+    "price": "Price {amount}, unowned",
+    "station": "Transport hub",
+    "rents": "Rent",
+    "landOnly": "Land",
+    "stationRent": "Rent is 50 with 1 hub, 100 with 2, 200 with 3 and 350 with all 4.",
+    "levels": {
+      "0": "Empty land",
+      "1": "1 house",
+      "2": "2 houses",
+      "3": "3 houses",
+      "4": "Hotel"
+    },
+    "close": "Close",
+    "buy": "Buy {amount}",
+    "skip": "Skip",
+    "left": "You will have {amount} left.",
+    "takeover": "Take over {amount}",
+    "takeoverNote": "Owned by {name}. You will have {amount} left.",
+    "build": "Build a house {amount}",
+    "buildHotel": "Build a hotel {amount}",
+    "buildNote": "One building per turn, before you roll.",
+    "buildLater": "Your land. On your turn you can build here for {amount}.",
+    "alreadyBuilt": "You have already built this turn.",
+    "tooPoor": "You need {amount} to build here.",
+    "maxed": "Your hotel. Nobody can take it over.",
+    "inJail": "You are in jail",
+    "jailNote": "Roll a double to get out. You lose 2 turns at most.",
+    "rollDouble": "Try your luck",
+    "bail": "Pay {amount}",
+    "usePass": "Use your card",
+    "debtTitle": "You are {amount} short",
+    "debtNote": "Pick land to sell to the bank at half price.",
+    "sell": "Sell for {amount} and pay",
+    "stillShort": "Pick more, still {amount} short",
+    "groups": {
+      "north": "Northern mountains",
+      "mekong": "Mekong Delta",
+      "highland": "Central Highlands",
+      "central": "North Central",
+      "capitals": "Old capitals",
+      "resort": "Getaways",
+      "wonder": "Wonders",
+      "metro": "Big cities"
+    },
+    "tiles": {
+      "caoBang": "Cao Bằng",
+      "laoCai": "Lào Cai",
+      "caMau": "Cà Mau",
+      "canTho": "Cần Thơ",
+      "giaLai": "Gia Lai",
+      "dakLak": "Đắk Lắk",
+      "ngheAn": "Nghệ An",
+      "quangTri": "Quảng Trị",
+      "ninhBinh": "Ninh Bình",
+      "hue": "Huế",
+      "lamDong": "Lâm Đồng",
+      "khanhHoa": "Khánh Hoà",
+      "daNang": "Đà Nẵng",
+      "quangNinh": "Quảng Ninh",
+      "haNoi": "Hà Nội",
+      "hoChiMinh": "TP.HCM",
+      "gaHaNoi": "Hanoi Station",
+      "cangHaiPhong": "Hải Phòng",
+      "noiBai": "Nội Bài",
+      "tanSonNhat": "Tân Sơn Nhất",
+      "start": "Start",
+      "jail": "Jail",
+      "festival": "Gold pot",
+      "goToJail": "Go to jail",
+      "chance": "Lucky",
+      "tax": "Tax"
+    },
+    "log": {
+      "roll": "{name} rolled {sum}",
+      "double": "{name} rolled a double, {sum}!",
+      "pay": {
+        "rent": "{from} pays {to} {amount} in rent",
+        "start": "{to} passes Start and gets {amount}",
+        "tax": "{from} pays {amount} tax into the gold pot",
+        "card": "{from} pays {to} {amount}",
+        "bail": "{from} pays {amount} to leave jail",
+        "festival": "{to} wins the gold pot, {amount}!"
+      },
+      "buy": "{name} buys {tile}",
+      "takeover": "{name} takes {tile} from {from}",
+      "build": "{name} builds in {tile}",
+      "hotel": "{name} opens a hotel in {tile}!",
+      "damage": "Flood in {tile}: {name} loses a house",
+      "set": "{name} completes a set!",
+      "card": "{name} opens a lucky envelope",
+      "jail": "{name} goes to jail",
+      "stay": "{name} stays in jail",
+      "freed": {
+        "double": "{name} rolls a double and is free!",
+        "bail": "{name} is free",
+        "pass": "{name} uses a card and is free",
+        "served": "{name} has served their time and moves next turn"
+      },
+      "sell": "{name} sells {count, plural, one {# place} other {# places}} for {amount}",
+      "bankrupt": "{name} is bankrupt!"
+    },
+    "cards": {
+      "lottery": {
+        "title": "Lottery win!",
+        "text": "Collect 200."
+      },
+      "tetBonus": {
+        "title": "Tet bonus",
+        "text": "Your boss is happy. Collect 100."
+      },
+      "scrap": {
+        "title": "Spring cleaning",
+        "text": "Sell your scrap for 50."
+      },
+      "redLight": {
+        "title": "Ran a red light",
+        "text": "Pay a 50 fine into the gold pot."
+      },
+      "phone": {
+        "title": "Phone in the lake",
+        "text": "A new one costs you 100."
+      },
+      "birthday": {
+        "title": "It's your birthday!",
+        "text": "Everyone gives you 40."
+      },
+      "treat": {
+        "title": "Pho for everyone",
+        "text": "Pay each player 40."
+      },
+      "racing": {
+        "title": "Street racing",
+        "text": "Straight to jail."
+      },
+      "pass": {
+        "title": "A friend vouches for you",
+        "text": "Keep this card and use it once to leave jail."
+      },
+      "homeForTet": {
+        "title": "Home for Tet",
+        "text": "Go straight to Start and collect 200."
+      },
+      "toHaNoi": {
+        "title": "Bun cha in Hanoi",
+        "text": "Go to Hà Nội."
+      },
+      "toHoChiMinh": {
+        "title": "Iced coffee in Saigon",
+        "text": "Go to TP.HCM."
+      },
+      "toStation": {
+        "title": "Pack your bag",
+        "text": "Go to the next transport hub."
+      },
+      "storm": {
+        "title": "Storm season",
+        "text": "Repairs cost 25 for each of your buildings."
+      },
+      "backThree": {
+        "title": "Forgot your keys",
+        "text": "Go back 3 tiles."
+      },
+      "sponsor": {
+        "title": "You won the contract",
+        "text": "Build for free on your most expensive land. No land yet? Take 50."
+      },
+      "flood": {
+        "title": "High tide",
+        "text": "Your richest rival loses a building."
+      },
+      "toFestival": {
+        "title": "Festival time",
+        "text": "Go straight to the gold pot and take it all!"
+      }
     }
   }
 }

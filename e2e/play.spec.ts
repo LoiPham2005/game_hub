@@ -91,3 +91,29 @@ test("khách chơi đặt bom với máy: đi, đặt bom, bị loại thì bi�
   await expect(page.locator(".bm-feed")).toContainText("Bạn tự nổ mình", { timeout: 10_000 });
   await expect(page.locator('.bm-hud li[data-you="true"]')).toHaveAttribute("data-alive", "false");
 });
+
+test("khách chơi cờ tỷ phú với máy: đổ xúc xắc, quyết định, tới lượt máy", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/games/tycoon");
+  await page.getByRole("button", { name: "Chơi với máy" }).click();
+
+  await expect(page.getByRole("group", { name: "Bàn Cờ Tỷ Phú" })).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator(".tc-hud li")).toHaveCount(4);
+
+  // Bấm một ô bất kỳ lúc nào cũng xem được giá.
+  await page.getByRole("button", { name: "Hà Nội, Giá 360", exact: false }).click();
+  await expect(page.locator(".tc-card")).toContainText("Đại đô thị");
+  await page.getByRole("button", { name: "Đóng" }).click();
+
+  const mine = page.locator('.tc-hud li[data-turn="true"]').getByText("Bạn", { exact: true });
+  await expect(mine).toBeVisible();
+  // Đổ đôi thì được đi thêm, nên làm tới khi lượt sang máy.
+  await expect(async () => {
+    const choice = page.locator(".tc-actions button").first();
+    const roll = page.locator('.tc-roll[data-ready="true"]');
+    if (await choice.isVisible()) await choice.click({ timeout: 500 });
+    else if (await roll.isVisible()) await roll.click({ timeout: 500 });
+    await expect(mine).toBeHidden({ timeout: 300 });
+  }).toPass({ timeout: 40_000 });
+  await expect(page.locator(".tc-caption")).toContainText(/Tí/, { timeout: 15_000 });
+});

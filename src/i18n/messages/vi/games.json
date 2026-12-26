@@ -7,7 +7,8 @@
     "xiangqi": "Cờ tướng",
     "billiards": "Bida 8 bi",
     "werewolf": "Ma Sói",
-    "bomber": "Đặt Bom"
+    "bomber": "Đặt Bom",
+    "tycoon": "Cờ Tỷ Phú"
   },
   "taglines": {
     "caro": "Năm quân thẳng hàng là thắng",
@@ -17,7 +18,8 @@
     "xiangqi": "Xe, pháo, mã sang sông bắt tướng",
     "billiards": "Dọn hết bi của mình rồi hạ số 8",
     "werewolf": "Đêm sói cắn, ngày cả làng tìm sói",
-    "bomber": "Đặt bom, phá thùng, sống tới cuối cùng"
+    "bomber": "Đặt bom, phá thùng, sống tới cuối cùng",
+    "tycoon": "Mua tỉnh thành, xây nhà, thu tiền thuê"
   },
   "home": {
     "title": "Rủ bạn vào chơi, hoặc đấu với máy",
@@ -148,6 +150,14 @@
       "4": "Đồ nhặt được: thêm bom 💣, lửa dài hơn 🔥, chạy nhanh hơn 👟, đá bom 🦵 (đi thẳng vào quả bom), khiên 🛡️ đỡ một lần trúng lửa.",
       "5": "Sau 2 phút đá rơi từ ngoài vào, sân nhỏ dần. Gần cuối còn có bom từ trời rơi xuống.",
       "6": "Người bị loại đánh rơi đồ ra sân, và vẫn ném cà chua được vào người còn sống."
+    },
+    "tycoon": {
+      "1": "Đổ xúc xắc đi quanh nước Việt Nam, mua tỉnh thành, xây nhà và thu tiền thuê. Ai không trả nổi nợ thì phá sản. Còn một người thì người đó thắng, hết số vòng thì ai nhiều tài sản nhất thắng.",
+      "2": "Tới ô chưa có chủ thì được mua. Tới đất người khác thì trả tiền thuê, sau đó có thể mua lại bằng giá gấp đôi, trừ nơi đã có khách sạn.",
+      "3": "Đầu mỗi lượt được xây một căn trên đất của mình. Xây đủ 3 nhà thì căn sau là khách sạn. Có cả hai tỉnh cùng màu thì tiền thuê ×1,5.",
+      "4": "Đổ đôi được đi thêm, ba lần đôi liền thì vào tù. Ra tù bằng cách nộp 50, đổ ra đôi, hoặc dùng thẻ. Qua Xuất phát được 200.",
+      "5": "Thuế và tiền phạt dồn vào hũ vàng, ai dừng đúng ô Hũ vàng thì lấy hết. Ô Lì xì có 18 lá, lá may lá rủi.",
+      "6": "Thiếu tiền thì bán đất cho ngân hàng với nửa giá. 5 vòng cuối là Sốt đất, mọi tiền thuê gấp đôi."
     }
   },
   "friends": {
@@ -595,6 +605,199 @@
       "speed": "Chạy nhanh hơn",
       "kick": "Đá được bom",
       "shield": "Có khiên"
+    }
+  },
+  "tycoon": {
+    "board": "Bàn Cờ Tỷ Phú",
+    "round": "Vòng {round}/{total}",
+    "fever": "Sốt đất: thuê ×2",
+    "feverTag": "Thuê ×2",
+    "roll": "Đổ xúc xắc",
+    "yourTurn": "Tới lượt bạn",
+    "yourTurnBuild": "Bấm dấu + để xây nhà",
+    "setBanner": "Đủ bộ {group}! Tiền thuê ×1,5",
+    "feverBanner": "Sốt đất! {count} vòng cuối tiền thuê gấp đôi",
+    "you": "Bạn",
+    "worth": "Tài sản {amount}",
+    "out": "Phá sản",
+    "hasPass": "Có thẻ ra tù",
+    "bank": "Ngân hàng",
+    "pot": "hũ vàng",
+    "ownedBy": "Đất của {name}",
+    "price": "Giá {amount}, chưa ai mua",
+    "station": "Bến giao thông",
+    "rents": "Tiền thuê",
+    "landOnly": "Đất",
+    "stationRent": "Có 1 bến thu 50, 2 bến 100, 3 bến 200, đủ 4 bến 350.",
+    "levels": {
+      "0": "Đất trống",
+      "1": "1 nhà",
+      "2": "2 nhà",
+      "3": "3 nhà",
+      "4": "Khách sạn"
+    },
+    "close": "Đóng",
+    "buy": "Mua {amount}",
+    "skip": "Bỏ qua",
+    "left": "Mua xong bạn còn {amount}.",
+    "takeover": "Mua lại {amount}",
+    "takeoverNote": "Đất của {name}. Mua lại xong bạn còn {amount}.",
+    "build": "Xây nhà {amount}",
+    "buildHotel": "Xây khách sạn {amount}",
+    "buildNote": "Mỗi lượt xây được một căn, trước khi đổ xúc xắc.",
+    "buildLater": "Đất của bạn. Tới lượt thì xây thêm được, giá {amount}.",
+    "alreadyBuilt": "Lượt này bạn đã xây rồi.",
+    "tooPoor": "Cần {amount} để xây thêm.",
+    "maxed": "Khách sạn của bạn, không ai mua lại được.",
+    "inJail": "Bạn đang ở tù",
+    "jailNote": "Đổ ra đôi thì được ra. Không thì mất nhiều nhất 2 lượt.",
+    "rollDouble": "Đổ cầu may",
+    "bail": "Nộp {amount}",
+    "usePass": "Dùng thẻ ra tù",
+    "debtTitle": "Còn thiếu {amount}",
+    "debtNote": "Chọn đất bán cho ngân hàng, được nửa giá.",
+    "sell": "Bán {amount} và trả nợ",
+    "stillShort": "Chọn thêm, còn thiếu {amount}",
+    "groups": {
+      "north": "Miền núi phía Bắc",
+      "mekong": "Miền Tây",
+      "highland": "Tây Nguyên",
+      "central": "Bắc Trung Bộ",
+      "capitals": "Cố đô",
+      "resort": "Nghỉ dưỡng",
+      "wonder": "Kỳ quan",
+      "metro": "Đại đô thị"
+    },
+    "tiles": {
+      "caoBang": "Cao Bằng",
+      "laoCai": "Lào Cai",
+      "caMau": "Cà Mau",
+      "canTho": "Cần Thơ",
+      "giaLai": "Gia Lai",
+      "dakLak": "Đắk Lắk",
+      "ngheAn": "Nghệ An",
+      "quangTri": "Quảng Trị",
+      "ninhBinh": "Ninh Bình",
+      "hue": "Huế",
+      "lamDong": "Lâm Đồng",
+      "khanhHoa": "Khánh Hoà",
+      "daNang": "Đà Nẵng",
+      "quangNinh": "Quảng Ninh",
+      "haNoi": "Hà Nội",
+      "hoChiMinh": "TP.HCM",
+      "gaHaNoi": "Ga Hà Nội",
+      "cangHaiPhong": "Hải Phòng",
+      "noiBai": "Nội Bài",
+      "tanSonNhat": "Tân Sơn Nhất",
+      "start": "Xuất phát",
+      "jail": "Nhà tù",
+      "festival": "Hũ vàng",
+      "goToJail": "Vào tù",
+      "chance": "Lì xì",
+      "tax": "Thuế"
+    },
+    "log": {
+      "roll": "{name} đổ được {sum}",
+      "double": "{name} đổ đôi, tổng {sum}!",
+      "pay": {
+        "rent": "{from} trả {to} {amount} tiền thuê",
+        "start": "{to} qua Xuất phát, lĩnh {amount}",
+        "tax": "{from} nộp thuế {amount} vào hũ vàng",
+        "card": "{from} trả {to} {amount}",
+        "bail": "{from} nộp {amount} để ra tù",
+        "festival": "{to} ôm trọn hũ vàng {amount}!"
+      },
+      "buy": "{name} mua {tile}",
+      "takeover": "{name} mua lại {tile} của {from}",
+      "build": "{name} xây nhà ở {tile}",
+      "hotel": "{name} khánh thành khách sạn ở {tile}!",
+      "damage": "{tile} của {name} ngập, mất một căn",
+      "set": "{name} đủ bộ!",
+      "card": "{name} mở lì xì",
+      "jail": "{name} vào tù",
+      "stay": "{name} chưa được ra tù",
+      "freed": {
+        "double": "{name} đổ đôi, được ra tù!",
+        "bail": "{name} ra tù",
+        "pass": "{name} dùng thẻ, ra tù",
+        "served": "{name} mãn hạn, lượt sau đi tiếp"
+      },
+      "sell": "{name} bán {count} chỗ được {amount}",
+      "bankrupt": "{name} phá sản!"
+    },
+    "cards": {
+      "lottery": {
+        "title": "Trúng vé số!",
+        "text": "Lĩnh 200."
+      },
+      "tetBonus": {
+        "title": "Thưởng Tết",
+        "text": "Sếp vui, bạn được 100."
+      },
+      "scrap": {
+        "title": "Dọn nhà bán ve chai",
+        "text": "Được 50."
+      },
+      "redLight": {
+        "title": "Vượt đèn đỏ",
+        "text": "Nộp phạt 50 vào hũ vàng."
+      },
+      "phone": {
+        "title": "Rơi điện thoại xuống Hồ Gươm",
+        "text": "Mua máy mới mất 100."
+      },
+      "birthday": {
+        "title": "Sinh nhật bạn!",
+        "text": "Mỗi người mừng bạn 40."
+      },
+      "treat": {
+        "title": "Khao cả bàn ăn phở",
+        "text": "Trả mỗi người 40."
+      },
+      "racing": {
+        "title": "Bốc đầu xe máy",
+        "text": "Bị mời về đồn, vào tù ngay."
+      },
+      "pass": {
+        "title": "Có người bảo lãnh",
+        "text": "Giữ thẻ này, dùng để ra tù một lần."
+      },
+      "homeForTet": {
+        "title": "Về quê ăn Tết",
+        "text": "Đi thẳng về Xuất phát, lĩnh 200."
+      },
+      "toHaNoi": {
+        "title": "Ra Hà Nội ăn bún chả",
+        "text": "Đi tới Hà Nội."
+      },
+      "toHoChiMinh": {
+        "title": "Vào Sài Gòn uống cà phê sữa đá",
+        "text": "Đi tới TP.HCM."
+      },
+      "toStation": {
+        "title": "Xách ba lô lên và đi",
+        "text": "Đi tới bến giao thông gần nhất."
+      },
+      "storm": {
+        "title": "Bão về",
+        "text": "Sửa mỗi căn nhà của bạn hết 25."
+      },
+      "backThree": {
+        "title": "Để quên chìa khoá",
+        "text": "Lùi lại 3 ô."
+      },
+      "sponsor": {
+        "title": "Trúng thầu",
+        "text": "Xây miễn phí một căn ở đất đắt nhất của bạn. Chưa có đất thì được 50."
+      },
+      "flood": {
+        "title": "Triều cường",
+        "text": "Người giàu nhất trong các đối thủ mất một căn nhà."
+      },
+      "toFestival": {
+        "title": "Đi hội",
+        "text": "Tới thẳng Hũ vàng và lĩnh hết!"
+      }
     }
   }
 }

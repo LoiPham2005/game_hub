@@ -46,8 +46,9 @@ function playSnapshotSound(previous: RoomSnapshot | null, next: RoomSnapshot): v
     return;
   }
   if (previous.game.ply === next.game.ply) return;
-  // Bida phát tiếng theo từng va chạm, Ma Sói theo từng cảnh, bom theo khung hình: bàn chơi tự lo.
-  if (["billiards", "werewolf", "bomber"].includes(next.gameId)) return;
+  // Bida phát tiếng theo từng va chạm, Ma Sói theo từng cảnh, bom theo khung hình, Cờ Tỷ Phú theo
+  // từng việc được chiếu: bàn chơi tự lo.
+  if (["billiards", "werewolf", "bomber", "tycoon"].includes(next.gameId)) return;
   if (next.gameId === "ludo") {
     const before = previous.game.view as LudoView;
     const after = next.game.view as LudoView;

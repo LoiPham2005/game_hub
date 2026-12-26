@@ -595,6 +595,7 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
       if (error instanceof IllegalMoveError) return error.code;
       throw error;
     }
+    if (this.game.stop && !this.humansLeft()) this.gameState = this.game.stop(this.gameState);
     // Lệnh chỉ mới xếp hàng, nhịp sau mới chạy và gửi khung hình mới.
     if (this.game.realtime) return null;
     if (this.game.phase) {
@@ -770,10 +771,13 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
     this.gameState = realtime.tick(this.gameState, cryptoRng);
     if (this.countOut() !== outBefore) {
       changed = true;
-      const humansLeft = this.seats.some((s, index) => s && !s.isBot && !this.isOut(index));
-      if (!humansLeft) this.gameState = realtime.hurry(this.gameState);
+      if (!this.humansLeft()) this.gameState = realtime.hurry(this.gameState);
     }
     if (changed) this.sync();
+  }
+
+  private humansLeft(): boolean {
+    return this.seats.some((seat, index) => seat && !seat.isBot && !this.isOut(index));
   }
 
   private countOut(): number {

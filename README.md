@@ -1,7 +1,7 @@
 # Góc Chơi (game_hub)
 
 Web chơi game nhiều người: **caro**, **cờ vua**, **cờ tướng**, **bida 8 bi** (2 người), **cờ cá ngựa**,
-**tiến lên miền Nam**, **đặt bom** (2–4 người) và **ma sói** (5–12 người).
+**tiến lên miền Nam**, **đặt bom**, **cờ tỷ phú** (2–4 người) và **ma sói** (5–12 người).
 Chơi với người, với máy ba mức, hoặc trộn cả hai trong một phòng. Khách vào chơi không cần tài
 khoản; ván giữa các tài khoản đã đăng nhập thì tính điểm xếp hạng.
 
@@ -131,6 +131,11 @@ xuống trình duyệt phải qua `viewWerewolf`, máy cũng chỉ đọc cái �
 `frame`, chỉ gửi cả phòng khi có người bị loại. `frame` đi thẳng tới bàn chơi qua `live`, không qua state của React.
 Nhân vật của mình đi ngay khi bấm nhờ `bomber/predictor.ts` chạy lại đúng hàm `walk` của server, nên `walk` chỉ được
 dùng số nguyên. Hình trên sân vẽ bằng canvas trong `boards/bomber/`, không có tệp ảnh nào.
+
+Cờ tỷ phú: mỗi nước, `tycoon/logic.ts` ghi lại từng việc vừa xảy ra vào `events` (đổ, đi, trả tiền, mua…); trình
+duyệt chiếu lại lần lượt qua `playback.ts`, còn `timeline.ts` giữ thời gian mỗi việc cho cả hai bên. Thêm loại việc
+mới thì sửa cả `replay()`, `tycoon.test.ts` sẽ so khung cảnh chiếu xong với state. Giá, tiền thuê, vốn và số vòng là
+hằng số đầu `logic.ts`, đã dò cho ván dài 14–17 phút. Bộ bài Lì xì bị giấu ở `viewFor`.
 
 **Ném đồ, làm mặt**: có ở mọi game (`prank-bar.tsx`, `prank-layer.tsx`), server chỉ chuyển tiếp và giới hạn
 số lần. Bàn chơi mới muốn đồ bay trúng chỗ nào thì đặt `data-seat-anchor={ghế}` ở đó. Thêm món: `THROWABLES`

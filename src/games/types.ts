@@ -88,6 +88,8 @@ export interface GameDefinition<State, Move, View, Options> {
   /** Đã bị loại: rời phòng không tính là bỏ cuộc. */
   isOut?(state: State, seat: number): boolean;
   chatRule?(state: State, seat: number | null): ChatRule;
+  /** Game đi lần lượt: người thật bị loại hết thì chốt ván luôn, khỏi ngồi xem máy đánh với nhau. */
+  stop?(state: State): State;
 
   /**
    * Game chạy liên tục: phòng gọi `tick` đều đặn, không có lượt. `applyMove` chỉ xếp lệnh vào hàng

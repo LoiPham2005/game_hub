@@ -25,6 +25,7 @@ export const GAME_LOOKS: Record<GameId, GameLook> = {
   billiards: { color: "#128079", edge: "#0a5a55", ink: "#ffffff", Art: BilliardsArt },
   werewolf: { color: "#2b2a63", edge: "#15153a", ink: "#ffffff", Art: WerewolfArt },
   bomber: { color: "#ff8a3c", edge: "#b8470f", ink: "#2b1206", Art: BomberArt },
+  tycoon: { color: "#1f9e8f", edge: "#0f665c", ink: "#ffffff", Art: TycoonArt },
 };
 
 export function gameStyle(gameId: GameId): CSSProperties {
@@ -413,6 +414,58 @@ function BomberArt() {
       <circle cx="171" cy="203" r="6" fill="#12141f" />
       <circle cx="217" cy="203" r="6" fill="#12141f" />
       <path d="M168 226Q194 250 220 226Z" fill="#ffffff" />
+    </g>
+  );
+}
+
+function TycoonArt() {
+  const tiles = ["#d9589f", "#f2c21f", "#4fbfdc", "#ef7f2a", "#7a4cc2", "#23977a"];
+  return (
+    <g>
+      <circle cx="318" cy="62" r="150" fill="#35b5a4" />
+      <circle cx="318" cy="62" r="92" fill="#ffd34d" />
+      <g transform="translate(-24 206) rotate(-6)">
+        <rect x="-20" y="8" width="520" height="150" fill="#0f665c" />
+        {tiles.map((color, index) => (
+          <g key={color} transform={`translate(${index * 78} 0)`}>
+            <rect width="74" height="140" rx="5" fill="#fff7e2" />
+            <rect width="74" height="24" fill={color} />
+          </g>
+        ))}
+      </g>
+      <g transform="translate(70 92)">
+        <path d="M0 128V34H76V128Z" fill="#fff7e2" />
+        <path d="M54 128V34H76V128Z" fill="#e2d5b4" />
+        <path d="M-14 38 38 -14 90 38Z" fill="#d3302a" />
+        <path d="M24 128V88H48V128ZM12 50H30V68H12ZM42 50H60V68H42Z" fill="#7a4a26" />
+      </g>
+      <g transform="translate(166 26)">
+        <path d="M0 188V44H86V188Z" fill="#ffe9b0" />
+        <path d="M62 188V44H86V188Z" fill="#e8c877" />
+        <path d="M-8 32H94V48H-8Z" fill="#1d57b8" />
+        <path d="M43 -20 50 -3 68 -2 54 9 59 27 43 17 27 27 32 9 18 -2 36 -3Z" fill="#d3302a" />
+        <path
+          d="M12 62H28V80H12ZM38 62H54V80H38ZM12 94H28V112H12ZM38 94H54V112H38ZM12 126H28V144H12ZM38 126H54V144H38Z"
+          fill="#1f9e8f"
+        />
+        <path d="M22 188V158H46V188Z" fill="#7a4a26" />
+      </g>
+      <g>
+        {[0, 1, 2, 3].map((index) => (
+          <g key={index} transform={`translate(306 ${232 - index * 17})`}>
+            <path d="M-38 0V14A38 13 0 0 0 38 14V0Z" fill="#c98412" />
+            <ellipse rx="38" ry="13" fill="#ffd34d" />
+          </g>
+        ))}
+        <ellipse cx="306" cy="181" rx="24" ry="7" fill="none" stroke="#c98412" strokeWidth="4" />
+      </g>
+      <g transform="translate(100 238) rotate(-14)">
+        <rect x="-33" y="-28" width="70" height="70" rx="14" fill="#0f665c" />
+        <rect x="-37" y="-37" width="70" height="70" rx="14" fill="#fffdf6" />
+        {[-20, -2, 16].map((offset) => (
+          <circle key={offset} cx={offset} cy={offset} r="6.500" fill="#d3302a" />
+        ))}
+      </g>
     </g>
   );
 }
