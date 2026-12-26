@@ -17,8 +17,8 @@ const moveSchema: z.ZodType<BilliardsMove> = z.object({
   cue: z.object({ x: z.number(), y: z.number() }).optional(),
 });
 
-/** Thời gian nghỉ sau khi bi cuối cùng dừng. */
-const PAUSE_MS = 500;
+/** Phần thêm ngoài lúc bi lăn: trình duyệt diễn cú thọc cơ, rồi nghỉ một nhịp sau khi bi dừng. */
+const PAUSE_MS = 950;
 
 export type { BilliardsMove };
 export type BilliardsView = BilliardsState;

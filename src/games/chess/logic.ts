@@ -29,6 +29,8 @@ export type ChessState = {
   /** Các thế từ lần ăn quân hoặc đi tốt gần nhất. */
   history: string[];
   lastMove: { from: number; to: number } | null;
+  /** Mọi nước từ đầu ván, gói bằng `encodeMove`; đủ để dựng lại từng thế khi xem lại ván. */
+  moves: number[];
   ending: { reason: ChessEnding; winnerSeat: number | null } | null;
 };
 
@@ -45,6 +47,7 @@ export function createChessState(whiteSeat: number): ChessState {
     quiet: 0,
     history: [],
     lastMove: null,
+    moves: [],
     ending: null,
   };
   return { ...state, history: [positionOf(state).signature()] };
@@ -92,6 +95,7 @@ export function playChessMove(state: ChessState, move: ChessMove): ChessState | 
     quiet: irreversible ? 0 : state.quiet + 1,
     history: [...(irreversible ? [] : state.history), position.signature()],
     lastMove: { from: move.from, to: move.to },
+    moves: [...state.moves, code],
   };
   return { ...next, ending: endingOf(next, position) };
 }
@@ -119,7 +123,10 @@ export function chooseChessMove(
   budgetMs?: number,
 ): ChessMove {
   const seen = new Set(state.history);
-  const code = chooseBoardMove(positionOf(state), seen, level, rng, budgetMs);
+  return decodeChessMove(chooseBoardMove(positionOf(state), seen, level, rng, budgetMs));
+}
+
+export function decodeChessMove(code: number): ChessMove {
   const promotion = PROMOTIONS.find((key) => PROMOTION_KINDS[key] === movePromotion(code));
   return { from: moveFrom(code), to: moveTo(code), ...(promotion ? { promotion } : {}) };
 }

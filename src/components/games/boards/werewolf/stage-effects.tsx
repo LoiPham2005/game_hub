@@ -5,6 +5,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { WerewolfView } from "@/games/werewolf/game";
 import { DEATH_MS, type Death } from "@/games/werewolf/logic";
+import type { Camp, Role } from "@/games/werewolf/roles";
 import { Claws, LeapingWolf, RoleArt, WolfHead } from "../../werewolf-art";
 
 export type Spot = { x: number; y: number };
@@ -33,7 +34,7 @@ export function StageEffects(props: Props) {
       {phase === "night" && (
         <div className="ww-title">
           <strong>{t("titles.night", { day })}</strong>
-          <span>{t("titles.sleep")}</span>
+          <span>{t(view.isRaging ? "titles.rage" : "titles.sleep")}</span>
         </div>
       )}
       {phase === "discuss" && (
@@ -55,6 +56,7 @@ export function StageEffects(props: Props) {
       {phase === "over" && <Ending {...props} />}
       {mine >= 0 &&
         createPortal(<OwnDeath death={news[mine]!} delay={deathDelay(mine)} />, document.body)}
+      <Moment {...props} />
     </>
   );
 }
@@ -91,6 +93,34 @@ function DeathScene({
     return (
       <div className="ww-poison" style={style} aria-hidden="true">
         <span className="skull">☠️</span>
+        <Burst count={8} />
+      </div>
+    );
+  }
+  if (cause === "stab") {
+    return (
+      <div className="ww-stab" style={style} aria-hidden="true">
+        <svg viewBox="0 0 100 100" className="blade">
+          <path d="M8 92 78 14C92 6 96 10 90 24L20 96Z" fill="#eef3f8" />
+          <path d="M8 92 78 14 84 20 20 96Z" fill="#a9b6c6" />
+        </svg>
+        <span className="slit" />
+        <Burst count={8} />
+      </div>
+    );
+  }
+  if (cause === "holy" || cause === "backfire") {
+    return (
+      <div className="ww-holy" style={style} data-cause={cause} aria-hidden="true">
+        <span className="beam" />
+        <Burst count={12} />
+      </div>
+    );
+  }
+  if (cause === "heartbreak") {
+    return (
+      <div className="ww-heartbreak" style={style} aria-hidden="true">
+        <span className="skull">💔</span>
         <Burst count={8} />
       </div>
     );
@@ -142,6 +172,14 @@ function Burst({ count }: { count: number }) {
 function News({ view, nameOf }: Props) {
   const t = useTranslations("games.werewolf");
   const { phase, news, players } = view;
+  if (view.isPardon) {
+    return (
+      <Banner delay="1200ms" last>
+        <RoleArt role="prince" className="size-16 rounded-token-md" />
+        <strong className="text-left">{t("news.pardon", { name: nameOf(view.pardoned!) })}</strong>
+      </Banner>
+    );
+  }
   if (news.length === 0) {
     return (
       <Banner delay="600ms" last>
@@ -171,7 +209,16 @@ function Banner({ delay, last, children }: { delay: string; last: boolean; child
   );
 }
 
-function Ending({ view }: Props) {
+const WINNER_ART: Record<Camp, Role> = {
+  wolves: "wolf",
+  village: "villager",
+  jester: "jester",
+  killer: "killer",
+  piper: "piper",
+  lovers: "cupid",
+};
+
+function Ending({ view, nameOf }: Props) {
   const t = useTranslations("games.werewolf");
   const winner = view.winner!;
   return (
@@ -196,13 +243,46 @@ function Ending({ view }: Props) {
           ))}
       </div>
       <Banner delay="300ms" last>
-        <RoleArt
-          role={winner === "wolves" ? "wolf" : winner === "jester" ? "jester" : "villager"}
-          className="size-20 rounded-token-md"
-        />
-        <strong className="text-xl">{t(`winners.${winner}`)}</strong>
+        <RoleArt role={WINNER_ART[winner]} className="size-20 rounded-token-md" />
+        <span className="min-w-0 text-left">
+          <strong className="!text-xl">{t(`winners.${winner}`)}</strong>
+          <span className="block text-sm">{view.winners.map(nameOf).join(", ")}</span>
+        </span>
       </Banner>
     </>
+  );
+}
+
+const MOMENT_ICONS = { lover: "💘", charmed: "🎶", turned: null, survived: "🩹" } as const;
+
+/** Chuyện vừa xảy ra với riêng mình: phải lòng ai đó, bị mê hoặc, hoá sói, thoát chết. */
+function Moment({ view, nameOf }: Props) {
+  const t = useTranslations("games.werewolf.moments");
+  const { phase, notes, day, news } = view;
+  const note = notes.findLast(
+    ({ type, day: when }) =>
+      when === day &&
+      (type === "lover" ? phase === "night" : phase === "dawn" && type in MOMENT_ICONS),
+  );
+  if (!note || !(note.type in MOMENT_ICONS)) return null;
+  const type = note.type as keyof typeof MOMENT_ICONS;
+  const icon = MOMENT_ICONS[type];
+  // Tin chung của cả làng diễn xong mới tới chuyện riêng.
+  const delay = phase === "dawn" ? `${news.length * DEATH_MS + 500}ms` : "200ms";
+  return createPortal(
+    <div className="ww-moment" data-type={type} style={{ "--at": delay } as CSSProperties}>
+      {icon ? (
+        <span className="icon" aria-hidden="true">
+          {icon}
+        </span>
+      ) : (
+        <svg viewBox="0 0 200 215" className="icon" aria-hidden="true">
+          <WolfHead />
+        </svg>
+      )}
+      <p>{t(type, { name: note.type === "lover" ? nameOf(note.target) : "" })}</p>
+    </div>,
+    document.body,
   );
 }
 

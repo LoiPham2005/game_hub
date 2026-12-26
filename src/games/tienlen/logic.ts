@@ -78,6 +78,16 @@ export function beats(next: Combo, previous: Combo): boolean {
   return previous.kind === "quad" && pairRun >= 4;
 }
 
+/** Tứ quý, đôi thông: bộ chặt được 2 và chặt lẫn nhau. */
+export function isBomb(cards: readonly number[]): boolean {
+  const kind = classify(cards)?.kind;
+  return kind === "quad" || kind === "pairRun";
+}
+
+/** Hàng chặt đè lên lá 2 hoặc lên hàng chặt khác, chứ không phải chặn thường. */
+export const isChop = (next: readonly number[], previous: readonly number[]) =>
+  isBomb(next) && (isBomb(previous) || rankOf(previous[0]!) === RANK_TWO);
+
 export function createTienLenState(playerCount: number, rng: Rng): TienLenState {
   const deck = shuffle(
     Array.from({ length: 52 }, (_, i) => i),

@@ -30,6 +30,16 @@ export function ExampleBoard({
   lúc bàn vừa hiện, chỉ gắn class hoạt cảnh khi số đó đã đổi. Nước có nhiều việc thì theo `tycoon/playback.ts`.
 - Nước đi sai: phòng tự hiện thông báo theo mã lỗi. Tốt hơn nữa là chỉ cho bấm những thứ hợp lệ.
 
+### Đồ dùng chung cho bàn chơi
+
+Đều nằm trong `src/components/games/boards/`, xem trước khi tự viết:
+
+- `board-banner.tsx`: chữ lớn bật giữa bàn ("Chiếu!", "Chặt heo!"). Khối cha phải `position: relative`; đổi `key` để diễn lại.
+- `board-style.tsx`: `useBoardStyle` nhớ kiểu bàn người chơi thích, `StylePicker` là hàng ô màu để đổi.
+- `duel.tsx`: khung cờ hai người có biên bản và xem lại từng nước. State giữ `moves` là dựng lại được cả ván.
+- `colorcards/flight.tsx`: `flyIn` cho lá bài bay từ chỗ người đánh tới chỗ mới.
+- `win-confetti.tsx` (thư mục trên): pháo giấy khi thắng, thêm id vào `CONFETTI_GAMES` trong `game-room.tsx`.
+
 ## Chọn cách vẽ
 
 | Cách             | Dùng khi                                            | Mẫu                           |
@@ -85,8 +95,8 @@ Mỗi việc đáng nhớ cần đủ ba thứ: **thấy** (chuyển động), *
 `NOTES` (nốt đơn) hoặc `EFFECTS` (nhiều lớp). Nút tắt tiếng đã được tôn trọng sẵn; tiếng chạy liên tục như máy xe thì
 xem `createEngineSound`.
 
-Phòng tự phát tiếng đặt quân, tới lượt, thắng, thua. Bàn chơi tự phát tiếng cho nước đi thì thêm id vào danh sách bỏ
-qua trong `playSnapshotSound` (`use-game-room.ts`), nếu không sẽ nghe hai tiếng chồng nhau.
+Phòng chỉ phát tiếng thắng, thua. **Mọi tiếng của nước đi do bàn chơi tự phát**, quên thì game câm. Dùng
+`useCue(key, cue)` (`boards/use-cue.ts`): `cue` chạy mỗi khi `key` đổi và im lúc vừa vào phòng, nên F5 không kêu lại.
 
 ## Tranh bìa
 

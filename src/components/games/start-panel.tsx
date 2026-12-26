@@ -8,6 +8,7 @@ import { GAME_CATALOG, type GameId } from "@/games/catalog";
 import type { RoomMode, RoomVisibility } from "@/games/protocol";
 import { BOT_LEVELS, type BotLevel } from "@/games/types";
 import { requestApi } from "./request-api";
+import { RoleSetup } from "./role-setup";
 
 export function StartPanel({ gameId }: { gameId: GameId }) {
   const t = useTranslations("games");
@@ -63,16 +64,25 @@ export function StartPanel({ gameId }: { gameId: GameId }) {
           items={capacities.map((value) => ({ value, label: String(value) }))}
         />
       )}
-      {game.options.map((option) => (
-        <Choice
-          key={option.key}
-          name={option.key}
-          label={optionLabel(option.key, "label")}
-          value={options[option.key]!}
-          onChange={(value) => setOptions({ ...options, [option.key]: value })}
-          items={option.values.map((value) => ({ value, label: optionLabel(option.key, value) }))}
-        />
-      ))}
+      {game.options.map((option) =>
+        option.key === "roles" ? (
+          <RoleSetup
+            key={option.key}
+            playerCount={capacity}
+            value={String(options.roles)}
+            onChange={(roles) => setOptions({ ...options, roles })}
+          />
+        ) : (
+          <Choice
+            key={option.key}
+            name={option.key}
+            label={optionLabel(option.key, "label")}
+            value={options[option.key]!}
+            onChange={(value) => setOptions({ ...options, [option.key]: value })}
+            items={option.values.map((value) => ({ value, label: optionLabel(option.key, value) }))}
+          />
+        ),
+      )}
       <Choice
         name="level"
         label={t("lobby.level")}

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { Role } from "@/games/werewolf/logic";
+import type { Role } from "@/games/werewolf/roles";
 import { cn } from "@/lib/cn";
 
 /** Tranh Ma Sói. Chỉ dùng component hàm thường, không `<text>`: `WolfHead` còn được vẽ vào ảnh chia sẻ. */
@@ -148,6 +148,99 @@ export const ROLE_LOOKS: Record<Role, { color: string; art: ReactNode }> = {
       </g>
     ),
   },
+  alpha: {
+    color: "#5a0f1c",
+    art: (
+      <>
+        <path d="M-4 120C6 92 30 84 60 84S114 92 124 120Z" fill="#c9a24a" />
+        <path d="M8 120C16 98 36 92 60 92S104 98 112 120Z" fill="#7d1626" />
+        <g transform="translate(3 16) scale(.57)">
+          <WolfHead />
+          <path d="M120 66 146 128" stroke="#e4576b" strokeWidth="7" strokeLinecap="round" />
+        </g>
+        <path d="M34 32 28 6 46 18 60 0 74 18 92 6 86 32C70 26 50 26 34 32Z" fill="#ffd23c" />
+        <path d="M34 32C50 26 70 26 86 32L85 38C70 32 50 32 35 38Z" fill="#d79a1e" />
+        <circle cx="60" cy="22" r="4.500" fill="#d8342c" />
+      </>
+    ),
+  },
+  cub: {
+    color: "#c4703f",
+    art: (
+      <>
+        <path d="M30 122C30 98 44 90 60 90S90 98 90 122Z" fill="#8089a3" />
+        <path d="M46 122C46 104 52 98 60 98S74 104 74 122Z" fill="#dfe4ef" />
+        <Mirror width={120}>
+          <path d="M24 46 18 8 52 24Z" fill="#6d7690" />
+          <path d="M28 36 25 19 42 27Z" fill="#f0a3b3" />
+        </Mirror>
+        <path d="M60 20C88 20 102 38 102 60S84 96 60 96 18 82 18 60 32 20 60 20Z" fill="#8089a3" />
+        <path d="M60 62C76 62 86 70 86 80S74 96 60 96 34 90 34 80 44 62 60 62Z" fill="#dfe4ef" />
+        <Mirror width={120}>
+          <circle cx="40" cy="56" r="12" fill="#fff" />
+          <circle cx="42" cy="57" r="8.500" fill={INK} />
+          <circle cx="45" cy="53" r="3.200" fill="#fff" />
+          <circle cx="29" cy="74" r="5" fill="#f0a3b3" opacity=".8" />
+        </Mirror>
+        <path d="M53 68H67L60 76Z" fill={INK} />
+        <path
+          d="M60 76c0 8-10 8-12 3M60 76c0 8 10 8 12 3"
+          fill="none"
+          stroke={INK}
+          strokeWidth="2.600"
+          strokeLinecap="round"
+        />
+        <path d="M52 83h6l-3 6zM62 83h6l-3 6z" fill="#fffdf6" />
+      </>
+    ),
+  },
+  shadow: {
+    color: "#3a4168",
+    art: (
+      <>
+        <circle cx="60" cy="52" r="46" fill="#525b8c" />
+        <path d="M6 122C8 96 22 84 60 84S112 96 114 122Z" fill="#11142b" />
+        <path
+          d="M60 26C84 26 98 44 98 66 98 92 80 106 60 106S22 92 22 66C22 44 36 26 60 26Z"
+          fill="#1b1f3b"
+        />
+        <Mirror width={120}>
+          <path d="M26 56 18 10 54 32Z" fill="#1b1f3b" />
+          <path d="M32 62 54 70C50 78 36 78 32 62Z" fill="#8ff0ff" />
+          <path d="M44 66l3 8" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+        </Mirror>
+        <path
+          d="M40 88Q60 100 80 88L76 95 70 90 64 98 60 92 56 98 50 90 44 95Z"
+          fill="#8ff0ff"
+          opacity=".85"
+        />
+      </>
+    ),
+  },
+  traitor: {
+    color: "#7a2f5c",
+    art: (
+      <>
+        <Bust shirt="#4a2140" />
+        <Face mouth="M52 70q10 5 17-3" />
+        <path
+          d="M34 50C32 30 44 18 62 18 80 18 88 30 86 50 78 38 66 34 54 36 44 38 38 42 34 50Z"
+          fill="#2e1c2c"
+        />
+        <g transform="translate(56 26) scale(.36)">
+          <path
+            d="M8 100V34C46 34 74 58 76 92 76 118 56 134 42 148 30 156 18 158 8 158Z"
+            fill="#565d7a"
+          />
+          <path d="M44 44 72 8 82 66Z" fill="#3b4057" />
+          <path d="M14 98 62 78C58 104 30 112 14 98Z" fill="#ffd23c" />
+          <circle cx="38" cy="94" r="6" fill={INK} />
+          <path d="M8 134 30 146 20 164 8 150Z" fill="#fffdf6" />
+        </g>
+        <path d="M56 38V84" stroke="#f7e3b0" strokeWidth="2.500" strokeLinecap="round" />
+      </>
+    ),
+  },
   seer: {
     color: "#5b3fa0",
     art: (
@@ -231,6 +324,236 @@ export const ROLE_LOOKS: Record<Role, { color: string; art: ReactNode }> = {
       </>
     ),
   },
+  elder: {
+    color: "#6d7a35",
+    art: (
+      <>
+        <path
+          d="M98 122V44C98 34 112 34 112 44"
+          fill="none"
+          stroke="#7a4520"
+          strokeWidth="6"
+          strokeLinecap="round"
+        />
+        <Bust shirt="#8a6b45" />
+        <Face mouth="M56 71h8" />
+        <path
+          d="M34 54C30 40 36 32 42 30 38 40 40 46 38 56ZM86 54C90 40 84 32 78 30 82 40 80 46 82 56Z"
+          fill="#eef0f4"
+        />
+        <path
+          d="M36 58C42 68 48 64 60 64S78 68 84 58C88 84 78 106 60 112 42 106 32 84 36 58Z"
+          fill="#eef0f4"
+        />
+        <path
+          d="M52 73q8 6 16 0"
+          fill="none"
+          stroke="#a8503f"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+        <Mirror width={120}>
+          <path
+            d="M42 48C46 43 52 43 56 47"
+            fill="none"
+            stroke="#eef0f4"
+            strokeWidth="4.500"
+            strokeLinecap="round"
+          />
+        </Mirror>
+      </>
+    ),
+  },
+  prince: {
+    color: "#3a5fc2",
+    art: (
+      <>
+        <path d="M4 122C8 88 34 82 60 82S112 88 116 122Z" fill="#b3202f" />
+        <Bust shirt="#f4f1e6" />
+        <path d="M20 96C32 86 88 86 100 96L96 108C80 98 40 98 24 108Z" fill="#fffdf6" />
+        <circle cx="60" cy="100" r="6" fill="#ffd23c" />
+        <path
+          d="M34 60C30 34 44 24 60 24S90 34 86 60C82 46 76 40 66 40 54 44 42 42 34 60Z"
+          fill="#e2a83b"
+        />
+        <Face />
+        <path d="M34 34 30 8 46 20 60 2 74 20 90 8 86 34C70 28 50 28 34 34Z" fill="#ffd23c" />
+        <path d="M34 34C50 28 70 28 86 34L85 40C70 34 50 34 35 40Z" fill="#d79a1e" />
+        <circle cx="60" cy="24" r="4" fill="#3fb6e8" />
+        <circle cx="44" cy="27" r="2.800" fill="#d8342c" />
+        <circle cx="76" cy="27" r="2.800" fill="#d8342c" />
+      </>
+    ),
+  },
+  mayor: {
+    color: "#b07a1a",
+    art: (
+      <>
+        <Bust shirt="#2c3350" />
+        <path d="M48 86 60 100 72 86 78 92 60 118 42 92Z" fill="#f4f1e6" />
+        <path d="M22 92 34 88 92 122H70Z" fill="#c4241b" />
+        <circle cx="84" cy="108" r="9" fill="#ffd23c" />
+        <path
+          d="M84 101l2 4.500 5 .5-3.700 3.300 1 4.900-4.300-2.500-4.300 2.500 1-4.900-3.700-3.300 5-.5z"
+          fill="#b3720f"
+        />
+        <Face mouth="M57 74h6" />
+        <path
+          d="M40 68C46 60 56 62 60 67 64 62 74 60 80 68 84 74 74 74 66 71 62 69 58 69 54 71 46 74 36 74 40 68Z"
+          fill="#6b5a4a"
+        />
+        <path d="M22 38C44 30 76 30 98 38 86 46 34 46 22 38Z" fill="#1d2238" />
+        <path d="M36 38 34 2C50-3 70-3 86 2L84 38C68 33 52 33 36 38Z" fill="#2c3350" />
+        <path d="M36 38 35 27C52 22 68 22 85 27L84 38C68 33 52 33 36 38Z" fill="#c4241b" />
+      </>
+    ),
+  },
+  detective: {
+    color: "#7d5a3c",
+    art: (
+      <>
+        <Bust shirt="#b08a5c" />
+        <path d="M34 90 60 108 86 90 92 122H28Z" fill="#8a6640" />
+        <path d="M48 86 60 100 72 86 66 118H54Z" fill="#f4f1e6" />
+        <Face mouth="M54 71h12" />
+        <path d="M34 46C32 24 44 14 60 14S88 24 86 46C70 38 50 38 34 46Z" fill="#9b7448" />
+        <path
+          d="M44 18V40M60 14V38M76 18V40M34 30C50 24 70 24 86 30"
+          fill="none"
+          stroke="#7a5630"
+          strokeWidth="2.500"
+        />
+        <path
+          d="M34 46C50 36 70 36 86 46 98 48 102 52 102 56 80 48 40 48 18 56 18 52 22 48 34 46Z"
+          fill="#7a5630"
+        />
+        <path d="M92 106 104 122" stroke="#4a2f1c" strokeWidth="8" strokeLinecap="round" />
+        <circle cx="80" cy="90" r="19" fill="#c9f1ff" opacity=".85" />
+        <circle cx="80" cy="90" r="19" fill="none" stroke="#e8c15a" strokeWidth="5" />
+        <path
+          d="M70 84c3-5 7-6 11-6"
+          fill="none"
+          stroke="#fff"
+          strokeWidth="4"
+          strokeLinecap="round"
+        />
+      </>
+    ),
+  },
+  cupid: {
+    color: "#d9557f",
+    art: (
+      <>
+        <Mirror width={120}>
+          <path
+            d="M38 96C16 100 2 84 0 58 10 64 16 64 20 62 16 54 16 48 18 42 28 58 42 70 46 88Z"
+            fill="#fff"
+          />
+          <path
+            d="M34 90C22 88 14 78 12 68M36 82C28 76 24 68 24 60"
+            fill="none"
+            stroke="#f3c6d6"
+            strokeWidth="2.500"
+            strokeLinecap="round"
+          />
+        </Mirror>
+        <Bust shirt="#ffe9f0" />
+        <Face />
+        <path
+          d="M34 54C24 48 28 36 36 34 34 24 46 18 52 22 56 14 68 14 72 22 80 18 90 26 86 34 94 38 94 50 86 54 84 44 76 38 60 38S36 44 34 54Z"
+          fill="#f5c84a"
+        />
+        <path d="M22 112 96 92" stroke="#8a4a22" strokeWidth="4" strokeLinecap="round" />
+        <path d="M22 112 10 108 18 118ZM22 112 14 122 28 116Z" fill="#fff" />
+        <path
+          d="M88 96C80 86 88 76 97 84 100 73 113 76 110 87 108 95 100 98 95 104 94 100 92 98 88 96Z"
+          fill="#e0203f"
+        />
+      </>
+    ),
+  },
+  girl: {
+    color: "#e08a2e",
+    art: (
+      <>
+        <Mirror width={120}>
+          <path d="M34 52C14 48 6 66 12 86 18 80 26 80 30 74 34 68 36 60 34 52Z" fill="#7a3f1d" />
+          <circle cx="31" cy="56" r="6" fill="#e0203f" />
+        </Mirror>
+        <Bust shirt="#e0405a" />
+        <Face mouth="M55 72q5 4 10 0" />
+        <path
+          d="M34 54C28 32 44 20 60 20S92 32 86 54C84 42 74 38 60 38S36 42 34 54Z"
+          fill="#8f4d25"
+        />
+        <path d="M60 20V38" stroke="#6b3516" strokeWidth="2.500" />
+        <path
+          d="M30 122C26 100 30 82 40 74L46 48C48 44 53 46 52 50L50 64 56 47C58 43 63 45 62 49L57 66 64 53C66 50 70 52 69 56L60 78C58 90 54 104 54 122Z"
+          fill={SKIN}
+          stroke="#d39a6c"
+          strokeWidth="1.800"
+          strokeLinejoin="round"
+        />
+      </>
+    ),
+  },
+  priest: {
+    color: "#3b86a6",
+    art: (
+      <>
+        <circle cx="60" cy="46" r="40" fill="#ffe9a8" opacity=".45" />
+        <circle cx="60" cy="46" r="40" fill="none" stroke="#ffe27a" strokeWidth="3" />
+        <Bust shirt="#23262f" />
+        <path d="M46 84H74L70 94H50Z" fill="#fffdf6" />
+        <Face mouth="M54 69q6 3 12 0" />
+        <path
+          d="M36 50C32 32 44 24 60 24S88 32 84 50C80 40 74 36 72 34 64 38 56 38 48 34 44 38 40 42 36 50Z"
+          fill="#8d8f98"
+        />
+        <path d="M56 98h8v8h8v7h-8v10h-8v-10h-8v-7h8z" fill="#ffd23c" />
+        <path
+          d="M88 78h12v8c6 4 9 10 9 18 0 9-6 14-15 14s-15-5-15-14c0-8 3-14 9-18z"
+          fill="#e4f8ff"
+        />
+        <path d="M80 100h28c1 11-5 16-14 16s-15-5-14-16z" fill="#56c5ee" />
+        <path d="M87 73h14v7H87z" fill="#a8743f" />
+        <path d="M94 101c4 5 5 7 5 9a5 5 0 0 1-10 0c0-2 1-4 5-9z" fill="#fff" />
+      </>
+    ),
+  },
+  silencer: {
+    color: "#56637d",
+    art: (
+      <>
+        <path d="M14 122C10 66 24 10 60 8S110 66 106 122Z" fill="#2a3346" />
+        <Bust shirt="#38445e" />
+        <Face mouth="M60 70h0" />
+        <path
+          d="M32 62C26 28 44 18 60 18S94 28 88 62C84 42 76 34 60 34S36 42 32 62Z"
+          fill="#46546f"
+        />
+        <path d="M46 70H74" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+        <path
+          d="M49 66v8M55 66v8M61 66v8M67 66v8M72 66v8"
+          stroke={INK}
+          strokeWidth="2.200"
+          strokeLinecap="round"
+        />
+        <path
+          d="M74 122C70 104 72 96 76 90L74 66C74 60 82 60 82 66L84 86C94 88 100 100 100 122Z"
+          fill={SKIN}
+          stroke="#d39a6c"
+          strokeWidth="1.800"
+        />
+        <path
+          d="M20 40l5 9M14 58l9 3M100 40l-5 9M106 58l-9 3"
+          stroke="#b9c6e4"
+          strokeWidth="3.500"
+          strokeLinecap="round"
+        />
+      </>
+    ),
+  },
   jester: {
     color: "#c23b86",
     art: (
@@ -245,6 +568,56 @@ export const ROLE_LOOKS: Record<Role, { color: string; art: ReactNode }> = {
           <circle cx="11" cy="34" r="2" fill={INK} />
         </Mirror>
         <path d="M26 88 40 104 52 88 60 106 68 88 80 104 94 88C84 82 36 82 26 88Z" fill="#fff4e0" />
+      </>
+    ),
+  },
+  killer: {
+    color: "#4a1622",
+    art: (
+      <>
+        <path d="M8 122C6 70 22 8 60 6S114 70 112 122Z" fill="#181119" />
+        <path d="M20 122C22 98 36 90 60 90S98 98 100 122Z" fill="#2b1c28" />
+        <path d="M34 54C34 34 44 26 60 26S86 34 86 54 74 90 60 90 34 74 34 54Z" fill="#f4f1e6" />
+        <Mirror width={120}>
+          <path d="M39 50C45 44 53 48 56 56 49 60 41 58 39 50Z" fill={INK} />
+          <circle cx="49" cy="53" r="2.600" fill="#ff3b30" />
+        </Mirror>
+        <path d="M46 70Q60 84 74 70 68 80 60 80S52 80 46 70Z" fill={INK} />
+        <path d="M66 26 62 40 68 46" fill="none" stroke="#a9a493" strokeWidth="2.200" />
+        <path d="M84 104 110 46C116 56 112 84 96 112Z" fill="#dfe6ee" />
+        <path d="M84 104 110 46 106 60 90 108Z" fill="#fff" />
+        <path d="M80 100 102 110 100 115 78 105Z" fill="#c9a24a" />
+        <path d="M82 108 92 113 86 124H74Z" fill="#5a2f1c" />
+      </>
+    ),
+  },
+  piper: {
+    color: "#1f8a7a",
+    art: (
+      <>
+        <Bust shirt="#c4a12a" />
+        <path d="M60 84C80 84 106 92 108 120H60Z" fill="#8a2f5c" />
+        <Face mouth="M57 71h7" />
+        <path d="M34 60C30 42 36 34 42 34L40 56ZM86 60C90 42 84 34 78 34L80 56Z" fill="#a8481f" />
+        <path d="M30 42C36 18 58 10 92 20 84 26 86 34 90 42 70 34 50 34 30 42Z" fill="#8a2f5c" />
+        <path d="M30 42C50 34 70 34 90 42L88 35C70 28 50 28 32 35Z" fill="#ffd23c" />
+        <path d="M80 26C88 8 104 0 116 2 114 16 102 28 86 32Z" fill="#fff" />
+        <path d="M84 30C92 20 100 12 112 5" fill="none" stroke="#c9d3e6" strokeWidth="2" />
+        <path d="M58 74 104 98 101 104 55 80Z" fill="#7a4520" />
+        <path
+          d="M72 85l1 .5M82 90l1 .5M92 95l1 .5"
+          stroke="#ffe9a8"
+          strokeWidth="4"
+          strokeLinecap="round"
+        />
+        <path d="M66 92C68 84 78 84 80 90L78 100C74 104 66 100 66 92Z" fill={SKIN} />
+        <path
+          d="M16 74V56L30 52V70M16 74a5 4 0 1 1-5-4M30 70a5 4 0 1 1-5-4"
+          fill="none"
+          stroke="#d9fff4"
+          strokeWidth="3.500"
+          strokeLinecap="round"
+        />
       </>
     ),
   },
@@ -281,6 +654,14 @@ export function RoleArt({ role, className }: { role: Role; className?: string })
 function House({ x, y, size, roof }: { x: number; y: number; size: number; roof: string }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${size})`}>
+      <path
+        className="smoke"
+        d="M59 2c-6-8 6-12 0-20s6-12 1-20"
+        fill="none"
+        stroke="#fff"
+        strokeWidth="5"
+        strokeLinecap="round"
+      />
       <path d="M54 6h10v22H54z" fill="#4a3a48" />
       <path d="M4 40H76V90H4Z" fill="#8c6a58" />
       <path d="M4 40H40V90H4Z" fill="#a27c66" />
@@ -374,6 +755,23 @@ export function VillageScene() {
         <Pine x={716} y={150} size={1.3} />
         <Pine x={776} y={128} size={1.55} />
       </g>
+      {/* Mắt trong rừng chớp theo nhịp riêng từng cặp. */}
+      <g className="ww-eyes">
+        {[
+          [62, 236],
+          [196, 246],
+          [318, 238],
+          [468, 244],
+          [596, 240],
+          [744, 232],
+        ].map(([x, y], index) => (
+          <g key={x} transform={`translate(${x} ${y})`}>
+            <g className="eyes" style={{ animationDelay: `${index * -1.7}s` }}>
+              <path d="M-11 0 -2 3C-4 7-9 6-11 0ZM11 0 2 3C4 7 9 6 11 0Z" />
+            </g>
+          </g>
+        ))}
+      </g>
       <House x={116} y={176} size={1.12} roof="#a0432f" />
       <House x={222} y={196} size={0.9} roof="#3f6a8a" />
       <House x={344} y={180} size={1.05} roof="#7b4a86" />
@@ -381,6 +779,21 @@ export function VillageScene() {
       <House x={612} y={178} size={1.1} roof="#3d7a5b" />
       <path className="ww-ground" d="M0 274C200 252 600 252 800 274V600H0Z" />
       <ellipse className="ww-square" cx="400" cy="440" rx="370" ry="150" />
+      <g className="ww-fog">
+        <path d="M-120 300C40 262 160 320 320 292S620 268 920 304V352C700 330 560 366 380 344S60 356-120 340Z" />
+        <path d="M-120 392C80 360 240 410 420 384S720 372 920 396V436C740 420 600 452 420 432S80 444-120 430Z" />
+      </g>
+      <g className="ww-flies">
+        {STARS.slice(0, 14).map(({ x, y }, index) => (
+          <circle
+            key={x}
+            cx={x}
+            cy={310 + y}
+            r="3"
+            style={{ animationDelay: `${index * -0.9}s`, animationDuration: `${5 + (index % 4)}s` }}
+          />
+        ))}
+      </g>
       <ellipse className="ww-firelight" cx="400" cy="400" rx="330" ry="190" fill="url(#ww-glow)" />
     </svg>
   );
@@ -405,6 +818,17 @@ export function Campfire() {
           fill="#ffe27a"
         />
       </g>
+      {[38, 52, 64, 78, 88].map((x, index) => (
+        <circle
+          key={x}
+          className="ember"
+          cx={x}
+          cy="60"
+          r="2.200"
+          fill="#ffc35a"
+          style={{ animationDelay: `${index * -0.55}s` }}
+        />
+      ))}
       <path d="M20 98 96 84l3 10-76 14z" fill="#6b3f22" />
       <path d="M100 98 24 84l-3 10 76 14z" fill="#8a5530" />
     </svg>

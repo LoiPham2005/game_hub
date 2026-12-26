@@ -11,6 +11,13 @@ export const GATE = TRACK_LENGTH - 1;
 export const GOAL = TRACK_LENGTH + 5;
 export const STABLE = -1;
 
+/** Ô đặc biệt ở luật vui: khiên thì không bị đá, sao thì đổ thêm lượt. */
+export type LuckyCell = "shield" | "star";
+export function luckyCell(cell: number): LuckyCell | null {
+  const place = cell % (TRACK_LENGTH / 4);
+  return place === 4 ? "shield" : place === 9 ? "star" : null;
+}
+
 export type LudoStep = {
   seat: number;
   piece: number;
@@ -22,6 +29,8 @@ export type LudoStep = {
 export type LudoState = {
   /** Ghế → góc bàn (0..3, theo chiều kim đồng hồ). Hai người thì ngồi đối diện. */
   corners: number[];
+  /** Luật vui: trên vòng đua có ô khiên và ô sao. */
+  isLucky: boolean;
   pieces: number[][];
   turn: number;
   phase: "roll" | "move";
@@ -35,9 +44,11 @@ export function createLudoState(
   playerCount: number,
   pieceCount: number,
   startSeat: number,
+  isLucky = false,
 ): LudoState {
   return {
     corners: playerCount === 2 ? [0, 2] : Array.from({ length: playerCount }, (_, i) => i),
+    isLucky,
     pieces: Array.from({ length: playerCount }, () =>
       Array.from({ length: pieceCount }, () => STABLE),
     ),
@@ -88,7 +99,10 @@ export function targetOf(
     const cell = trackCell(corner, p);
     if (cell === null ? own.includes(p) : occupantAt(state, cell)) return null;
   }
-  return own.includes(to) ? null : to;
+  if (own.includes(to)) return null;
+  const cell = trackCell(corner, to);
+  const isShielded = state.isLucky && cell !== null && luckyCell(cell) === "shield";
+  return isShielded && occupantAt(state, cell) ? null : to;
 }
 
 export function movablePieces(state: LudoState): number[] {
@@ -104,8 +118,8 @@ export function movablePieces(state: LudoState): number[] {
   });
 }
 
-function endTurn(state: LudoState): LudoState {
-  const again = state.roll?.value === 6;
+function endTurn(state: LudoState, isExtra = false): LudoState {
+  const again = isExtra || state.roll?.value === 6;
   return {
     ...state,
     phase: "roll",
@@ -132,6 +146,7 @@ export function applyStep(state: LudoState, piece: number): LudoState {
   const from = state.pieces[seat]![piece]!;
   const to = targetOf(state, seat, piece, state.roll!.value)!;
   const cell = trackCell(state.corners[seat]!, to);
+  const landsOnStar = state.isLucky && cell !== null && luckyCell(cell) === "star";
   const kicked = cell === null ? null : occupantAt(state, cell);
 
   const pieces = state.pieces.map((row) => [...row]);
@@ -139,7 +154,7 @@ export function applyStep(state: LudoState, piece: number): LudoState {
   pieces[seat]![piece] = to;
 
   const next: LudoState = { ...state, pieces, lastStep: { seat, piece, from, to, kicked } };
-  return hasWon(pieces[seat]!) ? { ...next, winner: seat } : endTurn(next);
+  return hasWon(pieces[seat]!) ? { ...next, winner: seat } : endTurn(next, landsOnStar);
 }
 
 /** Xếp hạng khi có người về đích: người thắng trước, còn lại theo tổng quãng đường. */

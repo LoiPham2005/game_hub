@@ -7,8 +7,8 @@ export type CaroState = {
   cells: number[];
   rule: CaroRule;
   turn: number;
-  moveCount: number;
-  lastMove: number | null;
+  /** Ô của từng nước, theo thứ tự đánh. */
+  moves: number[];
   winner: number | null;
   winLine: number[];
 };
@@ -25,8 +25,7 @@ export function createCaroState(rule: CaroRule, startSeat: number): CaroState {
     cells: Array.from({ length: CELL_COUNT }, () => -1),
     rule,
     turn: startSeat,
-    moveCount: 0,
-    lastMove: null,
+    moves: [],
     winner: null,
     winLine: [],
   };
@@ -78,13 +77,12 @@ export function placeStone(state: CaroState, seat: number, cell: number): CaroSt
     ...state,
     cells,
     turn: 1 - seat,
-    moveCount: state.moveCount + 1,
-    lastMove: cell,
+    moves: [...state.moves, cell],
     winner: winLine ? seat : null,
     winLine: winLine ?? [],
   };
 }
 
 export function isCaroDraw(state: CaroState): boolean {
-  return state.winner === null && state.moveCount >= CELL_COUNT;
+  return state.winner === null && state.moves.length >= CELL_COUNT;
 }

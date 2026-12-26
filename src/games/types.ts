@@ -27,6 +27,8 @@ export type MoveErrorCode =
   | "mustIncludeLowest"
   | "cannotBeat"
   | "sameGuard"
+  | "sameSilence"
+  | "silenced"
   | "saidEnough";
 
 /** Một chặng mà nhiều người cùng làm việc (đêm, bỏ phiếu). */
@@ -65,6 +67,8 @@ export interface GameDefinition<State, Move, View, Options> {
   moveSchema: z.ZodType<Move>;
 
   createState(input: { playerCount: number; options: Options; startSeat: number; rng: Rng }): State;
+  /** Tuỳ chọn không hợp số người đang ngồi: trả mã lỗi để chặn nút bắt đầu. */
+  optionsProblem?(options: Options, playerCount: number): "badDeck" | null;
   /** Ghế đang tới lượt, `null` khi ván đã xong. */
   currentSeat(state: State): number | null;
   /** Ném `IllegalMoveError` nếu trái luật. */

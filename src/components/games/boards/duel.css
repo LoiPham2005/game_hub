@@ -1,0 +1,599 @@
+/* Cờ vua, cờ tướng: bàn, biên bản, kiểu bàn. */
+
+.duel {
+  container-type: inline-size;
+}
+.duel-grid {
+  display: grid;
+  grid-template-columns: minmax(0, var(--board-width));
+  justify-content: center;
+  gap: 0.75rem 1rem;
+}
+.duel[data-game="chess"] {
+  --board-width: min(46rem, calc(100dvh - 16.75rem));
+}
+.duel[data-game="xiangqi"] {
+  --board-width: min(44rem, calc((100dvh - 16.75rem) * 0.91));
+}
+.duel .board-frame {
+  align-content: start;
+}
+.duel-stage {
+  position: relative;
+  border-radius: 14px;
+}
+.duel-stage[data-reviewing="true"] .piece-board {
+  filter: saturate(0.55) brightness(0.93);
+}
+
+/* --- Biên bản ------------------------------------------------------------------------- */
+
+.duel-side {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  min-width: 0;
+}
+.duel-status {
+  min-height: 1.5rem;
+  font-weight: 700;
+  text-align: center;
+}
+.moves {
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--surface-color);
+}
+.moves ol {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 0.15rem;
+  min-width: 0;
+  padding: 0.3rem 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.moves li {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.15rem;
+}
+.moves .empty {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+.moves .number {
+  padding-left: 0.35rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+.moves li button {
+  min-height: 2rem;
+  padding-inline: 0.45rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.moves li button:hover {
+  background: var(--surface-hover);
+}
+.moves li button[aria-current="step"] {
+  background: var(--primary-color);
+  color: var(--on-primary);
+}
+.moves .steps {
+  display: flex;
+  flex: none;
+  border-left: 1px solid var(--border-color);
+}
+.moves .steps button {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-width: 2.5rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+.moves .steps button:hover:enabled {
+  background: var(--surface-hover);
+}
+.moves .steps button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.duel-styles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+}
+/* Điện thoại: hai nút nhảy đầu, cuối nhường chỗ cho biên bản. */
+@container (width < 30rem) {
+  .moves .steps button:is(:first-child, :last-child) {
+    display: none;
+  }
+}
+@container (width >= 45rem) {
+  .duel-grid {
+    grid-template-columns: minmax(0, var(--board-width)) 12.5rem;
+  }
+  .duel-side {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    align-content: stretch;
+    padding-block: 3.25rem;
+  }
+  .moves {
+    flex-direction: column;
+    min-height: 0;
+  }
+  .moves ol {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    align-content: start;
+    overflow: hidden auto;
+    scrollbar-width: thin;
+  }
+  .moves .empty {
+    grid-column: 1 / -1;
+  }
+  .moves .number {
+    min-width: 1.7rem;
+    padding: 0;
+    text-align: right;
+  }
+  .moves .steps {
+    border-top: 1px solid var(--border-color);
+    border-left: 0;
+  }
+}
+/* Điện thoại xoay ngang: bàn cao trọn màn hình, tên và biên bản dồn sang bên. */
+@media (max-height: 31rem) and (orientation: landscape) {
+  .duel[data-game="chess"] {
+    --board-width: calc(100dvh - 1.5rem);
+  }
+  .duel[data-game="xiangqi"] {
+    --board-width: calc((100dvh - 1.5rem) * 0.91);
+  }
+  .duel-grid {
+    grid-template-columns: var(--board-width) minmax(0, 14rem);
+    grid-template-rows: auto 1fr auto;
+  }
+  .duel .board-frame,
+  .duel .board-frame > .contents {
+    display: contents;
+  }
+  .duel-stage {
+    grid-area: 1 / 1 / 4 / 2;
+    align-self: start;
+  }
+  .duel-side {
+    grid-area: 2 / 2;
+    padding-block: 0;
+  }
+}
+
+/* --- Bàn và quân ------------------------------------------------------------------------ */
+
+.piece-board {
+  position: relative;
+  border-radius: 14px;
+  background: var(--frame);
+  box-shadow:
+    inset 0 2px 0 #ffffff40,
+    inset 0 -3px 0 #00000040,
+    0 8px 18px -8px #0008;
+}
+.piece-area {
+  position: relative;
+}
+.piece-grid {
+  position: relative;
+  display: grid;
+}
+.piece-grid button {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: default;
+  touch-action: manipulation;
+}
+.piece-grid button[data-movable="true"] {
+  cursor: grab;
+  /* Kéo quân bằng ngón tay thì trang không được cuộn theo. */
+  touch-action: none;
+}
+.piece-grid button[data-target="true"] {
+  cursor: pointer;
+}
+.piece-grid button:focus-visible {
+  z-index: 2;
+  outline: 3px solid #1a2230;
+  outline-offset: -3px;
+}
+.piece-grid .piece,
+.piece-grid .taken,
+.piece-grid .taken > * {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.piece-grid button:has(.piece[data-arrival="true"], .piece[data-held="true"], .taken) {
+  z-index: 3;
+}
+.piece-grid .piece[data-arrival="true"] {
+  z-index: 3;
+}
+.piece-grid .piece[data-arrival="true"][style] {
+  animation: slide-piece 0.24s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.piece-grid .piece[data-held="true"] {
+  z-index: 9;
+  filter: drop-shadow(0 10px 6px #0006);
+}
+@keyframes slide-piece {
+  from {
+    transform: translate(var(--slide-x), var(--slide-y));
+  }
+  60% {
+    scale: 1.12;
+  }
+}
+/* Đầu ván: quân rơi xuống bàn lần lượt từng cột. */
+.piece-grid[data-opening="true"] .piece {
+  animation: set-piece 0.45s calc(var(--order) * 45ms) cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+@keyframes set-piece {
+  from {
+    opacity: 0;
+    transform: translateY(-2.5rem) scale(1.3);
+  }
+}
+.piece-grid button[data-movable="true"]:hover .piece:not([data-held]) {
+  transform: translateY(-5%);
+}
+/* Ô đến được: chấm tròn, hoặc vòng quanh quân ăn được. */
+.piece-grid button[data-target="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 36%;
+  z-index: 2;
+  border-radius: 50%;
+  background: var(--target, #1f8f4e);
+  box-shadow: 0 0 0 2px #ffffff70;
+  pointer-events: none;
+}
+.piece-grid button[data-target="true"][data-piece]::after {
+  inset: 3%;
+  background: none;
+  border: 4px solid #e23b2e;
+  box-shadow: none;
+  animation: aim 0.8s ease-in-out infinite alternate;
+}
+@keyframes aim {
+  to {
+    transform: scale(0.88);
+  }
+}
+
+/* Quân bị ăn văng khỏi bàn. */
+.piece-grid .taken {
+  z-index: 4;
+}
+.piece-grid .taken .body {
+  animation: knocked-off 0.75s 0.16s cubic-bezier(0.2, 0.6, 0.6, 1) both;
+}
+@keyframes knocked-off {
+  0% {
+    transform: none;
+  }
+  35% {
+    opacity: 1;
+    transform: translate(55%, -130%) rotate(150deg) scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(120%, 60%) rotate(420deg) scale(0.6);
+  }
+}
+.piece-grid .taken .flash {
+  inset: -30%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff8d6 15%, #ffc53d 38%, #ff7a1a00 68%);
+  animation: strike 0.45s 0.16s ease-out both;
+}
+@keyframes strike {
+  from {
+    opacity: 1;
+    transform: scale(0.2);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+/* Vua, tướng: bị chiếu thì run, thua thì đổ. */
+.piece-grid button[data-check="true"] .piece {
+  animation: tremble 0.13s linear 6;
+}
+@keyframes tremble {
+  25% {
+    transform: translateX(-4%) rotate(-3deg);
+  }
+  75% {
+    transform: translateX(4%) rotate(3deg);
+  }
+}
+.piece-grid button[data-mate="true"] .piece {
+  transform: rotate(98deg) translateX(8%);
+  animation: topple 1s 0.35s cubic-bezier(0.5, 0, 0.6, 1.5) backwards;
+}
+@keyframes topple {
+  from {
+    transform: none;
+  }
+}
+
+/* --- Cờ vua ------------------------------------------------------------------------------- */
+
+.chess-board {
+  padding: 2.2%;
+}
+.chess-board .piece-area {
+  box-shadow: 0 0 0 2px #00000045;
+}
+[data-game="chess"]:is([data-skin="wood"], :not([data-skin])),
+.duel[data-game="chess"] .skins [data-skin="wood"] {
+  --light: #f0d8b2;
+  --dark: #b6845a;
+  --frame: linear-gradient(135deg, #8a5a33, #5f3a1e);
+  --swatch: linear-gradient(135deg, #f0d8b2 50%, #b6845a 50%);
+}
+[data-game="chess"][data-skin="violet"],
+.duel[data-game="chess"] .skins [data-skin="violet"] {
+  --light: #f1ebdf;
+  --dark: #9a83c4;
+  --frame: linear-gradient(135deg, #6a4ba3, #43306b);
+  --swatch: linear-gradient(135deg, #f1ebdf 50%, #9a83c4 50%);
+}
+[data-game="chess"][data-skin="jade"],
+.duel[data-game="chess"] .skins [data-skin="jade"] {
+  --light: #edf0dc;
+  --dark: #6f9c62;
+  --frame: linear-gradient(135deg, #3f6b3a, #274a26);
+  --swatch: linear-gradient(135deg, #edf0dc 50%, #6f9c62 50%);
+}
+[data-game="chess"][data-skin="ocean"],
+.duel[data-game="chess"] .skins [data-skin="ocean"] {
+  --light: #e2edf4;
+  --dark: #6594b8;
+  --frame: linear-gradient(135deg, #2f5f83, #1c3f5b);
+  --swatch: linear-gradient(135deg, #e2edf4 50%, #6594b8 50%);
+}
+[data-game="chess"][data-skin="night"],
+.duel[data-game="chess"] .skins [data-skin="night"] {
+  --light: #a3a9c4;
+  --dark: #565c7d;
+  --frame: linear-gradient(135deg, #343a57, #191c2e);
+  --swatch: linear-gradient(135deg, #a3a9c4 50%, #565c7d 50%);
+}
+.chess-board .light {
+  background: linear-gradient(var(--mark, transparent) 0 0), var(--light);
+}
+.chess-board .dark {
+  background: linear-gradient(var(--mark, transparent) 0 0), var(--dark);
+}
+.chess-board button[data-last="true"] {
+  --mark: #ffd62ea6;
+}
+.chess-board button[aria-pressed="true"] {
+  --mark: #6fd14ab8;
+}
+.chess-board button[data-check="true"] {
+  background-image: radial-gradient(circle, #ff2b1c 25%, #ff2b1c80 60%, #ff2b1c20);
+}
+.chess-board .piece,
+.chess-board .taken .body {
+  padding: 4%;
+}
+.chess-board .piece svg {
+  filter: drop-shadow(0 2px 1px #0005);
+}
+.white-lit {
+  stop-color: #fff;
+}
+.white-dim {
+  stop-color: #dccfb4;
+}
+.black-lit {
+  stop-color: #5d5270;
+}
+.black-dim {
+  stop-color: #1b1626;
+}
+.chess-board [data-side="white"] {
+  fill: url("#chess-white");
+}
+.chess-board [data-side="black"] {
+  fill: url("#chess-black");
+}
+.coordinates span {
+  position: absolute;
+  z-index: 2;
+  padding: 0 0.2rem 0.05rem;
+  color: #00000085;
+  font-size: clamp(0.5rem, 1.6cqi, 0.72rem);
+  font-weight: 800;
+  line-height: 1.2;
+  pointer-events: none;
+}
+.promotion {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: #0007;
+}
+
+/* --- Cờ tướng ------------------------------------------------------------------------------- */
+
+.xiangqi-board {
+  padding: 2%;
+}
+.xiangqi-board .piece-area {
+  border-radius: 5px;
+  background: var(--table);
+  color: var(--line);
+  box-shadow:
+    0 0 0 2px #00000045,
+    inset 0 0 30px #0000002e;
+}
+[data-game="xiangqi"][data-skin="wood"],
+.duel[data-game="xiangqi"] .skins [data-skin="wood"] {
+  --table:
+    repeating-linear-gradient(
+      92deg,
+      #a5631c12 0 2px,
+      #fff0 2px 9px,
+      #a5631c0d 9px 11px,
+      #fff0 11px 23px
+    ),
+    linear-gradient(160deg, #f3cd8c, #e2ae65);
+  --line: #6b3d16;
+  --frame: linear-gradient(135deg, #8a4a22, #552a10);
+  --face: #fdf0cf;
+  --rim: #d9a860;
+  --edge: #8a4a19;
+  --swatch: linear-gradient(135deg, #f3cd8c 50%, #8a4a22 50%);
+}
+[data-game="xiangqi"][data-skin="jade"],
+.duel[data-game="xiangqi"] .skins [data-skin="jade"] {
+  --table: linear-gradient(160deg, #cfe6d2, #9dc6a8);
+  --line: #24563c;
+  --frame: linear-gradient(135deg, #2f7a58, #174833);
+  --face: #fbfdf3;
+  --rim: #a9d0b4;
+  --edge: #2f7a58;
+  --swatch: linear-gradient(135deg, #cfe6d2 50%, #2f7a58 50%);
+}
+[data-game="xiangqi"][data-skin="night"],
+.duel[data-game="xiangqi"] .skins [data-skin="night"] {
+  --table: linear-gradient(160deg, #3a4163, #272c47);
+  --line: #c9b277;
+  --frame: linear-gradient(135deg, #8d7335, #55431a);
+  --face: #f4ead0;
+  --rim: #c9b277;
+  --edge: #14172a;
+  --target: #4fd08a;
+  --swatch: linear-gradient(135deg, #3a4163 50%, #c9b277 50%);
+}
+.river text {
+  font-family: "Kaiti SC", "STKaiti", "KaiTi", "Noto Serif CJK SC", "Songti SC", serif;
+  opacity: 0.55;
+}
+.xiangqi-board .piece,
+.xiangqi-board .taken .body {
+  container-type: inline-size;
+  padding: 4%;
+}
+/* `block`: thẻ `span` nội dòng không nhận kích thước, chữ `cqi` bên trong sẽ phình theo cả màn hình. */
+.xiangqi-icon {
+  display: block;
+  container-type: inline-size;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+}
+.xiangqi-icon.taken-icon {
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-left: -0.35rem;
+}
+.disc {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #fff 0, var(--face) 45%, var(--rim) 100%);
+  color: #1e2a26;
+  box-shadow:
+    0 0 0 1px var(--edge),
+    0 3cqi 0 var(--edge),
+    0 7cqi 7cqi #0006;
+  font-family: "Kaiti SC", "STKaiti", "KaiTi", "Noto Serif CJK SC", "Songti SC", serif;
+  font-size: 56cqi;
+  font-weight: 700;
+  line-height: 1;
+}
+/* Vòng khắc quanh chữ. */
+.disc::before {
+  content: "";
+  position: absolute;
+  inset: 8%;
+  border: max(1px, 3cqi) solid currentColor;
+  border-radius: 50%;
+  opacity: 0.75;
+}
+.disc .han {
+  text-shadow: 0 1px 0 #fff9;
+}
+.disc .picture {
+  display: none;
+  width: 58%;
+  height: 58%;
+}
+[data-pieces="picture"] .disc .han {
+  display: none;
+}
+[data-pieces="picture"] .disc .picture {
+  display: block;
+}
+.disc[data-side="red"] {
+  color: #c4170f;
+}
+.xiangqi-board button[data-last="true"]::before {
+  content: "";
+  position: absolute;
+  inset: -2%;
+  border: 3px solid #2f6fe0;
+  border-radius: 50%;
+}
+.xiangqi-board button[data-last="true"]:not([data-piece])::before {
+  inset: 26%;
+  border-style: dashed;
+}
+.xiangqi-board button[aria-pressed="true"] .disc {
+  background: radial-gradient(circle at 35% 28%, #fff, #c9f2b4 45%, #79bd58);
+  translate: 0 -8%;
+}
+.xiangqi-board button[data-check="true"] .disc {
+  background: radial-gradient(circle at 35% 28%, #fff, #ffc2b6 45%, #f0604d);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .piece-grid * {
+    animation: none !important;
+  }
+  .piece-grid .taken {
+    display: none;
+  }
+}

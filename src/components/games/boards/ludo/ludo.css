@@ -1,0 +1,273 @@
+/* Cá ngựa: bàn có chuồng, hàng rào, ngựa chạy và xúc xắc lăn thật. */
+
+.ludo {
+  container-type: inline-size;
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+}
+.ludo-stage {
+  --ground: #8fce6b;
+  --rim: #7a4a22;
+  --cell: #fffdf4;
+  --paddock: #c9eeb0;
+  position: relative;
+  width: min(100%, 100dvh - 17rem);
+  min-width: 18rem;
+}
+.ludo-stage[data-skin="desert"],
+.ludo .skins [data-skin="desert"] {
+  --ground: #efcf8e;
+  --rim: #a2602c;
+  --paddock: #fbe9bf;
+}
+.ludo-stage[data-skin="snow"],
+.ludo .skins [data-skin="snow"] {
+  --ground: #cfe6f5;
+  --rim: #5d87a8;
+  --paddock: #f3faff;
+}
+.ludo-stage[data-skin="night"],
+.ludo .skins [data-skin="night"] {
+  --ground: #2b3563;
+  --rim: #161b38;
+  --cell: #d9def5;
+  --paddock: #46528c;
+}
+.ludo .skins button {
+  background: var(--ground, #8fce6b);
+  border: 5px solid var(--rim, #7a4a22);
+}
+.ludo-board {
+  display: block;
+  width: 100%;
+  filter: drop-shadow(0 8px 8px #0004);
+}
+.ludo-board .rim {
+  fill: var(--rim);
+}
+.ludo-board .ground {
+  fill: var(--ground);
+}
+.ludo-board .paddock {
+  fill: var(--paddock);
+}
+.ludo-board .paddock[data-turn="true"] {
+  animation: paddock-glow 0.9s ease-in-out infinite alternate;
+}
+@keyframes paddock-glow {
+  to {
+    fill: #fff3a6;
+  }
+}
+.ludo-board .cell {
+  fill: var(--cell);
+  stroke: #6e654a;
+  stroke-width: 0.04;
+}
+.ludo-board .cell[data-lucky="star"] {
+  fill: #ffc72e;
+}
+.ludo-board .cell[data-lucky="shield"] {
+  fill: #4aa8e8;
+}
+.ludo-board :is(.level, .owner) {
+  fill: #fff;
+  font-family: var(--font-heading);
+  font-size: 0.55px;
+  font-weight: 800;
+  text-anchor: middle;
+}
+.ludo-board .owner {
+  font-size: 0.52px;
+  fill: #fff;
+  stroke: #241a08;
+  stroke-width: 0.14;
+  paint-order: stroke;
+}
+
+/* Ngựa */
+.ludo-piece {
+  transition: transform 0.15s linear;
+}
+/* Bay về chuồng thì chậm hơn, có xoay vòng. */
+.ludo-piece[data-home="true"] {
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.4, 1);
+}
+.ludo-piece .hop {
+  animation: hop 0.15s ease-out;
+}
+.ludo-piece[data-home="true"] .hop {
+  animation: flung 0.6s ease-out;
+}
+@keyframes hop {
+  50% {
+    transform: translateY(-0.32px) rotate(-7deg);
+  }
+}
+@keyframes flung {
+  from {
+    transform: rotate(-720deg) scale(1.4);
+  }
+  50% {
+    transform: translateY(-1.6px) rotate(-300deg) scale(1.7);
+  }
+}
+.ludo-piece[data-movable="true"] {
+  cursor: pointer;
+}
+.ludo-piece[data-movable="true"] .hop {
+  animation: eager 0.55s ease-in-out infinite alternate;
+}
+@keyframes eager {
+  to {
+    transform: translateY(-0.18px);
+  }
+}
+.ludo-piece .halo {
+  fill: #fff8;
+  stroke: #221803;
+  stroke-width: 0.09;
+}
+.ludo-piece:focus-visible {
+  outline: none;
+}
+.ludo-piece:focus-visible .halo {
+  stroke: #0b57ff;
+  stroke-width: 0.16;
+}
+.ludo-target {
+  cursor: pointer;
+}
+.ludo-target polyline {
+  fill: none;
+  stroke: var(--seat);
+  stroke-width: 0.16;
+  stroke-linecap: round;
+  stroke-dasharray: 0.01 0.3;
+}
+.ludo-target circle {
+  fill: color-mix(in srgb, var(--seat) 30%, transparent);
+  stroke: var(--seat);
+  stroke-width: 0.12;
+  stroke-dasharray: 0.3 0.16;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin-target 4s linear infinite;
+}
+@keyframes spin-target {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.ludo-cheer .board-banner span {
+  animation-delay: var(--wait);
+}
+
+/* Xúc xắc */
+.ludo-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem 1rem;
+}
+.die-tray {
+  display: grid;
+  place-items: center;
+  width: 5.6rem;
+  height: 5.6rem;
+  border: 5px solid var(--seat);
+  border-radius: 1.2rem;
+  background: radial-gradient(circle, #2f8a55, #1a5b36);
+  box-shadow: inset 0 4px 10px #0007;
+}
+.die {
+  --side: 2.9rem;
+  perspective: 22rem;
+}
+.die-hop,
+.die-cube {
+  display: block;
+  width: var(--side);
+  height: var(--side);
+  transform-style: preserve-3d;
+}
+.die-hop {
+  animation: die-hop 0.75s ease-out;
+}
+.die-cube {
+  position: relative;
+  animation: die-roll 0.75s cubic-bezier(0.15, 0.6, 0.35, 1);
+}
+.die-cube svg {
+  position: absolute;
+  inset: 0;
+  border-radius: 18%;
+  background: linear-gradient(135deg, #fff, #ece5d3);
+  box-shadow: inset 0 0 6px #0003;
+}
+@keyframes die-roll {
+  from {
+    transform: rotateX(var(--from-x)) rotateY(var(--from-y));
+  }
+}
+@keyframes die-hop {
+  0% {
+    translate: -2.2rem -3.5rem;
+  }
+  40% {
+    translate: 0.5rem 0.2rem;
+  }
+  58% {
+    translate: 0.2rem -0.9rem;
+  }
+  80%,
+  100% {
+    translate: 0 0;
+  }
+}
+.ludo-say {
+  display: grid;
+  place-items: center;
+  min-width: 11rem;
+  min-height: 3.5rem;
+  font-weight: 700;
+  text-align: center;
+}
+.ludo-say p {
+  animation: say 0.25s 0.6s backwards;
+}
+@keyframes say {
+  from {
+    opacity: 0;
+  }
+}
+
+@container (width >= 38rem) {
+  .ludo-stage {
+    width: min(100cqw - 13rem, 100dvh - 10.5rem);
+  }
+}
+@media (min-width: 700px) {
+  .ludo {
+    grid-template-columns: auto 12rem;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+  }
+  .ludo-side {
+    flex-direction: column;
+  }
+}
+@media (max-height: 31rem) and (orientation: landscape) {
+  .ludo-stage {
+    width: calc(100dvh - 1rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ludo * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

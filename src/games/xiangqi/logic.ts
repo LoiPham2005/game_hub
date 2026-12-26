@@ -14,6 +14,8 @@ export type XiangqiState = {
   /** Các thế từ lần ăn quân gần nhất; `check` là bên sắp đi đang bị chiếu. */
   history: { key: string; check: boolean }[];
   lastMove: XiangqiMove | null;
+  /** Mọi nước từ đầu ván, gói bằng `encodeMove`, để xem lại ván. */
+  moves: number[];
   ending: { reason: XiangqiEnding; winnerSeat: number | null } | null;
 };
 
@@ -40,6 +42,7 @@ export function createXiangqiState(redSeat: number): XiangqiState {
     redSeat,
     history: [{ key, check: false }],
     lastMove: null,
+    moves: [],
     ending: null,
   };
 }
@@ -84,6 +87,7 @@ export function playXiangqiMove(state: XiangqiState, move: XiangqiMove): Xiangqi
     turn: state.turn === 0 ? 1 : 0,
     history: state.board[move.to] === "." ? [...state.history, entry] : [entry],
     lastMove: { from: move.from, to: move.to },
+    moves: [...state.moves, code],
   };
   return { ...next, ending: endingOf(next, position) };
 }

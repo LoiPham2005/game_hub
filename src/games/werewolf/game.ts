@@ -1,33 +1,41 @@
 import { z } from "zod";
 import type { ChatRule, GameDefinition } from "../types";
 import { chooseWerewolfMove } from "./bot";
+import { ROLES, deckProblem, isWolf, parseDeck, rolesOf, type Camp, type Role } from "./roles";
 import {
   CLAIMS,
   MAX_PLAYERS,
   MIN_PLAYERS,
   act,
   actorsOf,
-  campOf,
   createWerewolfState,
   endPhase,
   isGhost,
+  justPardoned,
+  mayorOf,
   pendingOf,
   phaseTiming,
   type Ballot,
-  type Camp,
   type Death,
+  type Note,
   type Phase,
-  type Role,
   type Statement,
   type VoteRecord,
   type WerewolfMove,
   type WerewolfState,
+  winnersOf,
 } from "./logic";
 
 export type { WerewolfMove };
 
 const optionsSchema = z.object({
   discussSeconds: z.union([z.literal(45), z.literal(90), z.literal(180)]).default(90),
+  /** Tên bộ vai có sẵn hoặc danh sách vai tự chọn, xem `parseDeck`. */
+  roles: z
+    .string()
+    .max(200)
+    .refine((value) => parseDeck(value) !== null)
+    .default("balanced"),
 });
 const seat = z
   .number()
@@ -36,10 +44,21 @@ const seat = z
   .max(MAX_PLAYERS - 1);
 const moveSchema: z.ZodType<WerewolfMove> = z.discriminatedUnion("type", [
   z.object({ type: z.literal("ready") }),
-  z.object({ type: z.literal("pick"), target: seat.nullable() }),
+  z.object({
+    type: z.literal("pick"),
+    target: seat.nullable(),
+    infect: z.boolean().optional(),
+  }),
+  z.object({ type: z.literal("pair"), targets: z.array(seat).min(1).max(2) }),
+  z.object({ type: z.literal("peek") }),
   z.object({ type: z.literal("potion"), heal: z.boolean(), poison: seat.nullable() }),
   z.object({ type: z.literal("vote"), target: seat.nullable() }),
-  z.object({ type: z.literal("say"), claim: z.enum(CLAIMS), target: seat.nullable() }),
+  z.object({
+    type: z.literal("say"),
+    claim: z.enum(CLAIMS),
+    target: seat.nullable(),
+    role: z.enum(ROLES).optional(),
+  }),
 ]);
 
 export type WerewolfView = {
@@ -64,12 +83,27 @@ export type WerewolfView = {
   hasActed: boolean;
   /** Chỉ sói thấy: đồng bọn đang chọn ai. */
   wolfPicks: (number | null)[] | null;
-  sightings: WerewolfState["sightings"];
-  guard: { target: number | null; last: number | null } | null;
-  /** Chỉ phù thuỷ thấy, trong chặng của mình. */
-  witch: { victim: number | null; heal: boolean; poison: boolean } | null;
+  /** Những điều riêng mình biết, theo thứ tự thời gian. */
+  notes: Note[];
+  /** Không được chọn lại người này (bảo vệ, pháp sư câm). */
+  barred: number | null;
+  /** Đầu đàn còn phép biến người thành sói. */
+  canInfect: boolean;
+  /** Ai đã bị thổi sáo; chỉ người thổi sáo thấy. */
+  charmed: number[];
+  /** Chỉ phù thuỷ thấy, trong chặng của mình. `doomed`: đêm nay thuốc cứu vô dụng. */
+  witch: { victim: number | null; heal: boolean; poison: boolean; doomed: boolean } | null;
+  /** Ai cũng biết: trưởng làng, người bị câm hôm nay, bầy sói đang nổi giận. */
+  mayor: number | null;
+  muted: number | null;
+  isRaging: boolean;
+  /** Hoàng tử đã lộ mặt; `isPardon` là vừa được tha trong phán quyết này. */
+  pardoned: number | null;
+  isPardon: boolean;
   hunter: number | null;
   winner: Camp | null;
+  /** Hết ván mới có. */
+  winners: number[];
 };
 
 const PUBLIC_PHASES: readonly Phase[] = ["roles", "discuss", "vote"];
@@ -78,6 +112,8 @@ export function viewWerewolf(state: WerewolfState, viewer: number | null): Werew
   const { phase, roles, alive } = state;
   const own = viewer === null ? null : roles[viewer]!;
   const seesAll = phase === "over" || (viewer !== null && isGhost(state, viewer));
+  const mayor = mayorOf(state);
+  const isNight = phase === "night" || phase === "witch";
   const canAct = viewer !== null && actorsOf(state).includes(viewer);
   return {
     phase,
@@ -87,14 +123,18 @@ export function viewWerewolf(state: WerewolfState, viewer: number | null): Werew
     role: own,
     players: roles.map((role, seat) => {
       const known =
-        seesAll || !alive[seat] || seat === viewer || (own === "wolf" && role === "wolf");
+        seesAll ||
+        !alive[seat] ||
+        seat === viewer ||
+        seat === state.pardoned ||
+        (isWolf(role) && (isWolf(own) || own === "traitor"));
       return {
         alive: alive[seat]!,
-        role: known ? role : null,
+        role: known ? role : seat === mayor ? "mayor" : null,
         death: state.deaths.find((death) => death.seat === seat) ?? null,
       };
     }),
-    deck: roles.toSorted(),
+    deck: state.dealt.toSorted((a, b) => ROLES.indexOf(a) - ROLES.indexOf(b)),
     news: state.news,
     statements: state.statements,
     votes: state.votes,
@@ -102,19 +142,28 @@ export function viewWerewolf(state: WerewolfState, viewer: number | null): Werew
     ready: PUBLIC_PHASES.includes(phase) ? state.acted : [],
     canAct,
     hasActed: canAct && state.acted[viewer]!,
-    wolfPicks: phase === "night" && (own === "wolf" || seesAll) ? state.wolfPicks : null,
-    sightings: own === "seer" ? state.sightings : [],
-    guard:
-      own === "guard" && phase === "night"
-        ? { target: state.guarded, last: state.lastGuarded }
-        : null,
+    wolfPicks: phase === "night" && (isWolf(own) || seesAll) ? state.wolfPicks : null,
+    notes: state.notes.flatMap(({ seat, ...note }) => (seat === viewer ? [note] : [])),
+    barred: own === "guard" ? state.lastGuarded : own === "silencer" ? state.muted : null,
+    canInfect: own === "alpha" && state.powers.infect,
+    charmed: own === "piper" || seesAll ? state.charmed : [],
     witch:
       own === "witch" && phase === "witch" && canAct
         ? // Hết thuốc cứu thì không được biết ai bị cắn nữa.
-          { victim: state.potions.heal ? state.victim : null, ...state.potions }
+          {
+            victim: state.potions.heal ? state.victim : null,
+            ...state.potions,
+            doomed: state.isRaging,
+          }
         : null,
+    mayor,
+    muted: isNight ? null : state.muted,
+    isRaging: isNight && state.isRaging,
+    pardoned: state.pardoned,
+    isPardon: justPardoned(state),
     hunter: phase === "hunter" ? state.hunter : null,
     winner: state.winner,
+    winners: phase === "over" ? winnersOf(state) : [],
   };
 }
 
@@ -125,9 +174,11 @@ function chatRule(state: WerewolfState, speaker: number | null): ChatRule {
   if (speaker === null || isGhost(state, speaker)) {
     return { channel: "dead", seats: seats.filter((s) => isGhost(state, s)), spectators: true };
   }
-  if (state.phase !== "night" && state.phase !== "witch") return { channel: "all" };
-  if (state.roles[speaker] !== "wolf") return null;
-  return { channel: "wolves", seats: seats.filter((s) => state.roles[s] === "wolf") };
+  if (state.phase !== "night" && state.phase !== "witch") {
+    return state.muted === speaker ? null : { channel: "all" };
+  }
+  if (!isWolf(state.roles[speaker]!)) return null;
+  return { channel: "wolves", seats: seats.filter((s) => isWolf(state.roles[s]!)) };
 }
 
 export const werewolf: GameDefinition<
@@ -144,7 +195,11 @@ export const werewolf: GameDefinition<
   moveSchema,
 
   createState: ({ playerCount, options, rng }) =>
-    createWerewolfState(playerCount, options.discussSeconds, rng),
+    createWerewolfState(playerCount, options.discussSeconds, rng, options.roles),
+  optionsProblem({ roles: value }, playerCount) {
+    const roles = rolesOf(value, playerCount);
+    return roles && deckProblem(roles, playerCount) ? "badDeck" : null;
+  },
   // Cả làng cùng làm một lúc nên không có "tới lượt ai"; phòng chạy theo `phase`.
   currentSeat: () => null,
   applyMove: act,
@@ -152,10 +207,12 @@ export const werewolf: GameDefinition<
   chooseMove: ({ state, seat, level, rng }) =>
     chooseWerewolfMove(viewWerewolf(state, seat), seat, level, rng),
 
-  result({ winner, roles }) {
-    if (!winner) return null;
-    const winners = roles.filter((role) => campOf(role) === winner).length;
-    return { places: roles.map((role) => (campOf(role) === winner ? 1 : winners + 1)) };
+  result(state) {
+    if (!state.winner) return null;
+    const winners = winnersOf(state);
+    return {
+      places: state.roles.map((_, index) => (winners.includes(index) ? 1 : winners.length + 1)),
+    };
   },
 
   phase: (state) => ({

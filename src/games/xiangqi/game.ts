@@ -13,10 +13,7 @@ import {
 
 const cellSchema = z.number().int().min(0).max(89);
 
-export type XiangqiView = Pick<
-  XiangqiState,
-  "board" | "turn" | "redSeat" | "lastMove" | "ending"
-> & {
+export type XiangqiView = Pick<XiangqiState, "board" | "turn" | "redSeat" | "moves" | "ending"> & {
   check: number | null;
   /** Nước đi được của người đang xem; trống khi chưa tới lượt. */
   targets: Record<number, number[]>;
@@ -44,7 +41,7 @@ export const xiangqi: GameDefinition<XiangqiState, XiangqiMove, XiangqiView, obj
     board: state.board,
     turn: state.turn,
     redSeat: state.redSeat,
-    lastMove: state.lastMove,
+    moves: state.moves,
     ending: state.ending,
     check: checkedGeneral(state),
     targets: seat !== null && xiangqi.currentSeat(state) === seat ? xiangqiTargets(state) : {},

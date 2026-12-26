@@ -4,6 +4,7 @@ import { bomber } from "./bomber/game";
 import { caro } from "./caro/game";
 import type { GameId } from "./catalog";
 import { chess } from "./chess/game";
+import { colorcards } from "./colorcards/game";
 import { ludo } from "./ludo/game";
 import { racing } from "./racing/game";
 import { tienlen } from "./tienlen/game";
@@ -32,4 +33,5 @@ export const GAME_REGISTRY: Record<GameId, AnyGame> = {
   tycoon: erase(tycoon),
   racing: erase(racing),
   artillery: erase(artillery),
+  colorcards: erase(colorcards),
 };

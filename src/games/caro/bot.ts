@@ -185,7 +185,7 @@ export function chooseCaroMove(
   budgetMs = 500,
 ): number {
   const center = Math.floor(CELL_COUNT / 2);
-  if (state.moveCount === 0) return center;
+  if (state.moves.length === 0) return center;
 
   const search = new CaroSearch(state.cells, state.rule);
   if (level === "easy") {

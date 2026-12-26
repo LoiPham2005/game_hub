@@ -1,27 +1,23 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { ChessView } from "@/games/chess/game";
 import { CHESS_START, PROMOTIONS, type ChessMove } from "@/games/chess/logic";
+import { cellName, chessRecord, type ChessKind } from "@/games/chess/record";
 import { ChessPiece } from "../chess-pieces";
-import { PieceBoard } from "./piece-board";
+import { playSound } from "../sound";
+import { BoardBanner } from "./board-banner";
+import { StylePicker, useBoardStyle } from "./board-style";
+import { Duel, useReview } from "./duel";
+import { PieceBoard, lostPieces, materialLead } from "./piece-board";
 import { PlayerBar } from "./player-bar";
 import type { BoardProps } from "./types";
+import { useCue } from "./use-cue";
 
-type PieceKind = "p" | "n" | "b" | "r" | "q" | "k";
-
-const cellName = (cell: number) => `${"abcdefgh"[cell % 8]}${8 - Math.floor(cell / 8)}`;
-const count = (board: string, letter: string) => board.split(letter).length - 1;
-
-/** Quân đã mất so với lúc đầu ván, nhỏ trước lớn sau. */
-const lostPieces = (board: string, side: "white" | "black") =>
-  [..."pnbrq"].flatMap((kind) => {
-    const letter = side === "white" ? kind.toUpperCase() : kind;
-    const missing = Math.max(0, count(CHESS_START, letter) - count(board, letter));
-    return Array.from({ length: missing }, () => letter);
-  });
+const SKINS = ["wood", "violet", "jade", "ocean", "night"] as const;
+const VALUES = { p: 1, n: 3, b: 3, r: 5, q: 9 };
 
 function PieceIcon({ letter, className }: { letter: string; className: string }) {
   return (
@@ -33,6 +29,33 @@ function PieceIcon({ letter, className }: { letter: string; className: string })
 
 export function ChessBoard({ view, snapshot, you, onMove }: BoardProps<ChessView, ChessMove>) {
   const t = useTranslations("games.chess");
+  const tDuel = useTranslations("games.duel");
+  const [skin, setSkin] = useBoardStyle("chess", SKINS);
+  const entries = useMemo(
+    () =>
+      chessRecord(view.moves, {
+        p: "",
+        n: t("letters.n"),
+        b: t("letters.b"),
+        r: t("letters.r"),
+        q: t("letters.q"),
+        k: t("letters.k"),
+      }),
+    [view.moves, t],
+  );
+  const review = useReview(entries.length - 1);
+  const entry = entries[review.index]!;
+  const isMate = view.ending?.reason === "checkmate" && review.isLive;
+  const lead = materialLead(entry.board, VALUES);
+
+  useCue(entries.length, () => {
+    const { captured, check, slides } = entries.at(-1)!;
+    if (slides.length === 0) return playSound("shuffle");
+    playSound(captured ? "capture" : "wood");
+    if (slides.length > 1) setTimeout(playSound, 160, "wood");
+    if (check !== null) setTimeout(playSound, 140, "clank");
+  });
+
   const [promotion, setPromotion] = useState<{ from: number; to: number; board: string } | null>(
     null,
   );
@@ -56,61 +79,139 @@ export function ChessBoard({ view, snapshot, you, onMove }: BoardProps<ChessView
     >
       <span className="sr-only">{t(side)}</span>
       <span className="flex flex-wrap justify-end" aria-label={t("captured")}>
-        {lostPieces(view.board, side === "white" ? "black" : "white").map((letter, index) => (
+        {lostPieces(CHESS_START, entry.board, "pnbrq", side === "black").map((letter, index) => (
           <PieceIcon key={index} letter={letter} className="-ml-1.5 size-5.5" />
         ))}
       </span>
+      {(side === "white" ? lead : -lead) > 0 && (
+        <span className="lead" title={tDuel("lead", { points: Math.abs(lead) })}>
+          +{Math.abs(lead)}
+        </span>
+      )}
     </PlayerBar>
   );
 
   return (
-    <div className="board-frame">
-      {bar(youAreBlack ? "white" : "black")}
-      <PieceBoard
-        className="chess-board"
-        board={view.board}
-        cols={8}
-        flipped={youAreBlack}
-        targets={view.targets}
-        lastMove={view.lastMove}
-        check={view.check}
-        label={t("board")}
-        cellClass={(cell) => ((Math.floor(cell / 8) + cell) % 2 ? "dark" : "light")}
-        cellLabel={(cell, letter) =>
-          t("cell", {
-            cell: cellName(cell),
-            piece:
-              letter === "."
-                ? t("empty")
-                : `${t(`pieces.${letter.toLowerCase() as PieceKind}`)} ${t(letter === letter.toUpperCase() ? "white" : "black")}`,
-          })
-        }
-        renderPiece={(letter) => <PieceIcon letter={letter} className="size-full" />}
-        onMove={move}
-      />
-      {bar(youAreBlack ? "black" : "white")}
-
-      <p className="min-h-7 text-center font-semibold" aria-live="polite">
-        {view.ending ? t(`endings.${view.ending.reason}`) : view.check !== null && t("check")}
-      </p>
-      {promoting && (
-        <div className="panel flex flex-wrap items-center justify-center gap-2 !p-3">
-          <span className="font-semibold">{t("promote")}</span>
-          {PROMOTIONS.map((kind) => (
-            <Button
-              key={kind}
-              variant="outline"
-              size="icon"
-              className="size-12"
-              aria-label={t(`pieces.${kind}`)}
-              title={t(`pieces.${kind}`)}
-              onClick={() => onMove({ from: promoting.from, to: promoting.to, promotion: kind })}
+    <Duel
+      game="chess"
+      skin={skin}
+      moves={entries.slice(1).map(({ text }) => text)}
+      review={review}
+      status={
+        !review.isLive
+          ? tDuel("reviewing", { index: review.index, total: entries.length - 1 })
+          : view.ending
+            ? t(`endings.${view.ending.reason}`)
+            : entry.check !== null
+              ? t("check")
+              : entries.length < 3 && tDuel("drag")
+      }
+      board={
+        <>
+          <Shading />
+          {bar(youAreBlack ? "white" : "black")}
+          <div className="duel-stage" data-reviewing={!review.isLive}>
+            <PieceBoard
+              className="chess-board"
+              entry={entry}
+              entryKey={review.index}
+              cols={8}
+              flipped={youAreBlack}
+              targets={review.isLive ? view.targets : {}}
+              mate={isMate ? entry.check : null}
+              label={t("board")}
+              cellClass={(cell) => ((Math.floor(cell / 8) + cell) % 2 ? "dark" : "light")}
+              cellLabel={(cell, letter) =>
+                t("cell", {
+                  cell: cellName(cell),
+                  piece:
+                    letter === "."
+                      ? t("empty")
+                      : `${t(`pieces.${letter.toLowerCase() as ChessKind}`)} ${t(letter === letter.toUpperCase() ? "white" : "black")}`,
+                })
+              }
+              renderPiece={(letter) => <PieceIcon letter={letter} className="size-full" />}
+              onMove={move}
             >
-              <PieceIcon letter={youAreBlack ? kind : kind.toUpperCase()} className="size-9" />
-            </Button>
-          ))}
-        </div>
-      )}
+              <Coordinates flipped={youAreBlack} />
+            </PieceBoard>
+            {review.isLive && entry.check !== null && (
+              <BoardBanner key={entries.length} tone="danger">
+                {t(isMate ? "mate" : "check")}
+              </BoardBanner>
+            )}
+            {promoting && (
+              <div className="promotion">
+                <div className="panel flex flex-wrap items-center justify-center gap-2 !p-3">
+                  <span className="w-full text-center font-semibold">{t("promote")}</span>
+                  {PROMOTIONS.map((kind) => (
+                    <Button
+                      key={kind}
+                      variant="outline"
+                      size="icon"
+                      className="size-14"
+                      aria-label={t(`pieces.${kind}`)}
+                      title={t(`pieces.${kind}`)}
+                      onClick={() =>
+                        onMove({ from: promoting.from, to: promoting.to, promotion: kind })
+                      }
+                    >
+                      <PieceIcon
+                        letter={youAreBlack ? kind : kind.toUpperCase()}
+                        className="size-11"
+                      />
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+          {bar(youAreBlack ? "black" : "white")}
+        </>
+      }
+    >
+      <StylePicker
+        label={tDuel("skin")}
+        values={SKINS}
+        value={skin}
+        nameOf={(value) => tDuel(`skins.${value}`)}
+        onChoose={setSkin}
+      />
+    </Duel>
+  );
+}
+
+/** Tên cột và hàng, in chìm ở mép ô như bàn cờ thật. */
+function Coordinates({ flipped }: { flipped: boolean }) {
+  const places = [0, 1, 2, 3, 4, 5, 6, 7];
+  return (
+    <div className="coordinates" aria-hidden="true">
+      {places.map((place) => (
+        <span key={`file-${place}`} style={{ left: `${place * 12.5}%`, bottom: 0 }}>
+          {"abcdefgh"[flipped ? 7 - place : place]}
+        </span>
+      ))}
+      {places.map((place) => (
+        <span key={`rank-${place}`} className="rank" style={{ top: `${place * 12.5}%`, right: 0 }}>
+          {flipped ? place + 1 : 8 - place}
+        </span>
+      ))}
     </div>
+  );
+}
+
+/** Màu chuyển cho quân, dùng chung mọi quân trên bàn (xem `.chess-board` trong games.css). */
+function Shading() {
+  return (
+    <svg className="absolute size-0" aria-hidden="true">
+      <defs>
+        {(["white", "black"] as const).map((side) => (
+          <linearGradient key={side} id={`chess-${side}`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0.15" className={`${side}-lit`} />
+            <stop offset="0.9" className={`${side}-dim`} />
+          </linearGradient>
+        ))}
+      </defs>
+    </svg>
   );
 }

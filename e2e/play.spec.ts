@@ -25,6 +25,9 @@ for (const { game, from, to } of [
 
     const movable = page.locator('[data-movable="true"]');
     await expect(movable.first()).toBeVisible({ timeout: 15_000 });
+    // Hình quân cạnh tên từng phình ra che cả trang.
+    const icon = await page.locator('.board-frame [data-seat-anchor="0"] > *').boundingBox();
+    expect(icon!.width).toBeLessThan(48);
     await page.locator(`[data-cell="${from}"]`).click();
     await page.locator(`[data-cell="${to}"]`).click();
     await expect(page.locator(`[data-cell="${to}"]`)).toHaveAttribute("data-piece", /./);
@@ -50,12 +53,23 @@ test("khách đánh bida với máy", async ({ page }) => {
 test("khách chơi ma sói với máy tới lúc trời sáng", async ({ page }) => {
   test.setTimeout(100_000);
   await page.goto("/games/werewolf");
+  // Tự chọn vai: bỏ Sói Đầu Đàn, thêm Thám Tử.
+  await page.getByRole("button", { name: "Tự chọn từng vai" }).click();
+  const picker = page.getByRole("dialog");
+  await picker.getByRole("button", { name: "Sói Đầu Đàn" }).click();
+  await picker.getByRole("button", { name: "Thám Tử" }).click();
+  await expect(picker.getByRole("button", { name: "Thám Tử" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await picker.getByRole("button", { name: "Xong" }).click();
   await page.getByRole("button", { name: "Chơi với máy" }).click();
 
   const stage = page.locator(".ww-stage");
   await page.getByRole("button", { name: "Tôi đã rõ vai" }).click({ timeout: 15_000 });
   await expect(stage).toHaveAttribute("data-phase", "night", { timeout: 20_000 });
   await expect(page.locator(".ww-player")).toHaveCount(8);
+  await expect(page.getByTitle(/Mỗi đêm so hai người/)).toBeVisible();
   // Mình không làm gì thì hết giờ đêm vẫn qua.
   await expect(stage).toHaveAttribute("data-phase", "dawn", { timeout: 50_000 });
 });
@@ -141,6 +155,26 @@ test("khách bắn tọa độ với máy: đi, kéo ná để bắn, máy bắn
   await expect(page.getByRole("button", { name: "Chùm ba" })).toContainText("1");
   await expect(page.locator(".ar-headline")).toHaveText("Lượt của Tí", { timeout: 15_000 });
   await expect(stage).toHaveAttribute("data-act", "true", { timeout: 25_000 });
+});
+
+test("khách chơi bài màu với máy: chia bài, đánh hoặc bốc, tới lượt máy", async ({ page }) => {
+  await page.goto("/games/colorcards");
+  await page.getByRole("button", { name: "Chơi với máy" }).click();
+
+  const hand = page.getByRole("group", { name: "Bài của bạn" }).getByRole("button");
+  await expect(hand).toHaveCount(7, { timeout: 20_000 });
+  const prompt = page.locator(".cc-prompt");
+  await expect(prompt).toHaveAttribute("data-active", "true", { timeout: 10_000 });
+  const playable = page.locator('.cc-hand-card[data-playable="true"]');
+  if ((await playable.count()) > 0) {
+    await playable.first().click();
+    const suits = page.getByRole("dialog", { name: "Chọn chất mới" });
+    if (await suits.isVisible()) await suits.getByRole("button", { name: /Lửa/ }).click();
+    await expect(hand).toHaveCount(6);
+  } else {
+    await page.getByRole("button", { name: "Bốc bài" }).click();
+    await expect(hand).toHaveCount(8);
+  }
 });
 
 test("khách chơi cờ tỷ phú với máy: đổ xúc xắc, quyết định, tới lượt máy", async ({ page }) => {

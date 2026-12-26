@@ -6,7 +6,8 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Avatar } from "@/components/avatar";
 import type { RoomSnapshot } from "@/games/protocol";
 import type { WerewolfMove, WerewolfView } from "@/games/werewolf/game";
-import { DEATH_MS, type Phase } from "@/games/werewolf/logic";
+import { DEATH_MS, claimedRoles, tallyVotes, type Phase } from "@/games/werewolf/logic";
+import { campOf, isWolf, type Role } from "@/games/werewolf/roles";
 import { playSound } from "../../sound";
 import { Campfire, RoleArt, Tombstone, VillageScene } from "../../werewolf-art";
 import { seatColor, seatName, type BoardProps } from "../types";
@@ -26,11 +27,13 @@ function spotsAround(count: number, you: number | null): Spot[] {
 const NIGHT: readonly Phase[] = ["roles", "night", "witch"];
 
 /** Phát tiếng theo đúng nhịp của hiệu ứng trong chặng. */
-function usePhaseSounds({ phase, phaseId, news, winner }: WerewolfView) {
+function usePhaseSounds({ phase, phaseId, news, winner, isRaging, isPardon }: WerewolfView) {
   const script = news.map(({ cause }) => cause).join();
   useEffect(() => {
     const cues: [ms: number, sound: Parameters<typeof playSound>[0]][] = [];
     if (phase === "night" || winner === "wolves") cues.push([200, "howl"]);
+    if (phase === "night" && isRaging) cues.push([0, "thunder"], [900, "growl"]);
+    if (isPardon) cues.push([1_200, "coin"]);
     if (phase === "discuss" || phase === "vote" || phase === "hunter") cues.push([0, "bell"]);
     if (script) {
       script.split(",").forEach((cause, index) => {
@@ -39,11 +42,15 @@ function usePhaseSounds({ phase, phaseId, news, winner }: WerewolfView) {
         if (cause === "poison") cues.push([start + 500, "bubble"]);
         if (cause === "vote") cues.push([start + 900, "fire"]);
         if (cause === "shot") cues.push([start + 600, "gun"]);
+        if (cause === "stab") cues.push([start + 300, "whoosh"], [start + 900, "clank"]);
+        if (cause === "holy") cues.push([start + 300, "charge"], [start + 1_100, "thunder"]);
+        if (cause === "backfire") cues.push([start + 300, "splash"], [start + 1_100, "thunder"]);
+        if (cause === "heartbreak") cues.push([start + 900, "crash"]);
       });
     }
     const timers = cues.map(([ms, sound]) => setTimeout(() => playSound(sound), ms));
     return () => timers.forEach(clearTimeout);
-  }, [phase, phaseId, script, winner]);
+  }, [phase, phaseId, script, winner, isRaging, isPardon]);
 }
 
 /** Tới cảnh cần xem mà đang cuộn xuống dưới thì kéo sân làng về lại màn hình. */
@@ -58,17 +65,35 @@ function useStageInView(phase: Phase) {
   return ref;
 }
 
+/** Vai phải chọn hai người một lúc. */
+const PAIR_ROLES: readonly (Role | null)[] = ["detective", "cupid", "piper"];
+
 /** Ai bấm chọn được lúc này. */
 function canTarget(view: WerewolfView, you: number | null, seat: number): boolean {
   if (you === null || !view.canAct || !view.players[seat]!.alive) return false;
   const { phase, role, hasActed } = view;
-  if (phase === "discuss" || phase === "vote") return seat !== you;
+  if (phase === "discuss") return seat !== you && view.muted !== you;
+  if (phase === "vote") return seat !== you;
   if (phase === "hunter") return !hasActed;
   if (phase === "witch") return !hasActed && view.witch!.poison && seat !== you;
   if (phase !== "night") return false;
-  if (role === "wolf") return view.players[seat]!.role !== "wolf";
-  if (role === "seer") return !hasActed && seat !== you;
-  return seat !== view.guard?.last;
+  if (isWolf(role)) return !isWolf(view.players[seat]!.role);
+  switch (role) {
+    case "girl":
+      return false;
+    case "cupid":
+      return !hasActed;
+    case "seer":
+    case "detective":
+      return !hasActed && seat !== you;
+    case "piper":
+      return !hasActed && seat !== you && !view.charmed.includes(seat);
+    case "killer":
+    case "priest":
+      return seat !== you;
+    default:
+      return seat !== view.barred;
+  }
 }
 
 export function WerewolfBoard({
@@ -78,15 +103,24 @@ export function WerewolfBoard({
   onMove,
 }: BoardProps<WerewolfView, WerewolfMove>) {
   const t = useTranslations("games.werewolf");
-  const [picked, setPicked] = useState<{ phaseId: number; seat: number } | null>(null);
+  const [picked, setPicked] = useState<{ phaseId: number; seats: number[] }>();
   usePhaseSounds(view);
   const stageRef = useStageInView(view.phase);
 
   const { phase, phaseId, players, news } = view;
   const spots = spotsAround(players.length, you);
   const nameOf = (seat: number) => seatName(snapshot, seat);
-  const target =
-    picked?.phaseId === phaseId && canTarget(view, you, picked.seat) ? picked.seat : null;
+  const targets =
+    picked?.phaseId === phaseId ? picked.seats.filter((seat) => canTarget(view, you, seat)) : [];
+  const limit = phase === "night" && PAIR_ROLES.includes(view.role) ? 2 : 1;
+  const toggle = (seat: number) =>
+    setPicked({
+      phaseId,
+      // Chọn quá số thì bỏ người chọn trước nhất.
+      seats: targets.includes(seat)
+        ? targets.filter((other) => other !== seat)
+        : [...targets, seat].slice(-limit),
+    });
   const time =
     view.winner === "wolves" ? "blood" : NIGHT.includes(phase) ? "night" : ("day" as const);
   // Sói cắn xong trời mới sáng.
@@ -100,11 +134,18 @@ export function WerewolfBoard({
         data-time={time}
         data-phase={phase}
         data-shake={news.some(({ cause }) => cause === "bite")}
+        data-rage={view.isRaging}
         style={{ "--sunrise": sunrise } as CSSProperties}
       >
         <VillageScene />
         <div className="ww-bar">
           <strong>{t(`phases.${phase}`, { day: view.day })}</strong>
+          <span className="living">
+            {t("living", {
+              living: players.filter(({ alive }) => alive).length,
+              total: players.length,
+            })}
+          </span>
           <PhaseClock snapshot={snapshot} />
         </div>
         <div className="ww-fire" data-lit={news.some(({ cause }) => cause === "vote")}>
@@ -120,17 +161,13 @@ export function WerewolfBoard({
               view={view}
               snapshot={snapshot}
               you={you}
-              selected={seat === target}
-              onSelect={
-                canTarget(view, you, seat)
-                  ? () => setPicked(seat === target ? null : { phaseId, seat })
-                  : null
-              }
+              selected={targets.includes(seat)}
+              onSelect={canTarget(view, you, seat) ? () => toggle(seat) : null}
             />
           ))}
         </ul>
         {phase === "roles" && view.role && (
-          <div className="ww-card">
+          <div className="ww-card" data-camp={campOf(view.role)}>
             <div className="back" />
             <div className="front">
               <RoleArt role={view.role} className="w-full rounded-token-md" />
@@ -141,10 +178,22 @@ export function WerewolfBoard({
         )}
         <StageEffects key={phaseId} view={view} you={you} spots={spots} nameOf={nameOf} />
       </div>
-      <ActionPanel view={view} you={you} target={target} nameOf={nameOf} onMove={onMove} />
+      <ActionPanel view={view} you={you} targets={targets} nameOf={nameOf} onMove={onMove} />
       <VillageLog view={view} nameOf={nameOf} />
     </div>
   );
+}
+
+/** Điều mình tự biết về một người, hiện ngay trên đầu người đó. */
+function markOf({ notes }: WerewolfView, seat: number) {
+  const seen = notes.findLast((note) => note.type === "seen" && note.target === seat);
+  if (seen?.type === "seen") {
+    return seen.wolf
+      ? ({ icon: "🐺", label: "markWolf" } as const)
+      : ({ icon: "👍", label: "markGood" } as const);
+  }
+  const isGlimpsed = notes.some((note) => note.type === "glimpsed" && note.targets.includes(seat));
+  return isGlimpsed ? ({ icon: "👀", label: "markGlimpsed" } as const) : null;
 }
 
 function PhaseClock({ snapshot }: { snapshot: RoomSnapshot }) {
@@ -192,13 +241,17 @@ function Player({
   const nameOf = (other: number) => seatName(snapshot, other);
   const dying = news.findIndex((death) => death.seat === seat);
   const votes = phase === "vote" || phase === "verdict" ? view.votes : [];
-  const votedBy = votes.filter((ballot) => ballot === seat).length;
+  const votedBy = tallyVotes(votes, view.mayor)[seat] ?? 0;
   const hunted = view.wolfPicks?.filter((pick) => pick === seat).length ?? 0;
-  const seen = view.sightings.find((sighting) => sighting.target === seat);
+  const mark = markOf(view, seat);
+  const claimed = alive && !role ? claimedRoles(view.statements).get(seat) : undefined;
   const saying =
     phase === "discuss"
       ? view.statements.findLast((said) => said.seat === seat && said.day === day)
       : undefined;
+  const isMuted = view.muted === seat;
+  const isLover = view.notes.some((note) => note.type === "lover" && note.target === seat);
+  const isCharmed = view.charmed.includes(seat);
   const asleep = (phase === "night" || phase === "witch") && alive && !hunted;
   const roleName = role && t(`roles.${role}.name`);
 
@@ -208,6 +261,7 @@ function Player({
       data-alive={alive}
       data-dying={dying >= 0 ? news[dying]!.cause : undefined}
       data-you={seat === you}
+      data-pardon={view.isPardon && view.pardoned === seat}
       style={
         {
           "--x": `${spot.x}%`,
@@ -229,12 +283,25 @@ function Player({
         </span>
         <Tombstone className="grave" />
         {role && <RoleArt role={role} className="role-badge" />}
-        {seen && !role && (
-          <span className="mark" title={t(seen.wolf ? "markWolf" : "markGood")}>
-            {seen.wolf ? "🐺" : "👍"}
+        {mark && !role && (
+          <span className="mark" title={t(mark.label)}>
+            {mark.icon}
           </span>
         )}
-        {asleep && !role && <span className="zzz">💤</span>}
+        {claimed && (
+          <span className="claimed" title={t("claimed", { role: t(`roles.${claimed}.name`) })}>
+            <RoleArt role={claimed} className="size-full rounded-[inherit]" />
+          </span>
+        )}
+        {alive && (isMuted || isLover || isCharmed) && (
+          <span
+            className="bond"
+            title={t(isMuted ? "markMuted" : isLover ? "markLover" : "markCharmed")}
+          >
+            {isMuted ? "🤐" : isLover ? "❤️" : "🎵"}
+          </span>
+        )}
+        {asleep && !role && !mark && <span className="zzz">💤</span>}
         {alive && view.ready[seat] && phase !== "vote" && (
           <span className="tick">
             <Check aria-hidden="true" />

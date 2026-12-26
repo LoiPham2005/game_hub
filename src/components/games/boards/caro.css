@@ -1,0 +1,262 @@
+/* Caro: giấy ô ly, bảng đen, bàn gỗ với quân cờ vây, đèn nê-ông. */
+
+.duel[data-game="caro"] {
+  --board-width: min(46rem, calc(100dvh - 16.75rem));
+  --x: var(--seat-0);
+  --o: var(--seat-1);
+}
+.duel[data-game="caro"]:is([data-skin="paper"], :not([data-skin])),
+.duel[data-game="caro"] .skins [data-skin="paper"] {
+  --sheet: #fbfaf2;
+  --line: #a9c8e6;
+  --edge: #7fa9d2;
+  --last: #ffe9a8;
+  --win: #ffd65c;
+  --swatch: linear-gradient(135deg, #fbfaf2 55%, #a9c8e6 55%);
+}
+.duel[data-game="caro"][data-skin="chalk"],
+.duel[data-game="caro"] .skins [data-skin="chalk"] {
+  --sheet: radial-gradient(circle at 30% 20%, #35604f, #24483a);
+  --line: #ffffff2b;
+  --edge: #8a5a33;
+  --last: #ffffff2e;
+  --win: #ffffff52;
+  --swatch: #2b5545;
+}
+.duel[data-game="caro"][data-skin="wood"],
+.duel[data-game="caro"] .skins [data-skin="wood"] {
+  --sheet:
+    repeating-linear-gradient(94deg, #0000 0 9px, #8a4f1a1c 9px 11px, #0000 11px 23px),
+    linear-gradient(135deg, #eec07a, #d99f52);
+  --line: #6b431b;
+  --edge: #6f431e;
+  --last: transparent;
+  --win: #fff3a855;
+  --swatch: linear-gradient(135deg, #eec07a, #c98a3f);
+}
+.duel[data-game="caro"][data-skin="neon"],
+.duel[data-game="caro"] .skins [data-skin="neon"] {
+  --sheet: radial-gradient(circle, #1d2150, #0c0e26);
+  --line: #4d57a855;
+  --edge: #3a3f86;
+  --last: #ffffff24;
+  --win: #ffffff3d;
+  --swatch: linear-gradient(135deg, #0c0e26 50%, #ff5fa2 50%);
+}
+.duel[data-game="caro"][data-skin="chalk"] :is(.caro-board, .caro-line) {
+  --x: #ffb3a8;
+  --o: #bfe3ff;
+}
+.duel[data-game="caro"][data-skin="neon"] :is(.caro-board, .caro-line) {
+  --x: #ff5fa2;
+  --o: #3fe0ff;
+}
+
+.caro-board {
+  display: grid;
+  grid-template-columns: repeat(15, minmax(0, 1fr));
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 0.5rem solid var(--edge);
+  border-radius: 12px;
+  background: var(--sheet);
+  box-shadow: 0 8px 18px -8px #0008;
+  touch-action: manipulation;
+}
+[data-skin="paper"] .caro-board {
+  border-width: 2px;
+}
+.duel-stage[data-reviewing="true"] .caro-board {
+  filter: saturate(0.55) brightness(0.93);
+}
+.caro-board button {
+  position: relative;
+  padding: 0;
+  border: 0 solid var(--line);
+  border-width: 0 1px 1px 0;
+  background: transparent;
+  cursor: default;
+}
+.caro-board[data-active="true"] button:not([data-stone]) {
+  cursor: pointer;
+}
+.caro-board button[data-last="true"] {
+  background: var(--last);
+}
+.caro-board button[data-win="true"] {
+  background: var(--win);
+}
+.caro-board button[data-preview="true"] {
+  background: color-mix(in srgb, var(--seat) 25%, transparent);
+  box-shadow: inset 0 0 0 2px var(--seat);
+}
+.caro-board button:focus-visible {
+  z-index: 1;
+  outline: 3px solid #1a2230;
+  outline-offset: -2px;
+}
+.caro-board button > svg {
+  position: absolute;
+  inset: 11%;
+  width: 78%;
+  height: 78%;
+}
+
+.duel[data-game="caro"][data-skin="wood"] .caro-line {
+  --x: #f0432e;
+  --o: #f0432e;
+}
+
+/* Quân */
+.caro-mark {
+  overflow: visible;
+  fill: none;
+  stroke: var(--x);
+  stroke-width: 3.6;
+  stroke-linecap: round;
+}
+.caro-mark[data-mark="1"] {
+  stroke: var(--o);
+}
+.caro-mark .stone {
+  display: none;
+}
+[data-skin="neon"] .caro-board .caro-mark {
+  filter: drop-shadow(0 0 3px var(--x));
+}
+[data-skin="neon"] .caro-board .caro-mark[data-mark="1"] {
+  filter: drop-shadow(0 0 3px var(--o));
+}
+[data-skin="chalk"] .caro-board .caro-mark {
+  stroke-width: 3;
+  opacity: 0.92;
+}
+/* Nước sắp đánh hiện mờ dưới con trỏ. */
+.caro-mark[data-ghost="true"] {
+  opacity: 0;
+}
+@media (hover: hover) {
+  .caro-board[data-active="true"] button:hover .caro-mark[data-ghost="true"] {
+    opacity: 0.35;
+  }
+}
+.caro-board button[data-preview="true"] .caro-mark[data-ghost="true"] {
+  opacity: 0.5;
+}
+/* Nước vừa đánh được viết ra từng nét. */
+.caro-board button[data-last="true"] .stroke {
+  stroke-dasharray: 60;
+  animation: draw-stone 0.22s ease-out backwards;
+}
+.caro-board button[data-last="true"] .stroke + .stroke {
+  animation-delay: 0.16s;
+}
+@keyframes draw-stone {
+  from {
+    stroke-dashoffset: 60;
+  }
+}
+
+/* Bàn gỗ: quân nằm trên giao điểm như cờ vây. */
+[data-skin="wood"] .caro-board button {
+  border: 0;
+}
+[data-skin="wood"] .caro-board button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(var(--line) 0 0) 50% / 100% 1px no-repeat,
+    linear-gradient(var(--line) 0 0) 50% / 1px 100% no-repeat;
+}
+[data-skin="wood"] .caro-mark .stroke {
+  display: none;
+}
+[data-skin="wood"] .caro-mark .stone {
+  display: block;
+  fill: url("#caro-stone-0");
+  stroke: none;
+  filter: drop-shadow(1px 2px 1px #0007);
+}
+[data-skin="wood"] .caro-mark[data-mark="1"] .stone {
+  fill: url("#caro-stone-1");
+}
+[data-skin="wood"] .caro-board button > svg {
+  inset: 3%;
+  width: 94%;
+  height: 94%;
+}
+[data-skin="wood"] .caro-board button[data-last="true"] .stone {
+  animation: drop-stone 0.22s cubic-bezier(0.4, 0, 1, 1) backwards;
+}
+[data-skin="wood"] .caro-board button[data-last="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 38%;
+  border-radius: 50%;
+  background: #f0432e;
+}
+@keyframes drop-stone {
+  from {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+.caro-mark .stone {
+  transform-origin: center;
+}
+
+/* Năm quân thắng nảy lần lượt, rồi một nét gạch ngang. */
+.caro-board button[data-win="true"] > svg {
+  animation: win-hop 0.5s calc(var(--place) * 90ms + 0.2s) ease-in-out 3;
+}
+@keyframes win-hop {
+  40% {
+    transform: translateY(-28%) scale(1.18);
+  }
+}
+.caro-line {
+  position: absolute;
+  inset: 0.5rem;
+  width: calc(100% - 1rem);
+  height: calc(100% - 1rem);
+  overflow: visible;
+  pointer-events: none;
+}
+.caro-line path {
+  fill: none;
+  stroke: var(--x);
+  stroke-width: 0.24;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  opacity: 0.8;
+  animation: strike-line 0.5s 0.3s ease-in-out backwards;
+}
+.caro-line[data-mark="1"] path {
+  stroke: var(--o);
+}
+/* Chữ hiện sau khi đã thấy rõ năm quân và nét gạch. */
+.caro-cheer .board-banner span {
+  animation-delay: 1.1s;
+}
+@keyframes strike-line {
+  from {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+  1% {
+    opacity: 0.8;
+  }
+}
+
+@media (max-height: 31rem) and (orientation: landscape) {
+  .duel[data-game="caro"] {
+    --board-width: calc(100dvh - 1.5rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .caro-board *,
+  .caro-line path {
+    animation: none !important;
+  }
+}

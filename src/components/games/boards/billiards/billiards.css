@@ -1,0 +1,286 @@
+/* --- Bida ---------------------------------------------------------------------------- */
+
+.board-frame.billiards {
+  --board-width: 60rem;
+}
+.billiards-stage {
+  position: relative;
+  width: min(100%, (100dvh - 18.5rem) * 1.847);
+  min-width: 18rem;
+  margin-inline: auto;
+  border-radius: 3.6% / 6.7%;
+  filter: drop-shadow(0 10px 12px #0005);
+}
+.ball-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.billiards,
+.billiards .skins [data-skin="green"] {
+  --felt: #1c8a52;
+  --rail: #126b3d;
+}
+.billiards[data-skin="blue"],
+.billiards .skins [data-skin="blue"] {
+  --felt: #2467b5;
+  --rail: #174a87;
+}
+.billiards[data-skin="red"],
+.billiards .skins [data-skin="red"] {
+  --felt: #a8323a;
+  --rail: #7d1f28;
+}
+.billiards[data-skin="violet"],
+.billiards .skins [data-skin="violet"] {
+  --felt: #6a48a8;
+  --rail: #4c3180;
+}
+.billiards[data-skin="teal"],
+.billiards .skins [data-skin="teal"] {
+  --felt: #128079;
+  --rail: #0c5f5a;
+}
+.billiards .skins button {
+  background: radial-gradient(circle, var(--felt) 58%, #7a4622 60%);
+}
+.billiards .cloths {
+  display: flex;
+  justify-content: center;
+}
+.felt {
+  fill: var(--felt);
+}
+.rails {
+  fill: var(--rail);
+}
+.target-ring {
+  fill: none;
+  stroke: #ffe27a;
+  stroke-width: 0.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ring-pulse 0.9s ease-in-out infinite alternate;
+}
+@keyframes ring-pulse {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+.cue-strike {
+  animation: strike 0.7s ease-in both;
+}
+@keyframes strike {
+  0% {
+    opacity: 0;
+    translate: var(--pull);
+  }
+  12%,
+  38% {
+    opacity: 1;
+    translate: var(--pull);
+  }
+  60% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 0;
+  }
+}
+/* Màn rộng: hai người đứng cạnh nhau phía trên bàn như bảng điểm. */
+@media (min-width: 640px) {
+  .board-frame.billiards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .board-frame.billiards > * {
+    grid-column: 1 / -1;
+  }
+  .board-frame.billiards > :first-child {
+    grid-area: 1 / 1;
+  }
+  .board-frame.billiards > :nth-child(3) {
+    grid-area: 1 / 2;
+  }
+}
+.billiards-table {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.billiards-table[data-aiming="true"] {
+  cursor: crosshair;
+  touch-action: none;
+}
+.billiards-table:focus-visible {
+  outline: 3px solid var(--primary-color);
+  outline-offset: 2px;
+}
+.billiards-table text {
+  user-select: none;
+}
+.cue-halo {
+  cursor: grab;
+}
+.shot-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.shot-controls:disabled {
+  opacity: 0.5;
+}
+.shot-controls .power {
+  display: flex;
+  flex: 1 1 14rem;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.shot-controls input {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: 2rem;
+  appearance: none;
+  border-radius: 1rem;
+  background: linear-gradient(90deg, #39b56a, #f2c230 55%, #e2382d) center / 100% 0.7rem no-repeat;
+  cursor: pointer;
+}
+.shot-controls input::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.7rem;
+  height: 1.7rem;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: #1a2230;
+  box-shadow: 0 1px 4px #0007;
+}
+.shot-controls input::-moz-range-thumb {
+  width: 1.2rem;
+  height: 1.2rem;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: #1a2230;
+  box-shadow: 0 1px 4px #0007;
+}
+.shot-controls .spin {
+  display: flex;
+  padding: 0.25rem;
+  border-radius: var(--radius-md);
+  background: var(--surface-hover);
+}
+.shot-controls .spin button {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 2.25rem;
+  padding-inline: 0.6rem;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.shot-controls .spin button[aria-pressed="true"] {
+  background: var(--surface-color);
+  color: var(--primary-color);
+}
+
+/* Điện thoại: bàn đứng, nút đánh nằm ngay bên phải để không phải cuộn trang giữa ngắm và đánh. */
+.billiards[data-upright="true"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.billiards[data-upright="true"]:has(.shot-controls) {
+  grid-template-columns: minmax(0, 1fr) 4.5rem;
+}
+.billiards[data-upright="true"] > :not(.billiards-stage, .shot-controls) {
+  grid-column: 1 / -1;
+}
+.billiards[data-upright="true"] .billiards-stage {
+  width: min(100%, 62dvh * 0.541);
+  min-width: 0;
+}
+.billiards[data-upright="true"] .shot-controls {
+  grid-column: 2;
+  grid-row: 2;
+  flex-flow: column nowrap;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+.billiards[data-upright="true"] .power {
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  gap: 0.25rem;
+}
+.billiards[data-upright="true"] .power input {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 2.5rem;
+  height: auto;
+  background: linear-gradient(0deg, #39b56a, #f2c230 55%, #e2382d) center / 0.7rem 100% no-repeat;
+}
+.billiards[data-upright="true"] .spin {
+  flex-direction: column;
+}
+.billiards[data-upright="true"] .spin button {
+  flex-direction: column;
+  gap: 0;
+  min-height: 2.6rem;
+  padding-inline: 0;
+  font-size: 0.75rem;
+}
+/* Điện thoại xoay ngang: nút đánh đứng bên phải bàn. */
+@media (max-height: 31rem) and (min-width: 640px) {
+  .board-frame.billiards {
+    grid-template-columns: 1fr 1fr 11rem;
+  }
+  .billiards .billiards-stage,
+  .billiards .message {
+    grid-column: 1 / 3;
+  }
+  .billiards .billiards-stage {
+    width: min(100%, (100dvh - 4.5rem) * 1.847);
+  }
+  .billiards .shot-controls {
+    grid-area: 1 / 3 / 4 / 4;
+    align-content: center;
+    justify-content: center;
+    min-width: 0;
+  }
+  .billiards .power {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0;
+  }
+  .billiards .power input {
+    flex: 1 1 100%;
+    order: 1;
+  }
+  .billiards .shot-controls .spin button {
+    flex-direction: column;
+    gap: 0;
+    font-size: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cue-strike,
+  .target-ring {
+    animation: none;
+  }
+  .cue-strike {
+    display: none;
+  }
+}

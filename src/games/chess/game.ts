@@ -19,7 +19,7 @@ const moveSchema: z.ZodType<ChessMove> = z.object({
   promotion: z.enum(PROMOTIONS).optional(),
 });
 
-export type ChessView = Pick<ChessState, "board" | "turn" | "whiteSeat" | "lastMove" | "ending"> & {
+export type ChessView = Pick<ChessState, "board" | "turn" | "whiteSeat" | "moves" | "ending"> & {
   check: number | null;
   /** Nước đi được của người đang xem; trống khi chưa tới lượt. */
   targets: Record<number, number[]>;
@@ -47,7 +47,7 @@ export const chess: GameDefinition<ChessState, ChessMove, ChessView, object> = {
     board: state.board,
     turn: state.turn,
     whiteSeat: state.whiteSeat,
-    lastMove: state.lastMove,
+    moves: state.moves,
     ending: state.ending,
     check: checkedKing(state),
     targets: seat !== null && chess.currentSeat(state) === seat ? chessTargets(state) : {},

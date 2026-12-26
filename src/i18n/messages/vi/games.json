@@ -10,7 +10,8 @@
     "bomber": "Đặt Bom",
     "tycoon": "Cờ Tỷ Phú",
     "racing": "Đua Xe",
-    "artillery": "Bắn Tọa Độ"
+    "artillery": "Bắn Tọa Độ",
+    "colorcards": "Bài Màu"
   },
   "taglines": {
     "caro": "Năm quân thẳng hàng là thắng",
@@ -23,7 +24,8 @@
     "bomber": "Đặt bom, phá thùng, sống tới cuối cùng",
     "tycoon": "Mua tỉnh thành, xây nhà, thu tiền thuê",
     "racing": "Drift qua cua, ném chuối, về đích trước",
-    "artillery": "Canh góc, canh gió, bắn văng đối thủ"
+    "artillery": "Canh góc, canh gió, bắn văng đối thủ",
+    "colorcards": "Cộng dồn, chặn lượt, hô một lá là thắng"
   },
   "home": {
     "title": "Rủ bạn vào chơi, hoặc đấu với máy",
@@ -109,6 +111,23 @@
       "terrace": "Ruộng bậc thang",
       "islands": "Đảo bay",
       "moon": "Cung trăng"
+    },
+    "cardMode": {
+      "label": "Kiểu chơi",
+      "classic": "Thường",
+      "chaos": "Hỗn loạn: 7 đổi bài, 0 chuyền bài"
+    },
+    "roles": {
+      "label": "Bộ vai",
+      "balanced": "Gợi ý",
+      "simple": "Dễ",
+      "chaos": "Hỗn loạn",
+      "random": "Ngẫu nhiên"
+    },
+    "luck": {
+      "label": "Kiểu bàn",
+      "classic": "Cổ điển",
+      "lucky": "Vui: có ô khiên và ô sao"
     }
   },
   "rules": {
@@ -122,7 +141,8 @@
       "1": "Đổ 1 hoặc 6 để đưa ngựa ra khỏi chuồng. Đổ 6 được đổ thêm lượt nữa.",
       "2": "Không được nhảy qua ngựa khác. Đi đúng vào ô có ngựa đối thủ thì đá nó về chuồng.",
       "3": "Hết một vòng thì lên các nấc đích, phải đổ vừa đủ số.",
-      "4": "Ai xếp đủ ngựa vào những nấc cao nhất (6, 5…) trước là thắng."
+      "4": "Ai xếp đủ ngựa vào những nấc cao nhất (6, 5…) trước là thắng.",
+      "5": "Bàn vui: ngựa đứng ô khiên không bị đá, vào ô sao được đổ thêm lượt."
     },
     "tienlen": {
       "1": "Mỗi người 13 lá. Ai cầm lá nhỏ nhất đánh trước và phải đánh lá đó.",
@@ -152,12 +172,13 @@
       "5": "Mỗi cú có 45 giây."
     },
     "werewolf": {
-      "1": "Mỗi người nhận một vai bí mật. Sói biết nhau, người khác thì không.",
-      "2": "Ban đêm sói chọn một người để cắn. Tiên tri soi một người, bảo vệ che chở một người, phù thuỷ có một bình cứu và một bình độc.",
+      "1": "Mỗi người nhận một vai bí mật. Sói biết nhau, người khác thì không. Chủ phòng chọn ván có những vai nào trước khi bắt đầu.",
+      "2": "Ban đêm sói chọn một người để cắn, các vai có phép làm việc của mình: soi, che chở, đầu độc, ghép đôi…",
       "3": "Trời sáng, cả làng biết ai chết rồi bàn bạc. Bấm vào một người để nói nhanh, hoặc nhắn trong khung chat.",
       "4": "Bỏ phiếu: ai nhiều phiếu nhất bị thiêu. Hoà phiếu hoặc phiếu trắng nhiều hơn thì không ai bị.",
-      "5": "Dân thắng khi hết sói. Sói thắng khi số sói bằng số người còn lại. Chú hề thắng một mình nếu bị làng thiêu.",
-      "6": "Người chết thấy hết vai và chỉ nhắn được với nhau. Ban đêm chỉ sói nhắn được với nhau."
+      "5": "Dân thắng khi hết sói và hết sát nhân. Sói thắng khi số sói bằng số người còn lại.",
+      "6": "Chú hề, sát nhân, người thổi sáo chơi một mình. Cặp đôi khác phe sống tới cuối thì cùng thắng.",
+      "7": "Người chết thấy hết vai và chỉ nhắn được với nhau. Ban đêm chỉ sói nhắn được với nhau."
     },
     "bomber": {
       "1": "Phá thùng để tìm đồ, đặt bom để hạ đối thủ. Ai sống cuối cùng thì thắng.",
@@ -192,6 +213,18 @@
       "6": "Chùm ba bắn ba viên. Bóng nảy nảy ba lần rồi nổ. Mũi khoan chui xuống đất mới nổ. Cánh diều đưa bạn tới chỗ nó rơi. Đi hoặc bắn ngang qua thùng dù để nhận máu hoặc thêm đạn.",
       "7": "Gây sát thương hay bị bắn đều làm đầy thanh nộ. Đầy rồi thì gọi được Mưa sao băng.",
       "8": "Hết 8 vòng thì nước dâng dần, hãy tìm chỗ cao."
+    },
+    "colorcards": {
+      "1": "Mỗi người 7 lá. Đánh hết bài trước là thắng. Những người còn lại xếp hạng theo điểm bài trên tay, ít điểm hơn thì xếp trên.",
+      "2": "Tới lượt thì chạm vào một lá cùng chất hoặc cùng số, cùng hình với lá trên bàn. Lá đánh được sẽ sáng viền vàng, máy tính và điện thoại bấm như nhau.",
+      "3": "Không có lá hợp thì chạm vào chồng bài để bốc một lá. Bốc trúng lá đánh được thì đánh luôn hoặc giữ lại.",
+      "4": "Mèo ngủ: người kế tiếp mất lượt. Cặp cá: đổi chiều chơi, khi chỉ có hai người thì bạn được đi tiếp.",
+      "5": "+2: người kế tiếp phải bốc 2 lá và mất lượt, trừ khi đỡ được bằng +2 hoặc +4. Số lá cộng dồn lên cho tới khi có người không đỡ nổi. Bị +4 thì chỉ +4 mới đỡ được.",
+      "6": "Chong chóng: đánh lúc nào cũng được và chọn chất mới. Chong chóng +4 còn bắt người kế tiếp bốc 4 lá.",
+      "7": "Còn hai lá mà sắp đánh một lá thì bấm nút Một lá! trước khi đánh. Quên hô là bị bắt, bốc thêm 2 lá.",
+      "8": "Kiểu Hỗn loạn: đánh lá 7 thì đổi cả tay bài với một người bạn chọn, đánh lá 0 thì cả bàn chuyền bài cho người kế tiếp.",
+      "9": "Tính điểm: lá số bằng đúng số của nó, lá phép 20, chong chóng 50. Chồng bài xào lại được 2 lần, hết nữa thì ai ít điểm nhất thắng.",
+      "10": "Mỗi lượt 20 giây. Hết giờ hoặc rời máy thì máy đánh hộ, quay lại là chơi tiếp."
     }
   },
   "friends": {
@@ -302,19 +335,40 @@
   "caro": {
     "board": "Bàn cờ caro",
     "cell": "Hàng {row}, cột {col}",
-    "tapAgain": "Chạm lần nữa vào ô đó để đặt quân"
+    "tapAgain": "Chạm lần nữa vào ô đó để đặt quân",
+    "stones": "{count} quân",
+    "won": "{name} được {count} quân liền",
+    "five": "{count} quân liền!",
+    "rules": {
+      "free": "Đủ 5 quân liền là thắng",
+      "blocked": "Bị chặn 2 đầu thì 5 quân chưa thắng"
+    },
+    "skins": {
+      "paper": "Giấy ô ly",
+      "chalk": "Bảng đen",
+      "wood": "Bàn gỗ",
+      "neon": "Đèn nê-ông"
+    }
   },
   "ludo": {
     "board": "Bàn cờ cá ngựa",
     "roll": "Đổ xúc xắc",
     "rolled": "{name} đổ được {value}",
     "choose": "Đổ được {value}, chọn ngựa để đi",
-    "piece": "Ngựa {number}"
+    "piece": "Ngựa {number}",
+    "kick": "Đá {name} về chuồng!",
+    "extraRoll": "Ô sao, đổ thêm!",
+    "topStep": "Lên nấc 6!",
+    "skins": {
+      "meadow": "Đồng cỏ",
+      "desert": "Sa mạc",
+      "snow": "Mùa đông",
+      "night": "Ban đêm"
+    }
   },
   "tienlen": {
     "play": "Đánh",
     "pass": "Bỏ lượt",
-    "clear": "Bỏ chọn",
     "passed": "Bỏ lượt",
     "finished": "Hết bài, hạng {place}",
     "cards": "{count} lá",
@@ -322,7 +376,24 @@
     "leadLowest": "Nước đầu phải có lá {card}",
     "hand": "Bài của bạn",
     "table": "Bài trên chiếu",
-    "lastPlace": "Hạng {place}, còn {count} lá"
+    "lastPlace": "Hạng {place}, còn {count} lá",
+    "suggest": "Gợi ý",
+    "arrange": "Xếp bài theo bộ",
+    "stuck": "Không có bộ nào chặn được",
+    "finishes": "{name} về {place, select, 1 {nhất} 2 {nhì} 3 {ba} other {bét}}!",
+    "chops": {
+      "two": "Chặt heo!",
+      "pairTwo": "Chặt đôi heo!",
+      "bomb": "Chặt chồng!"
+    },
+    "combos": {
+      "single": "Lẻ",
+      "pair": "Đôi",
+      "triple": "Ba lá",
+      "quad": "Tứ quý",
+      "straight": "Sảnh {count} lá",
+      "pairRun": "{count} đôi thông"
+    }
   },
   "chess": {
     "board": "Bàn cờ vua",
@@ -347,7 +418,15 @@
       "repetition": "Một thế lặp lại 3 lần",
       "quiet": "50 nước liền không ăn quân, không đi tốt",
       "material": "Không bên nào đủ quân để chiếu hết"
-    }
+    },
+    "letters": {
+      "n": "M",
+      "b": "T",
+      "r": "X",
+      "q": "H",
+      "k": "V"
+    },
+    "mate": "Chiếu hết!"
   },
   "xiangqi": {
     "board": "Bàn cờ tướng",
@@ -369,6 +448,27 @@
       "perpetual": "Chiếu mãi nên bị xử thua",
       "repetition": "Một thế lặp lại 3 lần",
       "quiet": "60 nước liền không ăn quân"
+    },
+    "captured": "Quân đã ăn",
+    "mate": "Chiếu bí!",
+    "pieceStyle": "Kiểu quân",
+    "styles": {
+      "han": "Chữ Hán",
+      "picture": "Hình vẽ"
+    },
+    "letters": {
+      "k": "Tg",
+      "a": "S",
+      "b": "T",
+      "n": "M",
+      "r": "X",
+      "c": "P",
+      "p": "B",
+      "forward": ".",
+      "back": "/",
+      "level": "-",
+      "front": "t",
+      "rear": "s"
     }
   },
   "billiards": {
@@ -393,6 +493,18 @@
       "noHit": "{name} không chạm bi nào",
       "wrongBall": "{name} chạm sai bi trước",
       "noRail": "{name} đánh không có bi nào chạm băng"
+    },
+    "cheers": {
+      "foul": "Lỗi!",
+      "break": "Phá bi đẹp!",
+      "many": "Ăn {count} bi!"
+    },
+    "cloths": {
+      "green": "Nỉ xanh lá",
+      "blue": "Nỉ xanh dương",
+      "red": "Nỉ đỏ",
+      "violet": "Nỉ tím",
+      "teal": "Nỉ xanh ngọc"
     }
   },
   "moveErrors": {
@@ -403,7 +515,9 @@
     "mustIncludeLowest": "Nước đầu phải có lá nhỏ nhất",
     "cannotBeat": "Bộ này không chặn được",
     "sameGuard": "Không che một người hai đêm liền",
-    "saidEnough": "Hôm nay bạn nói nhanh đủ rồi, nhắn trong khung chat nhé"
+    "saidEnough": "Hôm nay bạn nói nhanh đủ rồi, nhắn trong khung chat nhé",
+    "sameSilence": "Không bắt một người câm hai ngày liền",
+    "silenced": "Hôm nay bạn bị câm, không nói được"
   },
   "roomErrors": {
     "notHost": "Chỉ chủ phòng làm được việc này",
@@ -413,9 +527,10 @@
     "gameInProgress": "Ván đang chơi",
     "chatTooFast": "Bạn nhắn nhanh quá, chờ vài giây",
     "staleMove": "Lượt vừa đổi, thử lại",
-    "chatSilent": "Ban đêm phải im lặng",
+    "chatSilent": "Lúc này bạn phải im lặng",
     "prankTooFast": "Từ từ thôi, chờ vài giây",
-    "prankFromGrave": "Người chết không trêu ai được"
+    "prankFromGrave": "Người chết không trêu ai được",
+    "badDeck": "Bộ vai chưa hợp với số người trong phòng"
   },
   "leaderboard": {
     "title": "Bảng xếp hạng",
@@ -450,8 +565,8 @@
       },
       "guard": {
         "name": "Bảo vệ",
-        "about": "Mỗi đêm che chở một người khỏi sói, không che một người hai đêm liền.",
-        "how": "Ban đêm bấm vào người bạn nghĩ sói sẽ cắn, chọn chính mình cũng được. Người đó không chết vì sói đêm ấy, nhưng vẫn chết nếu trúng độc."
+        "about": "Mỗi đêm che chở một người khỏi sói và sát nhân, không che một người hai đêm liền.",
+        "how": "Ban đêm bấm vào người bạn nghĩ sẽ bị cắn, chọn chính mình cũng được. Người đó vẫn chết nếu trúng độc."
       },
       "witch": {
         "name": "Phù thuỷ",
@@ -461,7 +576,7 @@
       "hunter": {
         "name": "Thợ săn",
         "about": "Khi chết được bắn theo một người, trừ khi chết vì độc.",
-        "how": "Bạn không phải làm gì ban đêm. Khi bị sói cắn hoặc bị làng thiêu, bạn được chọn một người để bắn trước khi đi."
+        "how": "Bạn không phải làm gì ban đêm. Khi bị cắn hoặc bị thiêu, bạn được chọn một người để bắn trước khi đi."
       },
       "jester": {
         "name": "Chú hề",
@@ -472,6 +587,76 @@
         "name": "Dân làng",
         "about": "Không có phép gì. Quan sát, bàn bạc và bỏ phiếu tìm ra sói.",
         "how": "Ban đêm bạn ngủ. Ban ngày nghe xem ai nói mâu thuẫn, xem ai bỏ phiếu cho ai, rồi bỏ phiếu thiêu người bạn nghi nhất."
+      },
+      "alpha": {
+        "name": "Sói Đầu Đàn",
+        "about": "Đi cắn cùng bầy. Một lần trong ván, biến con mồi thành sói thay vì giết.",
+        "how": "Ban đêm chọn con mồi rồi bật Biến thành sói. Nếu con mồi được che chở hoặc được cứu thì phép vẫn còn cho đêm sau."
+      },
+      "cub": {
+        "name": "Sói Con",
+        "about": "Đi cắn cùng bầy. Nếu nó chết, đêm sau cả bầy nổi giận.",
+        "how": "Đêm nổi giận, bảo vệ và bình cứu đều vô dụng với con mồi của sói. Làng nên nghĩ kỹ trước khi thiêu sói con."
+      },
+      "shadow": {
+        "name": "Sói Ẩn",
+        "about": "Đi cắn cùng bầy. Tiên tri soi ra vẫn thấy không phải sói.",
+        "how": "Hãy mạnh dạn để người khác soi. Thám tử thì vẫn nhận ra bạn khác phe với dân."
+      },
+      "traitor": {
+        "name": "Kẻ Phản Bội",
+        "about": "Là người nhưng theo phe sói. Bạn biết sói là ai, sói không biết bạn.",
+        "how": "Ban đêm bạn ngủ. Ban ngày hãy bênh sói và dắt làng đi sai hướng. Bạn thắng khi phe sói thắng, kể cả khi đã chết."
+      },
+      "elder": {
+        "name": "Già Làng",
+        "about": "Sống sót qua lần đầu bị sói cắn.",
+        "how": "Bạn không phải làm gì ban đêm. Sáng ra bạn được báo riêng nếu đêm qua sói đã cắn hụt."
+      },
+      "prince": {
+        "name": "Hoàng Tử",
+        "about": "Lần đầu bị làng bỏ phiếu thiêu thì lộ mặt và được tha.",
+        "how": "Cứ nói thật là hoàng tử nếu bị dồn. Sau khi được tha, ai cũng biết bạn là hoàng tử."
+      },
+      "mayor": {
+        "name": "Trưởng Làng",
+        "about": "Ai cũng biết bạn là ai. Lá phiếu của bạn tính hai.",
+        "how": "Bạn dễ thành con mồi vì đã lộ mặt. Coi chừng: Sói Đầu Đàn có thể lén biến trưởng làng thành sói."
+      },
+      "detective": {
+        "name": "Thám Tử",
+        "about": "Mỗi đêm so hai người, biết họ cùng phe hay khác phe.",
+        "how": "Ban đêm bấm vào hai người rồi bấm So sánh. So một người đáng ngờ với một người đã rõ vai là chắc nhất."
+      },
+      "cupid": {
+        "name": "Thần Tình Yêu",
+        "about": "Đêm đầu ghép đôi hai người. Một người chết thì người kia chết theo.",
+        "how": "Đêm đầu bấm vào hai người rồi bấm Ghép đôi, chọn chính mình cũng được. Nếu hai người khác phe mà sống tới cuối cùng, cả hai cùng thắng."
+      },
+      "girl": {
+        "name": "Cô Bé Hé Mắt",
+        "about": "Mỗi đêm được hé mắt nhìn sói, nhưng có thể bị bắt gặp.",
+        "how": "Hé mắt thì thấy hai bóng người, một trong hai là sói. Cứ bốn lần có một lần sói bắt gặp và cắn bạn thay vì con mồi."
+      },
+      "priest": {
+        "name": "Thầy Tu",
+        "about": "Một lần trong ván, tạt nước thánh: trúng sói thì sói chết, nhầm người thì bạn chết.",
+        "how": "Ban đêm bấm vào người bạn chắc là sói rồi bấm Tạt nước thánh. Chưa chắc thì cứ để dành."
+      },
+      "silencer": {
+        "name": "Pháp Sư Câm",
+        "about": "Mỗi đêm làm một người câm cả ngày hôm sau.",
+        "how": "Người bị câm vẫn bỏ phiếu được nhưng không nói, không nhắn. Không chọn một người hai đêm liền."
+      },
+      "killer": {
+        "name": "Sát Nhân",
+        "about": "Chơi một mình. Mỗi đêm giết một người, sói cắn không chết.",
+        "how": "Bạn thắng khi chỉ còn bạn và nhiều nhất một người nữa. Bảo vệ cản được bạn, và làng vẫn thiêu được bạn."
+      },
+      "piper": {
+        "name": "Người Thổi Sáo",
+        "about": "Chơi một mình. Mỗi đêm mê hoặc hai người, thắng khi mọi người còn sống đều bị mê hoặc.",
+        "how": "Ban đêm bấm vào một hoặc hai người rồi bấm Thổi sáo. Người bị mê hoặc biết mình bị, nhưng không biết ai thổi."
       }
     },
     "roleCount": "{count, plural, =1 {{role}} other {# {role}}}",
@@ -502,7 +687,8 @@
       "night": "Đêm {day}",
       "sleep": "Cả làng đi ngủ. Sói thức dậy…",
       "day": "Ngày {day}",
-      "discuss": "Ai là sói?"
+      "discuss": "Ai là sói?",
+      "rage": "Sói con đã chết. Cả bầy nổi giận!"
     },
     "news": {
       "peace": "Đêm bình yên, không ai chết",
@@ -511,25 +697,38 @@
       "poison": "{name} đã bị đầu độc",
       "vote": "Làng đã thiêu {name}",
       "shot": "{name} đã bị thợ săn bắn",
-      "role": "Vai: {role}"
+      "role": "Vai: {role}",
+      "stab": "{name} đã bị sát nhân đâm",
+      "holy": "{name} trúng nước thánh và tan thành khói",
+      "backfire": "{name} tạt nước thánh nhầm người và trả giá",
+      "heartbreak": "{name} chết vì đau lòng",
+      "pardon": "{name} là Hoàng Tử! Làng tha mạng"
     },
     "ownDeath": {
       "bite": "Bạn đã bị sói cắn",
       "poison": "Bạn đã bị đầu độc",
       "vote": "Bạn bị cả làng thiêu",
-      "shot": "Bạn đã bị thợ săn bắn"
+      "shot": "Bạn đã bị thợ săn bắn",
+      "stab": "Sát nhân đã tìm thấy bạn",
+      "holy": "Nước thánh thiêu cháy bạn",
+      "backfire": "Bạn đã tạt nhầm người",
+      "heartbreak": "Người yêu đã mất, bạn đi theo"
     },
     "winners": {
       "wolves": "Phe Sói thắng",
       "village": "Dân làng thắng",
-      "jester": "Chú hề thắng"
+      "jester": "Chú hề thắng",
+      "killer": "Sát nhân thắng",
+      "piper": "Người thổi sáo thắng",
+      "lovers": "Tình yêu chiến thắng"
     },
     "says": {
       "suspect": "Tôi nghi {name}",
       "trust": "Tôi tin {name}",
       "seenWolf": "Tôi là tiên tri, {name} là SÓI",
       "seenGood": "Tôi là tiên tri, {name} không phải sói",
-      "innocent": "Tôi vô tội!"
+      "innocent": "Tôi vô tội!",
+      "role": "Tôi là {role}"
     },
     "hints": {
       "over": "Ván đã xong, vai của mọi người đã lật.",
@@ -556,7 +755,19 @@
       "voted": "Đã bỏ phiếu. Vẫn đổi được cho tới khi hết giờ.",
       "readyWait": "Chờ những người khác bàn xong.",
       "discuss": "Bấm vào một người trên sân để nói về họ, hoặc nhắn trong khung chat.",
-      "discussTarget": "Bạn muốn nói gì về {name}?"
+      "discussTarget": "Bạn muốn nói gì về {name}?",
+      "alpha": "Bấm vào một người để cắn. Muốn biến người đó thành sói thì bật nút bên dưới.",
+      "rage": "Sói con đã chết: đêm nay không gì cứu được con mồi.",
+      "detective": "Bấm vào hai người để so xem họ cùng phe hay khác phe.",
+      "cupid": "Bấm vào hai người để ghép đôi. Chọn chính mình cũng được.",
+      "piper": "Bấm vào một hoặc hai người để mê hoặc.",
+      "girl": "Hé mắt nhìn sói không? Bốn lần thì một lần bị bắt gặp.",
+      "priest": "Bấm vào người bạn chắc là sói, hoặc để dành nước thánh.",
+      "silencer": "Bấm vào người bạn muốn bắt câm ngày mai.",
+      "killer": "Bấm vào một người để giết đêm nay.",
+      "noted": "Đã ghi vào mục Điều bạn biết.",
+      "witchDoomed": "Đêm nay {name} bị sói cắn, nhưng bầy sói nổi giận nên thuốc cứu vô dụng.",
+      "muted": "Hôm nay bạn bị câm: không nói, không nhắn được, nhưng vẫn bỏ phiếu."
     },
     "actions": {
       "chooseFirst": "Chọn một người trên sân",
@@ -587,10 +798,83 @@
         "seenWolf": "Đã soi: là sói",
         "seenGood": "Đã soi: không phải sói",
         "innocent": "Tôi vô tội"
-      }
+      },
+      "chooseTwo": "Chọn hai người trên sân",
+      "infect": "Biến thành sói (còn 1 lần)",
+      "infectOn": "Sẽ biến thành sói, bấm lại để thôi",
+      "turn": "Biến {name} thành sói",
+      "compare": "So {first} với {second}",
+      "match": "Ghép đôi {first} và {second}",
+      "charm": "Thổi sáo cho {first}",
+      "charmTwo": "Thổi sáo cho {first} và {second}",
+      "peek": "Hé mắt nhìn",
+      "stab": "Giết {name}",
+      "splash": "Tạt nước thánh vào {name}",
+      "silence": "Bắt {name} câm",
+      "skip": "Bỏ qua đêm nay",
+      "save": "Để dành",
+      "claimRole": "Tôi là…"
     },
     "roleGuide": "Chức năng từng vai",
-    "showRoles": "Xem chức năng từng vai"
+    "showRoles": "Xem chức năng từng vai",
+    "camps": {
+      "wolves": "Phe Sói",
+      "village": "Phe Dân làng",
+      "solo": "Chơi một mình"
+    },
+    "setup": {
+      "title": "Các vai trong ván, {count} người",
+      "presets": {
+        "balanced": "Gợi ý",
+        "simple": "Dễ, ít vai",
+        "chaos": "Hỗn loạn",
+        "random": "Ngẫu nhiên"
+      },
+      "randomAbout": "Mỗi ván bốc một bộ vai khác nhau, vào ván mới biết có những vai nào.",
+      "customize": "Tự chọn từng vai",
+      "edit": "Sửa bộ vai tự chọn",
+      "close": "Đóng chọn vai",
+      "done": "Xong",
+      "about": "Bấm vào vai để thêm hoặc bỏ. Đã chọn {chosen}/{count} vai, chỗ còn lại là dân làng.",
+      "more": "Thêm {role}",
+      "fewer": "Bớt {role}",
+      "problems": {
+        "noWolf": "Cần ít nhất một con sói",
+        "tooManyWolves": "Nhiều sói quá, làng thua ngay từ đầu",
+        "tooManyRoles": "Nhiều vai hơn số người, hãy bỏ bớt"
+      },
+      "balance": {
+        "even": "Hai phe khá cân nhau",
+        "village": "Phe dân làng có lợi hơn",
+        "wolves": "Làng khó thắng với bộ vai này"
+      }
+    },
+    "living": "Còn {living}/{total} người",
+    "claimed": "Tự nhận: {role}",
+    "markGlimpsed": "Bạn đã thấy bóng người này",
+    "markLover": "Người yêu của bạn",
+    "markCharmed": "Đã bị mê hoặc",
+    "markMuted": "Bị câm hôm nay",
+    "notebook": "Điều bạn biết",
+    "notes": {
+      "day": "Đêm {day}",
+      "seenWolf": "{name} là SÓI",
+      "seenGood": "{name} không phải sói",
+      "same": "{first} và {second} cùng phe",
+      "different": "{first} và {second} khác phe",
+      "glimpsed": "{first} hoặc {second} là sói",
+      "sawNobody": "Không thấy con sói nào",
+      "lover": "{name} là người yêu của bạn. Người này chết thì bạn chết theo.",
+      "charmed": "Bạn đã bị mê hoặc bởi tiếng sáo",
+      "turned": "Bạn đã bị biến thành sói",
+      "survived": "Sói đã cắn bạn nhưng bạn sống sót. Lần sau sẽ chết."
+    },
+    "moments": {
+      "lover": "Bạn phải lòng {name}",
+      "charmed": "Tiếng sáo đã mê hoặc bạn",
+      "turned": "Bạn đã hoá sói",
+      "survived": "Bạn thoát chết trong gang tấc"
+    }
   },
   "pranks": {
     "throw": "Ném đồ",
@@ -914,6 +1198,79 @@
       "drill": "chui xuống đất rồi mới nổ, khoét hố lớn",
       "kite": "đưa bạn tới chỗ diều rơi, không gây sát thương",
       "storm": "gọi sáu quả sao băng rơi quanh chỗ trúng"
+    }
+  },
+  "colorcards": {
+    "board": "Bàn Bài Màu",
+    "hand": "Bài của bạn",
+    "you": "Bạn",
+    "deal": "Chia bài!",
+    "yourTurn": "Tới lượt bạn",
+    "turnOf": "Lượt của {name}",
+    "mustDraw": "Không có lá hợp, bốc một lá nhé",
+    "playDrawn": "Bốc trúng rồi! Đánh lá đó hoặc giữ lại",
+    "pendingCounter": "Bị +{count}! Đỡ lại hoặc bốc đủ",
+    "pendingTake": "Không đỡ được, bốc {count} lá",
+    "pickColor": "Chọn chất mới",
+    "pickTarget": "Đổi bài với ai?",
+    "swapWith": "Đổi bài với {name}",
+    "draw": "Bốc bài",
+    "take": "Bốc {count} lá",
+    "keep": "Giữ lại",
+    "cancel": "Thôi",
+    "have": "bạn có {count} lá",
+    "oneCard": "Một lá!",
+    "oneLeft": "1 lá",
+    "skipped": "Mất lượt",
+    "skip": "{name} mất lượt",
+    "skipYou": "Bạn mất lượt",
+    "reverse": "Đảo chiều!",
+    "swap": "{name} đổi bài với {other}",
+    "rotate": "Chuyền bài!",
+    "reshuffle": "Xào lại bài",
+    "caught": "{by} bắt {name} quên hô!",
+    "caughtYou": "{by} bắt bạn quên hô!",
+    "youWin": "Bạn thắng!",
+    "wins": "{name} thắng!",
+    "exhausted": "Hết bài! Tính điểm",
+    "over": "Ván đã xong",
+    "cards": "{count} lá",
+    "points": "{count} điểm",
+    "chaos": "Hỗn loạn",
+    "expand": "Mở to kín màn hình",
+    "shrink": "Thu nhỏ lại",
+    "suits": {
+      "fire": "Lửa",
+      "sun": "Nắng",
+      "leaf": "Lá",
+      "wave": "Sóng"
+    },
+    "faces": {
+      "skip": "Mất lượt",
+      "reverse": "Đảo chiều",
+      "drawTwo": "Cộng 2",
+      "wild": "Chong chóng",
+      "wildFour": "Chong chóng cộng 4"
+    },
+    "swapYou": "{name} đổi bài với bạn"
+  },
+  "duel": {
+    "moves": "Biên bản",
+    "noMoves": "Chưa có nước nào",
+    "first": "Về đầu ván",
+    "previous": "Lùi một nước",
+    "next": "Tới một nước",
+    "latest": "Về nước mới nhất",
+    "reviewing": "Đang xem lại nước {index}/{total}",
+    "skin": "Kiểu bàn",
+    "drag": "Bấm hoặc kéo quân để đi",
+    "lead": "Hơn {points} điểm quân",
+    "skins": {
+      "wood": "Gỗ",
+      "violet": "Tím",
+      "jade": "Ngọc",
+      "ocean": "Biển",
+      "night": "Đêm"
     }
   }
 }

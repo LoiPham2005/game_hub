@@ -10,7 +10,8 @@
     "bomber": "Bomb Party",
     "tycoon": "Tycoon Vietnam",
     "racing": "Kart Race",
-    "artillery": "Cannon Duel"
+    "artillery": "Cannon Duel",
+    "colorcards": "Color Clash"
   },
   "taglines": {
     "caro": "Five in a row wins",
@@ -23,7 +24,8 @@
     "bomber": "Drop bombs, break crates, be the last one alive",
     "tycoon": "Buy provinces, build and collect rent",
     "racing": "Drift the corners, drop bananas, finish first",
-    "artillery": "Read the wind, set the angle, blast them away"
+    "artillery": "Read the wind, set the angle, blast them away",
+    "colorcards": "Stack, skip, and shout on your last card"
   },
   "home": {
     "title": "Play with friends, or against the computer",
@@ -109,6 +111,23 @@
       "terrace": "Rice Terraces",
       "islands": "Sky Islands",
       "moon": "Moon Palace"
+    },
+    "cardMode": {
+      "label": "Mode",
+      "classic": "Classic",
+      "chaos": "Chaos: 7 swaps hands, 0 passes them on"
+    },
+    "roles": {
+      "label": "Roles",
+      "balanced": "Suggested",
+      "simple": "Easy",
+      "chaos": "Chaos",
+      "random": "Random"
+    },
+    "luck": {
+      "label": "Board",
+      "classic": "Classic",
+      "lucky": "Fun: shield and star cells"
     }
   },
   "rules": {
@@ -122,7 +141,8 @@
       "1": "Roll a 1 or 6 to bring a horse out. A 6 gives you another roll.",
       "2": "You cannot jump over other horses. Land exactly on an opponent to send it back.",
       "3": "After a full lap, climb the home steps with an exact roll.",
-      "4": "The first to fill the highest steps (6, 5…) with all their horses wins."
+      "4": "The first to fill the highest steps (6, 5…) with all their horses wins.",
+      "5": "Fun board: a horse on a shield cannot be kicked, landing on a star gives an extra roll."
     },
     "tienlen": {
       "1": "Everyone gets 13 cards. The lowest card goes first and must be played.",
@@ -152,12 +172,13 @@
       "5": "Each shot has 45 seconds."
     },
     "werewolf": {
-      "1": "Everyone gets a secret role. Wolves know each other, nobody else does.",
-      "2": "At night the wolves pick someone to bite. The seer checks one player, the guard protects one, and the witch has one healing and one poison potion.",
+      "1": "Everyone gets a secret role. Wolves know each other, nobody else does. The host picks which roles are in play before the start.",
+      "2": "At night the wolves pick someone to bite, and roles with powers do their work: checking, protecting, poisoning, pairing…",
       "3": "At sunrise the village learns who died, then talks. Tap a player for quick phrases, or use the chat.",
       "4": "Vote: whoever gets the most votes is burned. A tie, or more blank votes, spares everyone.",
-      "5": "The village wins when no wolves are left. Wolves win when they match everyone else in number. The jester wins alone if the village burns them.",
-      "6": "The dead see every role and can only chat with each other. At night only wolves can chat, among themselves."
+      "5": "The village wins when no wolves and no killer are left. Wolves win when they match everyone else in number.",
+      "6": "The jester, killer and piper play alone. Lovers from different sides win together if they are the last two alive.",
+      "7": "The dead see every role and can only chat with each other. At night only wolves can chat, among themselves."
     },
     "bomber": {
       "1": "Break crates to find items and drop bombs on your rivals. The last player alive wins.",
@@ -192,6 +213,18 @@
       "6": "Triple fires three shells. Bouncer bounces three times, then explodes. Drill digs in before it explodes. Kite carries you to where it lands. Walk or shoot through a parachute crate for health or extra ammo.",
       "7": "Dealing and taking damage both fill your rage bar. When it is full you can call a Meteor Storm.",
       "8": "After 8 rounds the water starts rising, so find high ground."
+    },
+    "colorcards": {
+      "1": "Everyone gets 7 cards. First to empty their hand wins. The rest are ranked by the points left in hand, fewest first.",
+      "2": "On your turn, tap a card with the same suit, number or picture as the top card. Playable cards get a yellow outline. It works the same on a computer and a phone.",
+      "3": "Nothing fits? Tap the deck to draw one card. If the drawn card can be played, play it right away or keep it.",
+      "4": "Sleeping cat: the next player loses a turn. Two koi: play changes direction. With two players you go again.",
+      "5": "+2: the next player draws 2 and loses the turn, unless they answer with a +2 or +4. The total keeps growing until someone can't answer. Only a +4 answers a +4.",
+      "6": "Pinwheel: play it any time and pick the new suit. The +4 pinwheel also makes the next player draw 4.",
+      "7": "With two cards left, press One card! before you play. Forget and you get caught: draw 2 more.",
+      "8": "Chaos mode: playing a 7 swaps your whole hand with a player you choose, and a 0 passes every hand to the next player.",
+      "9": "Points: number cards are worth their number, picture cards 20, pinwheels 50. The deck is reshuffled twice; when it runs out again, the fewest points wins.",
+      "10": "Each turn lasts 20 seconds. If time runs out or you leave, a bot plays for you until you come back."
     }
   },
   "friends": {
@@ -302,19 +335,40 @@
   "caro": {
     "board": "Caro board",
     "cell": "Row {row}, column {col}",
-    "tapAgain": "Tap the same cell again to place your stone"
+    "tapAgain": "Tap the same cell again to place your stone",
+    "stones": "{count, plural, one {# stone} other {# stones}}",
+    "won": "{name} got {count} in a row",
+    "five": "{count} in a row!",
+    "rules": {
+      "free": "Five in a row wins",
+      "blocked": "Five blocked at both ends does not win"
+    },
+    "skins": {
+      "paper": "Notebook",
+      "chalk": "Blackboard",
+      "wood": "Wooden board",
+      "neon": "Neon"
+    }
   },
   "ludo": {
     "board": "Horse race board",
     "roll": "Roll the die",
     "rolled": "{name} rolled {value}",
     "choose": "You rolled {value}, pick a horse",
-    "piece": "Horse {number}"
+    "piece": "Horse {number}",
+    "kick": "{name} kicked home!",
+    "extraRoll": "Star! Roll again",
+    "topStep": "Reached step 6!",
+    "skins": {
+      "meadow": "Meadow",
+      "desert": "Desert",
+      "snow": "Winter",
+      "night": "Night"
+    }
   },
   "tienlen": {
     "play": "Play",
     "pass": "Pass",
-    "clear": "Clear",
     "passed": "Passed",
     "finished": "Out of cards, place {place}",
     "cards": "{count} cards",
@@ -322,7 +376,24 @@
     "leadLowest": "The first play must include {card}",
     "hand": "Your hand",
     "table": "Cards on the table",
-    "lastPlace": "Place {place}, {count} left"
+    "lastPlace": "Place {place}, {count} left",
+    "suggest": "Hint",
+    "arrange": "Group cards by combo",
+    "stuck": "You have nothing that beats this",
+    "finishes": "{name} finishes {place, select, 1 {first} 2 {second} 3 {third} other {last}}!",
+    "chops": {
+      "two": "Two chopped!",
+      "pairTwo": "Pair of twos chopped!",
+      "bomb": "Bomb over bomb!"
+    },
+    "combos": {
+      "single": "Single",
+      "pair": "Pair",
+      "triple": "Triple",
+      "quad": "Four of a kind",
+      "straight": "{count}-card straight",
+      "pairRun": "{count} pairs in a row"
+    }
   },
   "chess": {
     "board": "Chess board",
@@ -347,7 +418,15 @@
       "repetition": "Same position 3 times",
       "quiet": "50 moves without a capture or pawn move",
       "material": "Neither side can checkmate"
-    }
+    },
+    "letters": {
+      "n": "N",
+      "b": "B",
+      "r": "R",
+      "q": "Q",
+      "k": "K"
+    },
+    "mate": "Checkmate!"
   },
   "xiangqi": {
     "board": "Chinese chess board",
@@ -369,6 +448,27 @@
       "perpetual": "Lost by endless checking",
       "repetition": "Same position 3 times",
       "quiet": "60 moves without a capture"
+    },
+    "captured": "Captured pieces",
+    "mate": "Checkmate!",
+    "pieceStyle": "Piece style",
+    "styles": {
+      "han": "Chinese characters",
+      "picture": "Pictures"
+    },
+    "letters": {
+      "k": "K",
+      "a": "A",
+      "b": "E",
+      "n": "H",
+      "r": "R",
+      "c": "C",
+      "p": "P",
+      "forward": "+",
+      "back": "-",
+      "level": "=",
+      "front": "f",
+      "rear": "r"
     }
   },
   "billiards": {
@@ -393,6 +493,18 @@
       "noHit": "{name} hit nothing",
       "wrongBall": "{name} hit the wrong ball first",
       "noRail": "{name} sent no ball to a cushion"
+    },
+    "cheers": {
+      "foul": "Foul!",
+      "break": "Great break!",
+      "many": "{count} balls down!"
+    },
+    "cloths": {
+      "green": "Green cloth",
+      "blue": "Blue cloth",
+      "red": "Red cloth",
+      "violet": "Violet cloth",
+      "teal": "Teal cloth"
     }
   },
   "moveErrors": {
@@ -403,7 +515,9 @@
     "mustIncludeLowest": "The first play must include the lowest card",
     "cannotBeat": "This set does not beat the table",
     "sameGuard": "You cannot protect the same player twice in a row",
-    "saidEnough": "No quick phrases left today, use the chat"
+    "saidEnough": "No quick phrases left today, use the chat",
+    "sameSilence": "You cannot silence the same player two days in a row",
+    "silenced": "You are silenced today and cannot speak"
   },
   "roomErrors": {
     "notHost": "Only the host can do that",
@@ -413,9 +527,10 @@
     "gameInProgress": "The game is in progress",
     "chatTooFast": "You are typing too fast, wait a few seconds",
     "staleMove": "The turn just changed, try again",
-    "chatSilent": "Stay quiet at night",
+    "chatSilent": "You must stay silent right now",
     "prankTooFast": "Slow down for a few seconds",
-    "prankFromGrave": "The dead cannot prank anyone"
+    "prankFromGrave": "The dead cannot prank anyone",
+    "badDeck": "These roles do not fit the number of players"
   },
   "leaderboard": {
     "title": "Leaderboard",
@@ -450,8 +565,8 @@
       },
       "guard": {
         "name": "Guard",
-        "about": "Protect one player each night, never the same one twice in a row.",
-        "how": "At night tap whoever you think the wolves will bite, even yourself. They survive the wolves that night, but not poison."
+        "about": "Protect one player each night from wolves and the killer, never the same one twice in a row.",
+        "how": "At night tap whoever you think will be attacked, even yourself. They can still die from poison."
       },
       "witch": {
         "name": "Witch",
@@ -461,7 +576,7 @@
       "hunter": {
         "name": "Hunter",
         "about": "Shoots one player when dying, unless killed by poison.",
-        "how": "You do nothing at night. When the wolves bite you or the village burns you, you may shoot one player before you go."
+        "how": "You do nothing at night. When you are bitten or burned, you may shoot one player before you go."
       },
       "jester": {
         "name": "Jester",
@@ -472,6 +587,76 @@
         "name": "Villager",
         "about": "No special power. Watch, talk and vote to find the wolves.",
         "how": "You sleep at night. By day, listen for contradictions, see who votes for whom, and vote for your top suspect."
+      },
+      "alpha": {
+        "name": "Alpha Wolf",
+        "about": "Bites with the pack. Once per game, turns the prey into a wolf instead of killing.",
+        "how": "At night pick the prey and switch on Turn into a wolf. If the prey is protected or healed, you keep the power."
+      },
+      "cub": {
+        "name": "Wolf Cub",
+        "about": "Bites with the pack. If it dies, the pack rages the next night.",
+        "how": "On a rage night neither the guard nor the healing potion can save the wolves' prey. Think twice before burning the cub."
+      },
+      "shadow": {
+        "name": "Shadow Wolf",
+        "about": "Bites with the pack. The seer sees you as not a wolf.",
+        "how": "Dare people to check you. The detective can still tell you are not on the village side."
+      },
+      "traitor": {
+        "name": "Traitor",
+        "about": "A human on the wolves' side. You know the wolves, they do not know you.",
+        "how": "You sleep at night. By day defend the wolves and mislead the village. You win with the wolves, even when dead."
+      },
+      "elder": {
+        "name": "Elder",
+        "about": "Survives the first wolf bite.",
+        "how": "You do nothing at night. You are told in private when the wolves tried and failed."
+      },
+      "prince": {
+        "name": "Prince",
+        "about": "The first time the village votes to burn you, you are revealed and spared.",
+        "how": "Feel free to say you are the prince when pressed. Once spared, everyone knows it."
+      },
+      "mayor": {
+        "name": "Mayor",
+        "about": "Everyone knows who you are. Your vote counts twice.",
+        "how": "Being known makes you an easy target. Beware: the Alpha Wolf may secretly turn the mayor."
+      },
+      "detective": {
+        "name": "Detective",
+        "about": "Compares two players each night to learn if they are on the same side.",
+        "how": "At night tap two players, then Compare. Comparing a suspect with a known player tells you most."
+      },
+      "cupid": {
+        "name": "Cupid",
+        "about": "Pairs two players on the first night. When one dies, so does the other.",
+        "how": "On the first night tap two players, then Pair. You may pick yourself. Lovers from different sides win together if they are the last two alive."
+      },
+      "girl": {
+        "name": "Peeking Girl",
+        "about": "May peek at the wolves each night, at the risk of being caught.",
+        "how": "Peeking shows two silhouettes, one of them a wolf. One time in four the wolves catch you and bite you instead."
+      },
+      "priest": {
+        "name": "Priest",
+        "about": "Once per game throws holy water: a wolf dies, but hitting a human kills you.",
+        "how": "At night tap someone you are sure is a wolf, then Throw. Keep it while you are unsure."
+      },
+      "silencer": {
+        "name": "Silencer",
+        "about": "Silences one player each night for the whole next day.",
+        "how": "A silenced player can still vote but cannot speak or chat. Never the same player twice in a row."
+      },
+      "killer": {
+        "name": "Serial Killer",
+        "about": "Plays alone. Kills one player each night and survives wolf bites.",
+        "how": "You win when at most one other player is left. The guard can stop you, and the village can burn you."
+      },
+      "piper": {
+        "name": "Piper",
+        "about": "Plays alone. Charms two players each night and wins when everyone alive is charmed.",
+        "how": "At night tap one or two players, then Charm. Charmed players know it, but not who did it."
       }
     },
     "roleCount": "{count, plural, =1 {{role}} other {# × {role}}}",
@@ -502,7 +687,8 @@
       "night": "Night {day}",
       "sleep": "The village sleeps. The wolves wake…",
       "day": "Day {day}",
-      "discuss": "Who is the wolf?"
+      "discuss": "Who is the wolf?",
+      "rage": "The cub is dead. The pack is raging!"
     },
     "news": {
       "peace": "A quiet night, nobody died",
@@ -511,25 +697,38 @@
       "poison": "{name} was poisoned",
       "vote": "The village burned {name}",
       "shot": "{name} was shot by the hunter",
-      "role": "Role: {role}"
+      "role": "Role: {role}",
+      "stab": "{name} was stabbed by the killer",
+      "holy": "Holy water turned {name} to smoke",
+      "backfire": "{name} threw holy water at a human and paid for it",
+      "heartbreak": "{name} died of a broken heart",
+      "pardon": "{name} is the Prince! The village spares them"
     },
     "ownDeath": {
       "bite": "The wolves got you",
       "poison": "You were poisoned",
       "vote": "The village burned you",
-      "shot": "The hunter shot you"
+      "shot": "The hunter shot you",
+      "stab": "The killer found you",
+      "holy": "Holy water burned you",
+      "backfire": "You hit an innocent human",
+      "heartbreak": "Your lover is gone, and so are you"
     },
     "winners": {
       "wolves": "The wolves win",
       "village": "The village wins",
-      "jester": "The jester wins"
+      "jester": "The jester wins",
+      "killer": "The killer wins",
+      "piper": "The piper wins",
+      "lovers": "Love wins"
     },
     "says": {
       "suspect": "I suspect {name}",
       "trust": "I trust {name}",
       "seenWolf": "I am the seer, {name} is a WOLF",
       "seenGood": "I am the seer, {name} is not a wolf",
-      "innocent": "I am innocent!"
+      "innocent": "I am innocent!",
+      "role": "I am the {role}"
     },
     "hints": {
       "over": "The game is over and every role is revealed.",
@@ -556,7 +755,19 @@
       "voted": "Vote cast. You can still change it until time runs out.",
       "readyWait": "Waiting for the others to finish talking.",
       "discuss": "Tap a player to talk about them, or use the chat.",
-      "discussTarget": "What do you want to say about {name}?"
+      "discussTarget": "What do you want to say about {name}?",
+      "alpha": "Tap a player to bite. To turn them into a wolf, use the switch below.",
+      "rage": "The cub is dead: nothing can save tonight's prey.",
+      "detective": "Tap two players to learn if they are on the same side.",
+      "cupid": "Tap two players to pair. You may pick yourself.",
+      "piper": "Tap one or two players to charm.",
+      "girl": "Peek at the wolves? One time in four you get caught.",
+      "priest": "Tap someone you are sure is a wolf, or keep the holy water.",
+      "silencer": "Tap the player to silence tomorrow.",
+      "killer": "Tap a player to kill tonight.",
+      "noted": "Saved under What you know.",
+      "witchDoomed": "The wolves bit {name} tonight, but the pack is raging and your healing potion is useless.",
+      "muted": "You are silenced today: no talking or chatting, but you can vote."
     },
     "actions": {
       "chooseFirst": "Choose a player",
@@ -587,10 +798,83 @@
         "seenWolf": "Checked: a wolf",
         "seenGood": "Checked: not a wolf",
         "innocent": "I am innocent"
-      }
+      },
+      "chooseTwo": "Choose two players",
+      "infect": "Turn into a wolf (1 left)",
+      "infectOn": "Will turn into a wolf, tap to undo",
+      "turn": "Turn {name} into a wolf",
+      "compare": "Compare {first} and {second}",
+      "match": "Pair {first} and {second}",
+      "charm": "Charm {first}",
+      "charmTwo": "Charm {first} and {second}",
+      "peek": "Peek",
+      "stab": "Kill {name}",
+      "splash": "Throw holy water at {name}",
+      "silence": "Silence {name}",
+      "skip": "Skip tonight",
+      "save": "Keep it",
+      "claimRole": "I am the…"
     },
     "roleGuide": "What each role does",
-    "showRoles": "What each role does"
+    "showRoles": "What each role does",
+    "camps": {
+      "wolves": "Wolves",
+      "village": "Village",
+      "solo": "On their own"
+    },
+    "setup": {
+      "title": "Roles for {count} players",
+      "presets": {
+        "balanced": "Suggested",
+        "simple": "Easy, few roles",
+        "chaos": "Chaos",
+        "random": "Random"
+      },
+      "randomAbout": "Every game draws a different set of roles. You see them once the game starts.",
+      "customize": "Pick each role",
+      "edit": "Edit my roles",
+      "close": "Close role picker",
+      "done": "Done",
+      "about": "Tap a role to add or remove it. {chosen}/{count} chosen, the rest are villagers.",
+      "more": "Add {role}",
+      "fewer": "Remove {role}",
+      "problems": {
+        "noWolf": "You need at least one wolf",
+        "tooManyWolves": "Too many wolves, the village would lose at once",
+        "tooManyRoles": "More roles than players, remove some"
+      },
+      "balance": {
+        "even": "Both sides are about even",
+        "village": "The village has the edge",
+        "wolves": "Hard for the village to win with these roles"
+      }
+    },
+    "living": "{living}/{total} alive",
+    "claimed": "Claims to be: {role}",
+    "markGlimpsed": "You saw this silhouette",
+    "markLover": "Your lover",
+    "markCharmed": "Charmed",
+    "markMuted": "Silenced today",
+    "notebook": "What you know",
+    "notes": {
+      "day": "Night {day}",
+      "seenWolf": "{name} is a WOLF",
+      "seenGood": "{name} is not a wolf",
+      "same": "{first} and {second} are on the same side",
+      "different": "{first} and {second} are on different sides",
+      "glimpsed": "{first} or {second} is a wolf",
+      "sawNobody": "You saw no wolves",
+      "lover": "{name} is your lover. If they die, you die too.",
+      "charmed": "The pipe has charmed you",
+      "turned": "You were turned into a wolf",
+      "survived": "The wolves bit you but you survived. Next time you will die."
+    },
+    "moments": {
+      "lover": "You fell in love with {name}",
+      "charmed": "The pipe has charmed you",
+      "turned": "You are a wolf now",
+      "survived": "You barely survived"
+    }
   },
   "pranks": {
     "throw": "Throw something",
@@ -914,6 +1198,79 @@
       "drill": "digs in before it explodes, leaves a big hole",
       "kite": "carries you to where it lands, no damage",
       "storm": "calls six meteors down around the spot you hit"
+    }
+  },
+  "colorcards": {
+    "board": "Color Clash table",
+    "hand": "Your cards",
+    "you": "You",
+    "deal": "Dealing!",
+    "yourTurn": "Your turn",
+    "turnOf": "{name}'s turn",
+    "mustDraw": "Nothing fits, draw a card",
+    "playDrawn": "It fits! Play it or keep it",
+    "pendingCounter": "+{count} on you! Answer it or draw",
+    "pendingTake": "No answer, draw {count} cards",
+    "pickColor": "Pick the new suit",
+    "pickTarget": "Swap hands with whom?",
+    "swapWith": "Swap hands with {name}",
+    "draw": "Draw",
+    "take": "Draw {count}",
+    "keep": "Keep it",
+    "cancel": "Cancel",
+    "have": "you have {count}",
+    "oneCard": "One card!",
+    "oneLeft": "1 left",
+    "skipped": "Skipped",
+    "skip": "{name} is skipped",
+    "skipYou": "You are skipped",
+    "reverse": "Reverse!",
+    "swap": "{name} swaps with {other}",
+    "rotate": "Pass them on!",
+    "reshuffle": "Reshuffling",
+    "caught": "{by} caught {name} not shouting!",
+    "caughtYou": "{by} caught you not shouting!",
+    "youWin": "You win!",
+    "wins": "{name} wins!",
+    "exhausted": "Deck empty! Count points",
+    "over": "Game over",
+    "cards": "{count, plural, one {# card} other {# cards}}",
+    "points": "{count, plural, one {# point} other {# points}}",
+    "chaos": "Chaos",
+    "expand": "Fill the screen",
+    "shrink": "Shrink",
+    "suits": {
+      "fire": "Fire",
+      "sun": "Sun",
+      "leaf": "Leaf",
+      "wave": "Wave"
+    },
+    "faces": {
+      "skip": "Skip",
+      "reverse": "Reverse",
+      "drawTwo": "Plus 2",
+      "wild": "Pinwheel",
+      "wildFour": "Pinwheel plus 4"
+    },
+    "swapYou": "{name} swaps with you"
+  },
+  "duel": {
+    "moves": "Moves",
+    "noMoves": "No moves yet",
+    "first": "Back to the start",
+    "previous": "Previous move",
+    "next": "Next move",
+    "latest": "Back to the latest move",
+    "reviewing": "Reviewing move {index}/{total}",
+    "skin": "Board style",
+    "drag": "Tap or drag a piece to move",
+    "lead": "{points} points ahead",
+    "skins": {
+      "wood": "Wood",
+      "violet": "Violet",
+      "jade": "Jade",
+      "ocean": "Ocean",
+      "night": "Night"
     }
   }
 }

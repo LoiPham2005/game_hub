@@ -5,6 +5,7 @@ import type { BilliardsView } from "@/games/billiards/game";
 import type { TienLenView } from "@/games/tienlen/game";
 import type { BomberView } from "@/games/bomber/game";
 import type { ArtilleryView } from "@/games/artillery/game";
+import type { ColorView } from "@/games/colorcards/game";
 import type { RacingView } from "@/games/racing/game";
 import type { CaroView } from "@/games/caro/game";
 import { GAME_REGISTRY } from "@/games/registry";
@@ -273,6 +274,43 @@ describe("game room", () => {
     expect(after.seats[seat]!.forfeited).toBe(false);
   }, 30_000);
 
+  it("lets only the host choose the werewolf roles, and blocks a deck that does not fit", async () => {
+    const roomId = await createRoom({ gameId: "werewolf", mode: "custom", capacity: 6 });
+    const players: Player[] = [];
+    for (const id of ["an", "binh", "chi", "dung", "em"]) players.push(await join(roomId, id));
+    const [host, guest] = players as [Player, Player];
+    expect((await host.until((s) => s.seats.filter(Boolean).length === 5)).options).toMatchObject({
+      roles: "balanced",
+    });
+    guest.room.send("options", { roles: "wolf.girl" });
+    host.room.send("options", { roles: "wolf.dragon" });
+    await vi.waitFor(() => {
+      expect(guest.errors).toContain("notHost");
+      expect(host.errors).toContain("invalidMove");
+    });
+    host.room.send("options", { roles: "wolf.shadow.seer" });
+    await guest.until((s) => s.options.roles === "wolf.shadow.seer");
+    for (const player of players.slice(1)) player.room.send("ready", { ready: true });
+    await host.until((s) => s.seats.every((seat, i) => i === 0 || !seat || seat.ready));
+    host.room.send("start");
+    await vi.waitFor(() => expect(host.errors).toContain("badDeck"));
+
+    host.room.send("options", { roles: "shadow.girl" });
+    await host.until((s) => s.options.roles === "shadow.girl");
+    host.room.send("start");
+    const started = await guest.until((s) => s.status === "playing");
+    expect((started.game!.view as WerewolfView).deck).toEqual([
+      "shadow",
+      "girl",
+      "villager",
+      "villager",
+      "villager",
+    ]);
+    expect(started.options.discussSeconds).toBe(90);
+    host.room.send("options", { roles: "balanced" });
+    await vi.waitFor(() => expect(host.errors).toContain("gameInProgress"));
+  }, 15_000);
+
   it("runs a bomb game live, and plays for whoever drops", async () => {
     const { host, guest } = await startGame("bomber");
     const frames: BomberView[] = [];
@@ -348,6 +386,26 @@ describe("game room", () => {
     expect(view).toMatchObject({ seq: 1, show: { seat: 0, weapon: "triple" } });
     expect(view.show!.shells).toHaveLength(3);
     expect(shot.game!.turnMsLeft).toBeGreaterThan(30_000);
+  });
+
+  it("deals color cards face down for everyone else, and passes the turn after a draw", async () => {
+    const { host, guest } = await startGame("colorcards");
+    const mine = host.snapshot.game!.view as ColorView;
+    const theirs = guest.snapshot.game!.view as ColorView;
+    expect(mine.hand).toHaveLength(7);
+    expect(theirs.hand).toHaveLength(7);
+    expect(mine.hand.filter((card) => theirs.hand.includes(card))).toEqual([]);
+    for (const { snapshot } of [host, guest]) {
+      expect(snapshot.game!.view).not.toHaveProperty("hands");
+      expect(snapshot.game!.view).not.toHaveProperty("pile");
+      expect((snapshot.game!.view as ColorView).revealed).toBeNull();
+    }
+    const { ply } = host.snapshot.game!;
+    host.move({ type: "draw" });
+    const seen = (await guest.until((s) => s.game!.ply > ply)).game!.view as ColorView;
+    expect(seen.handCounts).toEqual([8, 7]);
+    expect(seen.drawn).toBeNull();
+    expect(seen.hand).toEqual(theirs.hand);
   });
 
   it("keeps the tycoon deck secret, and stops once every human is out", async () => {

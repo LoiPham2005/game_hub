@@ -1,9 +1,11 @@
+import { groupByRank, listCombos } from "./combos";
 import { randomInt, shuffle } from "../rng";
 import type { BotLevel, Rng } from "../types";
 import {
   RANK_TWO,
   beats,
   classify,
+  isBomb,
   isOver,
   pass,
   play,
@@ -13,47 +15,6 @@ import {
 } from "./logic";
 
 type Candidate = number[] | null;
-
-function groupByRank(hand: readonly number[]): number[][] {
-  const groups: number[][] = Array.from({ length: 13 }, () => []);
-  for (const card of hand) groups[rankOf(card)]!.push(card);
-  return groups;
-}
-
-/**
- * Mọi bộ đáng cân nhắc. Trong sảnh / đôi thông chỉ lá CUỐI quyết định mạnh yếu, nên các bậc
- * dưới luôn dùng chất nhỏ nhất, chỉ bậc cuối mới thử nhiều chất.
- */
-export function listCombos(hand: readonly number[]): number[][] {
-  const groups = groupByRank(hand);
-  const out: number[][] = [];
-
-  for (const group of groups) {
-    for (const card of group) out.push([card]);
-    for (let i = 0; i < group.length; i++)
-      for (let j = i + 1; j < group.length; j++) out.push([group[i]!, group[j]!]);
-    if (group.length === 3) out.push([...group]);
-    if (group.length === 4) {
-      out.push(group.slice(0, 3), [group[0]!, group[1]!, group[3]!], group.slice(1), [...group]);
-    }
-  }
-
-  for (let start = 0; start < RANK_TWO; start++) {
-    for (let end = start; end < RANK_TWO && groups[end]!.length > 0; end++) {
-      if (end - start < 2) continue;
-      const lower = groups.slice(start, end).map((group) => group[0]!);
-      for (const top of groups[end]!) out.push([...lower, top]);
-    }
-    for (let end = start; end < RANK_TWO && groups[end]!.length > 1; end++) {
-      if (end - start < 2) continue;
-      const lower = groups.slice(start, end).flatMap((group) => group.slice(0, 2));
-      const top = groups[end]!;
-      out.push([...lower, top[0]!, top[1]!]);
-      if (top.length > 2) out.push([...lower, top[0]!, top.at(-1)!]);
-    }
-  }
-  return out;
-}
 
 /** Ước lượng số lượt cần để đánh hết bài, lá lẻ càng nhỏ càng nặng. */
 function burden(hand: readonly number[]): number {
@@ -86,11 +47,6 @@ function burden(hand: readonly number[]): number {
   };
   return Math.min(loose(counts), straightsFirst(5), straightsFirst(3), straightsFirst(2));
 }
-
-const isBomb = (cards: readonly number[]) => {
-  const kind = classify(cards)?.kind;
-  return kind === "quad" || kind === "pairRun";
-};
 
 function without(hand: readonly number[], cards: readonly number[]): number[] {
   return hand.filter((card) => !cards.includes(card));

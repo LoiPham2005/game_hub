@@ -16,16 +16,21 @@ function erase<View, Move>(board: ComponentType<BoardProps<View, Move>>): AnyBoa
 /** Tải riêng từng bàn: vào phòng caro thì trình duyệt không phải tải code của các game khác. */
 export const GAME_BOARDS: Record<GameId, AnyBoard> = {
   caro: erase(dynamic(() => import("./caro-board").then((m) => m.CaroBoard))),
-  ludo: erase(dynamic(() => import("./ludo-board").then((m) => m.LudoBoard))),
-  tienlen: erase(dynamic(() => import("./tienlen-table").then((m) => m.TienLenTable))),
+  ludo: erase(dynamic(() => import("./ludo/ludo-board").then((m) => m.LudoBoard))),
+  tienlen: erase(dynamic(() => import("./tienlen/tienlen-table").then((m) => m.TienLenTable))),
   chess: erase(dynamic(() => import("./chess-board").then((m) => m.ChessBoard))),
   xiangqi: erase(dynamic(() => import("./xiangqi-board").then((m) => m.XiangqiBoard))),
-  billiards: erase(dynamic(() => import("./billiards-table").then((m) => m.BilliardsTable))),
+  billiards: erase(
+    dynamic(() => import("./billiards/billiards-table").then((m) => m.BilliardsTable)),
+  ),
   werewolf: erase(dynamic(() => import("./werewolf/werewolf-board").then((m) => m.WerewolfBoard))),
   bomber: erase(dynamic(() => import("./bomber/bomber-board").then((m) => m.BomberBoard))),
   tycoon: erase(dynamic(() => import("./tycoon/tycoon-board").then((m) => m.TycoonBoard))),
   racing: erase(dynamic(() => import("./racing/racing-board").then((m) => m.RacingBoard))),
   artillery: erase(
     dynamic(() => import("./artillery/artillery-board").then((m) => m.ArtilleryBoard)),
+  ),
+  colorcards: erase(
+    dynamic(() => import("./colorcards/colorcards-board").then((m) => m.ColorCardsBoard)),
   ),
 };

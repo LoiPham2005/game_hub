@@ -11,7 +11,6 @@ import {
   type RoomErrorCode,
   type RoomSnapshot,
 } from "@/games/protocol";
-import type { LudoView } from "@/games/ludo/game";
 import type { MoveErrorCode } from "@/games/types";
 import type { LiveFeed } from "./boards/types";
 import { requestApi } from "./request-api";
@@ -38,26 +37,11 @@ export type RoomNotice = { id: number; code: RoomErrorCode | MoveErrorCode };
 
 const RETRY_DELAYS_MS = [500, 1_000, 2_000, 3_000, 5_000, 5_000, 8_000, 8_000, 10_000];
 
+/** Tiếng thắng thua. Tiếng của từng nước đi do bàn chơi tự lo. */
 function playSnapshotSound(previous: RoomSnapshot | null, next: RoomSnapshot): void {
-  if (!previous?.game || !next.game) return;
+  if (previous?.status !== "playing" || next.status !== "finished") return;
   const seat = next.you.seat;
-  if (next.status === "finished" && previous.status === "playing") {
-    playSound(seat === null || next.result?.places[seat] === 1 ? "win" : "lose");
-    return;
-  }
-  if (previous.game.ply === next.game.ply) return;
-  // Bida phát tiếng theo từng va chạm, Ma Sói theo từng cảnh, bom theo khung hình, Cờ Tỷ Phú theo
-  // từng việc được chiếu: bàn chơi tự lo.
-  if (["billiards", "werewolf", "bomber", "tycoon", "racing", "artillery"].includes(next.gameId))
-    return;
-  if (next.gameId === "ludo") {
-    const before = previous.game.view as LudoView;
-    const after = next.game.view as LudoView;
-    if (after.roll && after.roll.count !== before.roll?.count) return playSound("roll");
-    if (after.lastStep?.kicked) return playSound("kick");
-  }
-  const myTurn = seat !== null && next.game.turnSeat === seat;
-  playSound(myTurn && previous.game.turnSeat !== seat ? "turn" : "place");
+  playSound(seat === null || next.result?.places[seat] === 1 ? "win" : "lose");
 }
 
 /**

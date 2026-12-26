@@ -3,6 +3,7 @@ import {
   GATE,
   STABLE,
   TRACK_LENGTH,
+  luckyCell,
   movablePieces,
   targetOf,
   trackCell,
@@ -15,7 +16,7 @@ const EXIT_COST = 9;
 /** Số quân đối thủ đứng sau trong tầm một lần đổ. */
 function threatsAt(state: LudoState, seat: number, progress: number): number {
   const cell = trackCell(state.corners[seat]!, progress);
-  if (cell === null) return 0;
+  if (cell === null || (state.isLucky && luckyCell(cell) === "shield")) return 0;
   let threats = 0;
   state.pieces.forEach((row, other) => {
     if (other === seat) return;
@@ -46,6 +47,7 @@ export function chooseLudoPiece(state: LudoState, seat: number, level: BotLevel,
     let score = to - from + rng() * 0.5;
     if (from === STABLE) score += 9;
     if (to > GATE && from <= GATE) score += 6;
+    if (state.isLucky && cell !== null && luckyCell(cell) === "star") score += 5;
 
     state.pieces.forEach((row, other) => {
       if (other === seat || cell === null) return;

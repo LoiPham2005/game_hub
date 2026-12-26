@@ -15,7 +15,8 @@ import { GAME_CATALOG, GAME_IDS } from "./catalog";
 import { GAME_REGISTRY } from "./registry";
 import { seededRng } from "./rng";
 import { tienlen } from "./tienlen/game";
-import { beats, classify, pass, play, type TienLenState } from "./tienlen/logic";
+import { arrangeHand, playableCombos } from "./tienlen/combos";
+import { beats, classify, isChop, pass, play, playError, type TienLenState } from "./tienlen/logic";
 import { BOT_LEVELS } from "./types";
 
 const at = (row: number, col: number) => row * CARO_SIZE + col;
@@ -138,7 +139,7 @@ describe("caro", () => {
     for (let game = 0; game < 4; game++) {
       const rng = seededRng(game + 50);
       let state = createCaroState("free", game % 2);
-      while (state.winner === null && state.moveCount < 225) {
+      while (state.winner === null && state.moves.length < 225) {
         const level = state.turn === 0 ? "hard" : "easy";
         state = placeStone(state, state.turn, chooseCaroMove(state, state.turn, level, rng, 40));
       }
@@ -175,6 +176,23 @@ describe("ludo", () => {
     ]);
     expect(movablePieces(applyRoll(state, 5))).toEqual([]);
     expect(movablePieces(applyRoll(state, 2))).toEqual([0]);
+  });
+
+  it("protects a horse on a shield and rerolls on a star, only on the lucky board", () => {
+    // Ô 4 là khiên, ô 9 là sao; ghế 1 ngồi đối diện nên tiến độ 32 chính là ô 4.
+    const shielded = withPieces([
+      [0, -1],
+      [32, -1],
+    ]);
+    expect(movablePieces(applyRoll(shielded, 4))).toEqual([0]);
+    expect(applyRoll({ ...shielded, isLucky: true }, 4)).toMatchObject({ phase: "roll", turn: 1 });
+
+    const nearStar = withPieces([
+      [7, -1],
+      [-1, -1],
+    ]);
+    expect(applyStep(applyRoll(nearStar, 2), 0).turn).toBe(1);
+    expect(applyStep(applyRoll({ ...nearStar, isLucky: true }, 2), 0).turn).toBe(0);
   });
 
   it("kicks an opponent on an exact landing", () => {
@@ -317,5 +335,39 @@ describe("tien len", () => {
     expect(view).not.toHaveProperty("hands");
     expect(view.revealed).toBeNull();
     expect(tienlen.viewFor(state, null).hand).toEqual([]);
+  });
+
+  it("suggests only playable combos, smallest first, bombs last", () => {
+    const hand = [...cards("3s 3c 4s 5s 9s 9c 9d 9h As 2s")].sort((a, b) => a - b);
+    const free = playableCombos(hand, null, null);
+    expect(free[0]).toEqual(cards("3s 4s 5s"));
+    const overAce = playableCombos(hand, cards("Ac"), null);
+    expect(overAce).toEqual([cards("2s")]);
+    const overTwo = playableCombos(hand, cards("2h"), null);
+    expect(overTwo).toEqual([cards("9s 9c 9d 9h")]);
+    for (const combo of free) expect(playError(combo, null, null)).toBeNull();
+    expect(
+      playableCombos(hand, null, cards("3s")[0]!).every((c) => c.includes(cards("3s")[0]!)),
+    ).toBe(true);
+  });
+
+  it("groups a hand by combo without losing a card", () => {
+    const hand = [...cards("3s 4s 5s 6s 9s 9c 9d 9h Js Jc As 2s 2h")].sort((a, b) => a - b);
+    const groups = arrangeHand(hand);
+    expect(groups).toEqual([
+      cards("9s 9c 9d 9h"),
+      cards("3s 4s 5s 6s"),
+      cards("Js Jc"),
+      cards("As"),
+      cards("2s 2h"),
+    ]);
+    expect(groups.flat().sort((a, b) => a - b)).toEqual(hand);
+  });
+
+  it("calls it a chop only when a bomb lands on a two or a bomb", () => {
+    const quad = cards("9s 9c 9d 9h");
+    expect(isChop(quad, cards("2s"))).toBe(true);
+    expect(isChop(cards("3s 3c 4s 4c 5s 5c 6s 6c"), quad)).toBe(true);
+    expect(isChop(cards("2h"), cards("2s"))).toBe(false);
   });
 });

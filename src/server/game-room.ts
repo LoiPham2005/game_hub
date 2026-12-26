@@ -361,7 +361,18 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
       if (players.some((seat) => !seat.ready && seat.playerId !== this.hostId)) {
         return this.fail(client, "notReady");
       }
+      const problem = this.game.optionsProblem?.(this.options, players.length);
+      if (problem) return this.fail(client, problem);
       this.startGame();
+    });
+
+    // Chủ phòng đổi cách chơi khi chưa vào ván; phòng ghép nhanh giữ kiểu chung.
+    on(CLIENT_MESSAGES.options, z.record(z.string(), z.unknown()), (_seat, data, client) => {
+      if (!asHost(client) || this.mode === "quick") return;
+      const parsed = this.game.optionsSchema.safeParse({ ...this.options, ...data });
+      if (!parsed.success) return this.fail(client, "invalidMove");
+      this.options = parsed.data as Record<string, string | number>;
+      this.sync();
     });
 
     on(

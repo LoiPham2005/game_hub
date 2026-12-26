@@ -13,6 +13,7 @@ import {
 
 const optionsSchema = z.object({
   pieceCount: z.union([z.literal(2), z.literal(4)]).default(2),
+  luck: z.enum(["classic", "lucky"]).default("classic"),
 });
 const moveSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("roll") }),
@@ -31,7 +32,7 @@ export const ludo: GameDefinition<LudoState, LudoMove, LudoView, z.infer<typeof 
   moveSchema,
 
   createState: ({ playerCount, options, startSeat }) =>
-    createLudoState(playerCount, options.pieceCount, startSeat),
+    createLudoState(playerCount, options.pieceCount, startSeat, options.luck === "lucky"),
   currentSeat: (state) => (state.winner === null ? state.turn : null),
 
   applyMove(state, seat, move, rng) {

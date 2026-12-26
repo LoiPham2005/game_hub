@@ -1,3 +1,5 @@
+import { DECK_PRESETS } from "./werewolf/roles";
+
 /** Thông tin game an toàn cho trình duyệt — không kéo theo luật và bot vào bundle. */
 export const GAME_IDS = [
   "caro",
@@ -11,6 +13,7 @@ export const GAME_IDS = [
   "tycoon",
   "racing",
   "artillery",
+  "colorcards",
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
@@ -47,9 +50,12 @@ export const GAME_CATALOG: Record<GameId, GameInfo> = {
     minPlayers: 2,
     maxPlayers: 4,
     minutes: 15,
-    options: [{ key: "pieceCount", values: [2, 4], defaultValue: 2 }],
+    options: [
+      { key: "pieceCount", values: [2, 4], defaultValue: 2 },
+      { key: "luck", values: ["classic", "lucky"], defaultValue: "classic" },
+    ],
   },
-  tienlen: { id: "tienlen", minPlayers: 2, maxPlayers: 4, minutes: 5, options: [] },
+  tienlen: { id: "tienlen", minPlayers: 2, maxPlayers: 4, ownSeats: true, minutes: 5, options: [] },
   chess: { id: "chess", minPlayers: 2, maxPlayers: 2, minutes: 20, options: [] },
   xiangqi: { id: "xiangqi", minPlayers: 2, maxPlayers: 2, minutes: 20, options: [] },
   billiards: { id: "billiards", minPlayers: 2, maxPlayers: 2, minutes: 10, options: [] },
@@ -61,7 +67,10 @@ export const GAME_CATALOG: Record<GameId, GameInfo> = {
     party: true,
     ownSeats: true,
     minutes: 15,
-    options: [{ key: "discussSeconds", values: [45, 90, 180], defaultValue: 90 }],
+    options: [
+      { key: "roles", values: DECK_PRESETS, defaultValue: "balanced" },
+      { key: "discussSeconds", values: [45, 90, 180], defaultValue: 90 },
+    ],
   },
   bomber: {
     id: "bomber",
@@ -95,6 +104,15 @@ export const GAME_CATALOG: Record<GameId, GameInfo> = {
     ownSeats: true,
     minutes: 5,
     options: [{ key: "map", values: ["terrace", "islands", "moon"], defaultValue: "terrace" }],
+  },
+  colorcards: {
+    id: "colorcards",
+    minPlayers: 2,
+    maxPlayers: 6,
+    defaultPlayers: 4,
+    ownSeats: true,
+    minutes: 4,
+    options: [{ key: "cardMode", values: ["classic", "chaos"], defaultValue: "classic" }],
   },
 };
 

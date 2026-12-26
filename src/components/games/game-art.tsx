@@ -28,6 +28,7 @@ export const GAME_LOOKS: Record<GameId, GameLook> = {
   tycoon: { color: "#1f9e8f", edge: "#0f665c", ink: "#ffffff", Art: TycoonArt },
   racing: { color: "#e8323f", edge: "#9c1a29", ink: "#ffffff", Art: RacingArt },
   artillery: { color: "#2f8fd8", edge: "#1a5f9c", ink: "#ffffff", Art: ArtilleryArt },
+  colorcards: { color: "#5a3fc0", edge: "#38238a", ink: "#ffffff", Art: ColorCardsArt },
 };
 
 export function gameStyle(gameId: GameId): CSSProperties {
@@ -57,6 +58,70 @@ export function GameThumb({ gameId, className }: { gameId: GameId; className?: s
       gameId={gameId}
       className={cn("size-12 flex-none rounded-token-sm ring-1 ring-line", className)}
     />
+  );
+}
+
+/** Bốn lá xoè, mỗi lá một chất, chong chóng ở giữa. */
+function ColorCardsArt() {
+  const cards = [
+    {
+      turn: -33,
+      main: "#2ea35c",
+      light: "#5fcb7f",
+      mark: "M0-26C-22-8-16 16 0 28 16 16 22-8 0-26z",
+    },
+    {
+      turn: -11,
+      main: "#2a78db",
+      light: "#8cc4ff",
+      mark: "M-24 18C-24-8-8-26 14-26 6-14 10-2 26 2 20 16 6 22-24 18z",
+    },
+    { turn: 11, main: "#f6b01a", light: "#ffe27a", mark: "M0-28L8-8 28 0 8 8 0 28-8 8-28 0-8-8z" },
+    {
+      turn: 33,
+      main: "#e63a35",
+      light: "#ffc53d",
+      mark: "M2-30C4-12 20-8 20 10 20 22 10 28 0 28S-20 22-20 8C-20-2-14-6-12-16-6-12-4-8-3-4 2-10 4-20 2-30z",
+    },
+  ];
+  return (
+    <>
+      <path d="M0 0H400V300H0z" fill="#2a1c5e" />
+      <circle cx="200" cy="170" r="190" fill="#43308a" />
+      <circle cx="200" cy="170" r="128" fill="#5a3fc0" />
+      {[
+        [40, 44, "#ff8a3a"],
+        [120, 24, "#ffe27a"],
+        [280, 24, "#8cc4ff"],
+        [360, 44, "#5fcb7f"],
+      ].map(([x, y, fill]) => (
+        <g key={x}>
+          <path d={`M${x} -4V${y}`} stroke="#170f3d" strokeWidth="3" />
+          <ellipse cx={x} cy={y} rx="15" ry="18" fill={String(fill)} />
+          <ellipse cx={x} cy={y} rx="7" ry="10" fill="#fff6df" />
+        </g>
+      ))}
+      {cards.map(({ turn, main, light, mark }) => (
+        <g key={turn} transform={`translate(200 330) rotate(${turn})`}>
+          <rect x="-46" y="-256" width="92" height="138" rx="13" fill="#170f3d" opacity=".4" />
+          <rect x="-48" y="-262" width="96" height="140" rx="13" fill="#fff6df" />
+          <rect x="-41" y="-255" width="82" height="126" rx="8" fill={main} />
+          <path d={mark} transform="translate(0 -196) scale(1.15)" fill={light} />
+        </g>
+      ))}
+      <g transform="translate(200 244)">
+        <circle r="46" fill="#170f3d" />
+        {["#e63a35", "#f6b01a", "#2ea35c", "#2a78db"].map((fill, index) => (
+          <path
+            key={fill}
+            d="M0 0C-4-14-2-28 8-38 22-34 30-22 30-6 20-2 10 0 0 0z"
+            fill={fill}
+            transform={`rotate(${index * 90})`}
+          />
+        ))}
+        <circle r="7" fill="#fff6df" />
+      </g>
+    </>
   );
 }
 

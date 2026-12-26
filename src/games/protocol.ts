@@ -96,6 +96,7 @@ export type RoomErrorCode =
   | "notHost"
   | "notEnoughPlayers"
   | "notReady"
+  | "badDeck"
   | "seatTaken"
   | "gameInProgress"
   | "chatTooFast"
@@ -107,6 +108,7 @@ export type RoomErrorCode =
 export const CLIENT_MESSAGES = {
   ready: "ready",
   start: "start",
+  options: "options",
   addBot: "addBot",
   removeSeat: "removeSeat",
   sit: "sit",

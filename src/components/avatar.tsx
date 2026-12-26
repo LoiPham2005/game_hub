@@ -36,7 +36,7 @@ function Smile({ y, color = INK }: { y: number; color?: string }) {
 }
 
 /** Mỗi nhân vật một nền và một khuôn mặt trong khung 64 × 64. */
-const AVATARS: Record<AvatarId, { color: string; face: ReactNode }> = {
+export const AVATARS: Record<AvatarId, { color: string; face: ReactNode }> = {
   rat: {
     color: "#5b8def",
     face: (

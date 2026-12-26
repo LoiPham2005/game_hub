@@ -52,9 +52,17 @@ const INK = { white: ["#fffdf6", "#2b2438"], black: ["#322a40", "#f1ebdf"] } as 
 
 /** `letter`: chữ hoa là quân trắng, chữ thường là quân đen. */
 export function ChessPiece({ letter }: { letter: string }) {
-  const [fill, line] = INK[letter === letter.toUpperCase() ? "white" : "black"];
+  const side = letter === letter.toUpperCase() ? "white" : "black";
+  const [fill, line] = INK[side];
   return (
-    <g fill={fill} stroke={line} strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round">
+    <g
+      data-side={side}
+      fill={fill}
+      stroke={line}
+      strokeWidth="1.8"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+    >
       {SHAPES[letter.toLowerCase()]}
     </g>
   );

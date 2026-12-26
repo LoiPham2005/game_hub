@@ -2,7 +2,7 @@
 
 Web chơi game nhiều người: **caro**, **cờ vua**, **cờ tướng**, **bida 8 bi** (2 người), **cờ cá ngựa**,
 **tiến lên miền Nam**, **đặt bom**, **cờ tỷ phú**, **bắn tọa độ** (2–4 người),
-**đua xe** (2–6 người) và **ma sói** (5–12 người).
+**đua xe**, **bài màu** (2–6 người) và **ma sói** (5–12 người).
 Chơi với người, với máy ba mức, hoặc trộn cả hai trong một phòng. Khách vào chơi không cần tài
 khoản; ván giữa các tài khoản đã đăng nhập thì tính điểm xếp hạng.
 
@@ -119,12 +119,19 @@ Cờ vua và cờ tướng dùng chung bộ tìm nước `src/games/board-search
 môn chỉ viết `position.ts` (sinh nước đi, chấm điểm). Sửa luật đi quân thì chạy `board-games.test.ts`: nó
 đếm số thế cờ và so với con số chuẩn.
 
+Biên bản, xem lại từng nước và kiểu bàn của cờ vua, cờ tướng, caro nằm ở `boards/duel.tsx`; tên nước lấy từ
+`src/games/{chess,xiangqi}/record.ts`. Cá ngựa có tuỳ chọn bàn vui (`luck: "lucky"`): ô khiên không bị đá, ô sao
+đổ thêm lượt. Tiến lên gợi ý nước và xếp bài bằng `src/games/tienlen/combos.ts`, máy chơi cũng dùng file đó.
+
 Bida: server tính cú đánh, trình duyệt chạy lại cùng `billiards/physics.ts` để chiếu. File đó chỉ được dùng
 `+ - * /` và `Math.sqrt`, không thì hai bên lệch nhau. Game có nước đi cần thời gian chiếu thì khai báo
 `settleMs`; phòng sẽ chờ hết quãng đó mới tính giờ lượt sau và báo kết quả.
 
 Ma sói: cả bàn cùng làm một lúc nên game khai báo `phase` và `endPhase` thay cho lượt; phòng tự chạy đồng hồ
-từng chặng. Kịch bản, số sói theo số người và thời gian mỗi chặng nằm ở `werewolf/logic.ts`. Mọi thứ gửi
+từng chặng. Kịch bản và thời gian mỗi chặng nằm ở `werewolf/logic.ts`; 21 vai, phe và các bộ vai theo số người ở
+`werewolf/roles.ts`. Chủ phòng chọn vai bằng tuỳ chọn `roles` (tên bộ có sẵn hoặc danh sách vai), đổi được trong phòng
+chờ qua lệnh `options`; `optionsProblem` chặn bộ vai không hợp số người. Điều riêng mỗi người biết nằm trong `notes`,
+vai lúc chia nằm trong `dealt` (vai đang giữ có thể khác vì bị biến thành sói). Mọi thứ gửi
 xuống trình duyệt phải qua `viewWerewolf`, máy cũng chỉ đọc cái đó, nên không ai thấy vai của người khác.
 `chatRule` quyết định ai nghe được ai: đêm chỉ sói nói với nhau, người chết chỉ nói với người chết.
 
@@ -149,6 +156,11 @@ chỉ chiếu lại (`boards/artillery/engine.ts`), không tự tính, nên máy
 đường ngắm thì chạy thẳng hàm `walk`, `launch`, `glide` của `physics.ts` để phản hồi ngay dưới tay. Đất là khối ban đầu
 (`layers`) trừ đi danh sách hố (`craters`). Bản đồ ở `maps.ts`, màu ở `scene/themes.ts`, cây nhà ở `scene/ground.ts`, sức
 đạn ở `weapons.ts`. Hết `CALM_ROUNDS` vòng thì nước dâng, để ván nào cũng có hồi kết.
+
+Bài màu: mỗi nước ghi lại từng việc vừa xảy ra vào `events` kèm số bài của mọi người; trình duyệt chiếu lại qua
+`replay()` trong `colorcards/timeline.ts`, nơi cũng giữ thời gian mỗi việc cho cả hai bên. Sự kiện gửi cho cả phòng nên
+không bao giờ chứa lá vừa bốc; bài trên tay chỉ đi qua `hand` và `drawn` của `viewFor`. Bộ bài vẽ bằng SVG trong
+`boards/colorcards/card-face.tsx`. Máy mức khó chia lại những lá chưa thấy rồi đánh thử nhiều lần, không nhìn bài thật.
 
 **Ném đồ, làm mặt**: có ở mọi game (`prank-bar.tsx`, `prank-layer.tsx`), server chỉ chuyển tiếp và giới hạn
 số lần. Bàn chơi mới muốn đồ bay trúng chỗ nào thì đặt `data-seat-anchor={ghế}` ở đó. Thêm món: `THROWABLES`

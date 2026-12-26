@@ -36,7 +36,17 @@ type Effect =
   | "cannon"
   | "splash"
   | "boing"
-  | "drill";
+  | "drill"
+  | "card"
+  | "shuffle"
+  | "shout"
+  | "wood"
+  | "capture"
+  | "pencil"
+  | "dice"
+  | "slap"
+  | "gallop"
+  | "neigh";
 type Sound = Note | Effect;
 
 /** [tần số Hz, bắt đầu s, dài s] — tổng hợp bằng WebAudio, không cần tệp âm thanh. */
@@ -87,6 +97,31 @@ type Layer = {
   /** Rung cao độ: số lần mỗi giây và biên độ Hz. */
   vibrato?: [number, number];
 };
+
+/** Tiếng gỗ gõ xuống bàn. */
+function knock(start: number, loudness: number, frequency = 240): Layer[] {
+  return [
+    {
+      source: "sine",
+      pitch: [
+        [start, frequency],
+        [start + 0.06, frequency * 0.55],
+      ],
+      loudness: [
+        [start, loudness * 0.7],
+        [start + 0.09, 0],
+      ],
+    },
+    {
+      source: "noise",
+      pitch: [[start, frequency * 6]],
+      loudness: [
+        [start, loudness * 0.6],
+        [start + 0.03, 0],
+      ],
+    },
+  ];
+}
 
 const EFFECTS: Record<Effect, Layer[]> = {
   howl: [
@@ -656,6 +691,87 @@ const EFFECTS: Record<Effect, Layer[]> = {
         [0.38, 0],
       ],
       vibrato: [46, 60],
+    },
+  ],
+  card: [
+    {
+      source: "noise",
+      pitch: [
+        [0, 5200],
+        [0.05, 1300],
+      ],
+      loudness: [
+        [0, 0.34],
+        [0.07, 0],
+      ],
+    },
+  ],
+  shuffle: Array.from({ length: 9 }, (_, index) => ({
+    source: "noise" as const,
+    pitch: [
+      [index * 0.07, 4200],
+      [index * 0.07 + 0.05, 1500],
+    ],
+    loudness: [
+      [index * 0.07, 0.22],
+      [index * 0.07 + 0.06, 0],
+    ],
+  })),
+  shout: [523, 659, 988].map((frequency, index) => ({
+    source: "square" as const,
+    pitch: [[index * 0.08, frequency]],
+    loudness: [
+      [index * 0.08, 0.07],
+      [index * 0.08 + (index === 2 ? 0.4 : 0.1), 0],
+    ],
+  })),
+  wood: knock(0, 0.5),
+  capture: [...knock(0, 0.5), ...knock(0.07, 0.7)],
+  pencil: [0, 0.09].map((start) => ({
+    source: "noise" as const,
+    pitch: [
+      [start, 2600],
+      [start + 0.07, 4800],
+    ],
+    loudness: [
+      [start, 0],
+      [start + 0.03, 0.2],
+      [start + 0.08, 0],
+    ],
+  })),
+  dice: [0, 0.08, 0.15, 0.24, 0.36, 0.52].flatMap((start, index) =>
+    knock(start, 0.42 - index * 0.05, 520 - index * 30),
+  ),
+  slap: [
+    {
+      source: "noise",
+      pitch: [
+        [0, 2400],
+        [0.09, 500],
+      ],
+      loudness: [
+        [0, 0.6],
+        [0.11, 0],
+      ],
+    },
+    ...knock(0, 0.35, 120),
+  ],
+  gallop: [0, 0.1].flatMap((start) => knock(start, 0.3, 340)),
+  neigh: [
+    {
+      source: "sawtooth",
+      pitch: [
+        [0, 620],
+        [0.12, 1150],
+        [0.75, 480],
+      ],
+      loudness: [
+        [0, 0],
+        [0.06, 0.1],
+        [0.5, 0.07],
+        [0.8, 0],
+      ],
+      vibrato: [15, 130],
     },
   ],
   raspberry: [

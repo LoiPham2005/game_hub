@@ -69,15 +69,15 @@ song trong `src/games/<id>.test.ts`. Xong bước này game đã chơi được 
 
 Đủ các chỗ sau. Cột cuối cho biết quên thì có ai báo không:
 
-| File                                                                                              | Thêm gì                                                              | Quên thì                         |
-| ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------- |
-| `src/games/catalog.ts`                                                                            | id trong `GAME_IDS`, mục trong `GAME_CATALOG`                        | TypeScript báo                   |
-| `src/games/registry.ts`                                                                           | `<id>: erase(<id>)`                                                  | TypeScript báo                   |
-| `src/components/games/boards/index.tsx`                                                           | `erase(dynamic(() => import(...)))`                                  | TypeScript báo                   |
-| `src/components/games/game-art.tsx`                                                               | mục `GAME_LOOKS`: màu và tranh bìa                                   | TypeScript báo                   |
-| `src/i18n/messages/{vi,en}/games.json`                                                            | `names`, `taglines`, `rules`, `options`, nhóm chữ riêng `<id>`       | **Một phần không ai báo**        |
-| `src/components/games/use-game-room.ts`                                                           | thêm id vào danh sách tắt tiếng mặc định, nếu bàn chơi tự phát tiếng | **Không ai báo**, tiếng bị chồng |
-| `MoveErrorCode` (`types.ts`) + `MOVE_ERRORS` (`game-room.tsx`) + `moveErrors` trong hai file dịch | chỉ khi có mã lỗi mới                                                | **`MOVE_ERRORS` không ai báo**   |
+| File                                                                                              | Thêm gì                                                                       | Quên thì                                |
+| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------- |
+| `src/games/catalog.ts`                                                                            | id trong `GAME_IDS`, mục trong `GAME_CATALOG`                                 | TypeScript báo                          |
+| `src/games/registry.ts`                                                                           | `<id>: erase(<id>)`                                                           | TypeScript báo                          |
+| `src/components/games/boards/index.tsx`                                                           | `erase(dynamic(() => import(...)))`                                           | TypeScript báo                          |
+| `src/components/games/game-art.tsx`                                                               | mục `GAME_LOOKS`: màu và tranh bìa                                            | TypeScript báo                          |
+| `src/i18n/messages/{vi,en}/games.json`                                                            | `names`, `taglines`, `rules`, `options`, nhóm chữ riêng `<id>`                | **Một phần không ai báo**               |
+| `src/components/games/game-room.tsx`                                                              | `WIDE_BOARDS` nếu bàn cần rộng, `CONFETTI_GAMES` nếu muốn pháo giấy khi thắng | **Không ai báo**, bàn nhỏ hơn cần thiết |
+| `MoveErrorCode` (`types.ts`) + `MOVE_ERRORS` (`game-room.tsx`) + `moveErrors` trong hai file dịch | chỉ khi có mã lỗi mới                                                         | **`MOVE_ERRORS` không ai báo**          |
 
 Trang chủ, sảnh, phòng, lịch sử, xếp hạng, API và ảnh xem trước link tự nhận game mới. **Không cần migration**:
 bảng ván đấu lưu `gameId` dạng chuỗi.

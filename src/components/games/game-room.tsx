@@ -8,9 +8,11 @@ import { useCallback, useEffect, useState } from "react";
 import { InviteFriends } from "@/components/friends/invite-friends";
 import { Button } from "@/components/ui/button";
 import { useDialog } from "@/components/ui/dialog";
-import { GAME_CATALOG } from "@/games/catalog";
+import { GAME_CATALOG, type GameId } from "@/games/catalog";
 import type { RoomSnapshot } from "@/games/protocol";
 import type { WerewolfView } from "@/games/werewolf/game";
+import { deckProblem, rolesOf } from "@/games/werewolf/roles";
+import { cn } from "@/lib/cn";
 import type { MoveErrorCode } from "@/games/types";
 import { GAME_BOARDS } from "./boards";
 import type { LiveFeed } from "./boards/types";
@@ -19,11 +21,30 @@ import { GameThumb } from "./game-art";
 import { RulesButton } from "./game-rules";
 import { InviteCard, useCopyLink } from "./invite-card";
 import { PrankBar } from "./prank-bar";
+import { WinConfetti } from "./win-confetti";
 import { PrankLayer } from "./prank-layer";
+import { RoleSetup } from "./role-setup";
 import { SeatList } from "./seat-list";
 import { setMuted, useMuted } from "./sound";
 import { useGameRoom } from "./use-game-room";
 
+/** Bàn vuông cần thêm chỗ bên cạnh cho biên bản hoặc xúc xắc, bàn bida cần rộng cho bi đủ to. */
+const WIDE_BOARDS: ReadonlySet<string> = new Set<GameId>([
+  "chess",
+  "xiangqi",
+  "caro",
+  "billiards",
+  "ludo",
+]);
+/** Các game khác tự có màn ăn mừng trên bàn. */
+const CONFETTI_GAMES: ReadonlySet<string> = new Set<GameId>([
+  "chess",
+  "xiangqi",
+  "caro",
+  "billiards",
+  "ludo",
+  "tienlen",
+]);
 const MOVE_ERRORS: ReadonlySet<string> = new Set<MoveErrorCode>([
   "notYourTurn",
   "cellTaken",
@@ -32,6 +53,8 @@ const MOVE_ERRORS: ReadonlySet<string> = new Set<MoveErrorCode>([
   "mustIncludeLowest",
   "cannotBeat",
   "sameGuard",
+  "sameSilence",
+  "silenced",
   "saidEnough",
 ]);
 
@@ -77,6 +100,8 @@ export function GameRoom({ roomId }: { roomId: string }) {
   const seat = snapshot.you.seat;
   const playing = snapshot.status === "playing";
   const me = seat === null ? null : snapshot.seats[seat];
+  const village =
+    snapshot.gameId === "werewolf" ? (snapshot.game?.view as WerewolfView | undefined) : undefined;
 
   async function exit() {
     if (playing && me && !me.forfeited && !me.out) {
@@ -90,7 +115,12 @@ export function GameRoom({ roomId }: { roomId: string }) {
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-3 pt-4 sm:px-6 lg:px-8">
+    <main
+      className={cn(
+        "mx-auto px-3 pt-4 sm:px-6 lg:px-8",
+        WIDE_BOARDS.has(snapshot.gameId) ? "max-w-7xl" : "max-w-6xl",
+      )}
+    >
       <header className="mb-4 flex items-center gap-2">
         <GameThumb gameId={snapshot.gameId} className="mr-1 size-11 max-sm:hidden" />
         <div className="min-w-0 flex-1">
@@ -99,14 +129,7 @@ export function GameRoom({ roomId }: { roomId: string }) {
             <StatusLine snapshot={snapshot} />
           </p>
         </div>
-        <RulesButton
-          gameId={snapshot.gameId}
-          myRole={
-            snapshot.gameId === "werewolf"
-              ? (snapshot.game?.view as WerewolfView | undefined)?.role
-              : null
-          }
-        />
+        <RulesButton gameId={snapshot.gameId} myRole={village?.role} deck={village?.deck} />
         <CopyLink />
         <SoundToggle />
         <Button variant="outline" onClick={() => void exit()} aria-label={t("room.leave")}>
@@ -160,6 +183,13 @@ export function GameRoom({ roomId }: { roomId: string }) {
         </div>
       </div>
       <PrankLayer pranks={pranks} you={seat} />
+      {CONFETTI_GAMES.has(snapshot.gameId) && (
+        <WinConfetti
+          isWinner={
+            snapshot.status === "finished" && seat !== null && snapshot.result?.places[seat] === 1
+          }
+        />
+      )}
     </main>
   );
 }
@@ -224,7 +254,11 @@ function Controls({
   const me = you.seat === null ? null : seats[you.seat];
   const players = seats.filter((seat) => seat !== null);
   const isHost = you.playerId === hostId;
+  const deck = String(snapshot.options.roles);
   const enough = players.length >= minPlayers;
+  const playerCount = Math.max(minPlayers, players.length);
+  const roles = snapshot.gameId === "werewolf" ? rolesOf(deck, playerCount) : null;
+  const isBadDeck = roles !== null && deckProblem(roles, playerCount) !== null;
   const allReady = players.every((seat) => seat.ready || seat.playerId === hostId);
 
   return (
@@ -236,10 +270,26 @@ function Controls({
       )}
       {autoStartMs !== null && <Countdown key={autoStartMs} ms={autoStartMs} />}
 
+      {snapshot.gameId === "werewolf" && (
+        <div className="mt-4 rounded-token-md border border-line p-3 sm:p-4">
+          <RoleSetup
+            playerCount={playerCount}
+            value={deck}
+            {...(isHost &&
+              snapshot.mode !== "quick" && {
+                onChange: (value: string) => send("options", { roles: value }),
+              })}
+          />
+        </div>
+      )}
       <div className="mt-4 flex flex-col items-center gap-2">
         {me && isHost && autoStartMs === null && (
           <>
-            <Button size="lg" disabled={!enough || !allReady} onClick={() => send("start")}>
+            <Button
+              size="lg"
+              disabled={!enough || !allReady || isBadDeck}
+              onClick={() => send("start")}
+            >
               {t(status === "finished" ? "rematch" : "start")}
             </Button>
             {!enough && <p className="text-muted">{t("needPlayers", { count: minPlayers })}</p>}

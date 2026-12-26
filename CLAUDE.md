@@ -12,7 +12,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-**game_hub** — web chơi caro / cờ vua / cờ tướng / bida / ma sói / đặt bom / cờ tỷ phú / đua xe / bắn tọa độ / cờ cá ngựa / tiến lên, dựng từ `nextjs_base` (v2). Hai tiến trình:
+**game_hub** — web chơi caro / cờ vua / cờ tướng / bida / ma sói / đặt bom / cờ tỷ phú / đua xe / bắn tọa độ / bài màu / cờ cá ngựa / tiến lên, dựng từ `nextjs_base` (v2). Hai tiến trình:
 web Next.js và game server Colyseus (`src/server/index.ts`). Phần dưới từ "Kiến trúc" trở đi là của bộ
 khung nền, vẫn đúng.
 
@@ -34,6 +34,7 @@ khung nền, vẫn đúng.
   `pnpm db:migrate:create`, xoá mấy dòng đó rồi mới áp.
 - Màu và tranh từng game ở `GAME_LOOKS` (`src/components/games/game-art.tsx`), bàn chơi ở `boards/index.tsx`;
   `page.tsx` và nút chỉ dùng token chung.
+- **Bàn chơi tự phát tiếng nước đi** bằng `useCue` (`boards/use-cue.ts`); phòng chỉ phát tiếng thắng thua.
 - **Thêm hoặc sửa game: dùng skill `lam-game`** (`.claude/skills/lam-game/SKILL.md`). AI khác vào từ `AGENTS.md`.
 - Logo có ở ba chỗ phải khớp nhau: `src/components/layout/logo.tsx`, `src/app/icon.svg`, và các ảnh
   `favicon.ico`, `apple-icon.png`, `public/icons/*`.
