@@ -11,7 +11,9 @@
     "tycoon": "Cờ Tỷ Phú",
     "racing": "Đua Xe",
     "artillery": "Bắn Tọa Độ",
-    "colorcards": "Bài Màu"
+    "colorcards": "Bài Màu",
+    "snake": "Rắn Săn Mồi",
+    "brawl": "Đối Kháng"
   },
   "taglines": {
     "caro": "Năm quân thẳng hàng là thắng",
@@ -25,7 +27,9 @@
     "tycoon": "Mua tỉnh thành, xây nhà, thu tiền thuê",
     "racing": "Drift qua cua, ném chuối, về đích trước",
     "artillery": "Canh góc, canh gió, bắn văng đối thủ",
-    "colorcards": "Cộng dồn, chặn lượt, hô một lá là thắng"
+    "colorcards": "Cộng dồn, chặn lượt, hô một lá là thắng",
+    "snake": "Ăn mồi cho dài, chặn đầu cho rắn khác đâm vào",
+    "brawl": "Đấm, đá, đỡ, tung tuyệt chiêu, hạ gục đối thủ"
   },
   "home": {
     "title": "Rủ bạn vào chơi, hoặc đấu với máy",
@@ -128,6 +132,29 @@
       "label": "Kiểu bàn",
       "classic": "Cổ điển",
       "lucky": "Vui: có ô khiên và ô sao"
+    },
+    "seconds": {
+      "label": "Thời gian ván",
+      "120": "2 phút",
+      "180": "3 phút",
+      "300": "5 phút"
+    },
+    "field": {
+      "label": "Sân chơi",
+      "meadow": "Đồng cỏ",
+      "night": "Phố đêm",
+      "candy": "Xứ kẹo"
+    },
+    "wins": {
+      "label": "Số hiệp",
+      "1": "1 hiệp thắng luôn",
+      "2": "Thắng 2 hiệp"
+    },
+    "stage": {
+      "label": "Sàn đấu",
+      "temple": "Sân đình",
+      "rooftop": "Sân thượng",
+      "bamboo": "Rừng tre"
     }
   },
   "rules": {
@@ -225,6 +252,28 @@
       "8": "Kiểu Hỗn loạn: đánh lá 7 thì đổi cả tay bài với một người bạn chọn, đánh lá 0 thì cả bàn chuyền bài cho người kế tiếp.",
       "9": "Tính điểm: lá số bằng đúng số của nó, lá phép 20, chong chóng 50. Chồng bài xào lại được 2 lần, hết nữa thì ai ít điểm nhất thắng.",
       "10": "Mỗi lượt 20 giây. Hết giờ hoặc rời máy thì máy đánh hộ, quay lại là chơi tiếp."
+    },
+    "snake": {
+      "1": "Hết giờ, ai dài nhất thì thắng. Ăn mồi rơi trên sân để dài ra.",
+      "2": "Đầu bạn chạm vào thân rắn khác hoặc hàng rào là chết. Chạm vào thân của chính mình thì không sao.",
+      "3": "Muốn hạ rắn khác, hãy vượt lên cắt ngang đầu nó. Nó chết sẽ rơi ra cả đống mồi to. Hai con đâm thẳng đầu nhau thì con nặng hơn sống.",
+      "4": "Chết rồi 3 giây sau sống lại, giữ được khoảng một phần ba độ dài. Mới sống lại thì trong suốt vài giây, chưa ai hạ được.",
+      "5": "Máy tính: rê chuột để lái, giữ chuột trái hoặc phím cách để tăng tốc. Lái bằng phím mũi tên hay WASD cũng được.",
+      "6": "Điện thoại: đặt một ngón tay lên sân rồi kéo về hướng muốn đi. Tăng tốc bằng nút tia chớp, hoặc chạm hai lần rồi giữ.",
+      "7": "Tăng tốc làm bạn ngắn dần, rắn quá ngắn thì không tăng tốc được.",
+      "8": "Vật phẩm: nam châm 🧲 hút mồi từ xa, bóng ma 👻 đi xuyên qua rắn khác, mật ong 🍯 nhân đôi mồi ăn được, táo 🍎 dài ra ngay.",
+      "9": "45 giây cuối hàng rào siết dần vào giữa, đừng đứng ngoài rìa.",
+      "10": "Rời máy thì máy lái thay, động vào chuột, phím hoặc màn hình là lái tiếp."
+    },
+    "brawl": {
+      "1": "Đánh đối thủ hết máu là thắng hiệp. Hết 60 giây thì ai còn nhiều máu hơn thắng.",
+      "2": "Đấm nhanh, bấm liên tiếp ra chuỗi 3 đòn. Đá xa và đau hơn nhưng chậm. Ngồi rồi đá là quét chân, ngồi rồi đấm là móc hất tung.",
+      "3": "Đòn trúng rồi thì bấm tiếp đòn khác để nối liên hoàn. Đánh hụt sẽ hở, dễ bị phản đòn.",
+      "4": "Giữ nút đỡ thì gần như không mất máu, nhưng đỡ mãi thanh xanh sẽ cạn và bị choáng. Ngồi né được đá cao, nhảy né được quét chân.",
+      "5": "Đánh trúng và bị đánh đều tăng nộ. Từ 40 nộ tung được tuyệt chiêu, đầy 100 thì ra siêu chiêu mất rất nhiều máu.",
+      "6": "Rồng phun cầu lửa từ xa. Hổ khoẻ nhưng chậm, lao tới vồ. Khỉ đánh gậy dài. Hạc nhanh, xoáy người đá bay lên.",
+      "7": "Máy tính: A D để đi, W nhảy, S ngồi, J đấm, K đá, L tuyệt chiêu, phím cách để đỡ. Dùng phím mũi tên thì Z, X, C, V. Bấm hai lần một phía để lướt.",
+      "8": "Điện thoại: tay trái kéo cần để đi, nhảy, ngồi; tay phải bấm bốn nút. Đẩy cần hai lần liền để lướt."
     }
   },
   "friends": {
@@ -1271,6 +1320,79 @@
       "jade": "Ngọc",
       "ocean": "Biển",
       "night": "Đêm"
+    }
+  },
+  "snake": {
+    "you": "Bạn",
+    "go": "CHẠY!",
+    "win": "{name} thắng!",
+    "shrink": "Hàng rào đang siết lại!",
+    "board": "Sân rắn săn mồi",
+    "standings": "Bảng xếp hạng",
+    "length": "Độ dài",
+    "kills": "Đã hạ {count}",
+    "killed": "{by} hạ {name}",
+    "hitFence": "{name} đâm vào hàng rào",
+    "youHitFence": "Bạn đâm vào hàng rào",
+    "youDied": "Bạn đâm vào {by}",
+    "respawn": "Sống lại sau {seconds}",
+    "boost": "Tăng tốc",
+    "keys": "Rê chuột hoặc dùng phím mũi tên để lái, giữ chuột trái hoặc phím cách để tăng tốc",
+    "expandView": "Mở to kín màn hình",
+    "shrinkView": "Thu nhỏ lại",
+    "items": {
+      "magnet": "Nam châm",
+      "ghost": "Bóng ma",
+      "feast": "Nhân đôi mồi",
+      "apple": "Táo lớn"
+    }
+  },
+  "brawl": {
+    "board": "Sàn đấu",
+    "you": "BẠN",
+    "pickTitle": "Chọn võ sĩ",
+    "pickWait": "Chờ đối thủ chọn",
+    "round": "HIỆP {round}",
+    "fight": "ĐÁNH!",
+    "ko": "K.O.",
+    "time": "HẾT GIỜ",
+    "draw": "HOÀ",
+    "wins": "{name} thắng hiệp",
+    "champion": "{name} vô địch",
+    "perfect": "Không mất giọt máu nào",
+    "combo": "đòn",
+    "broken": "VỠ THẾ ĐỠ",
+    "health": "Máu của {name}",
+    "punch": "Đấm",
+    "kick": "Đá",
+    "block": "Đỡ",
+    "special": "Chiêu",
+    "super": "SIÊU",
+    "stick": "Cần đi, nhảy, ngồi",
+    "expandView": "Mở to",
+    "shrinkView": "Thu nhỏ",
+    "keys": "A D đi, W nhảy, S ngồi, J đấm, K đá, L tuyệt chiêu, phím cách đỡ, bấm hai lần để lướt",
+    "fighters": {
+      "dragon": {
+        "name": "Rồng",
+        "trait": "Cân bằng, đánh từ xa",
+        "skill": "Cầu Lửa"
+      },
+      "tiger": {
+        "name": "Hổ",
+        "trait": "Khoẻ nhất, hơi chậm",
+        "skill": "Hổ Vồ"
+      },
+      "monkey": {
+        "name": "Khỉ",
+        "trait": "Tay dài, khó lại gần",
+        "skill": "Gậy Như Ý"
+      },
+      "crane": {
+        "name": "Hạc",
+        "trait": "Nhanh nhất, đòn nhẹ",
+        "skill": "Cước Xoáy"
+      }
     }
   }
 }

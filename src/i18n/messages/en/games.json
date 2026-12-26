@@ -11,7 +11,9 @@
     "tycoon": "Tycoon Vietnam",
     "racing": "Kart Race",
     "artillery": "Cannon Duel",
-    "colorcards": "Color Clash"
+    "colorcards": "Color Clash",
+    "snake": "Snake Arena",
+    "brawl": "Brawl"
   },
   "taglines": {
     "caro": "Five in a row wins",
@@ -25,7 +27,9 @@
     "tycoon": "Buy provinces, build and collect rent",
     "racing": "Drift the corners, drop bananas, finish first",
     "artillery": "Read the wind, set the angle, blast them away",
-    "colorcards": "Stack, skip, and shout on your last card"
+    "colorcards": "Stack, skip, and shout on your last card",
+    "snake": "Eat to grow, cut rivals off and feast",
+    "brawl": "Punch, kick, block and unleash specials to knock them out"
   },
   "home": {
     "title": "Play with friends, or against the computer",
@@ -128,6 +132,29 @@
       "label": "Board",
       "classic": "Classic",
       "lucky": "Fun: shield and star cells"
+    },
+    "seconds": {
+      "label": "Round length",
+      "120": "2 minutes",
+      "180": "3 minutes",
+      "300": "5 minutes"
+    },
+    "field": {
+      "label": "Field",
+      "meadow": "Meadow",
+      "night": "Neon night",
+      "candy": "Candy land"
+    },
+    "wins": {
+      "label": "Rounds",
+      "1": "Single round",
+      "2": "First to 2 rounds"
+    },
+    "stage": {
+      "label": "Arena",
+      "temple": "Temple yard",
+      "rooftop": "Rooftop",
+      "bamboo": "Bamboo forest"
     }
   },
   "rules": {
@@ -225,6 +252,28 @@
       "8": "Chaos mode: playing a 7 swaps your whole hand with a player you choose, and a 0 passes every hand to the next player.",
       "9": "Points: number cards are worth their number, picture cards 20, pinwheels 50. The deck is reshuffled twice; when it runs out again, the fewest points wins.",
       "10": "Each turn lasts 20 seconds. If time runs out or you leave, a bot plays for you until you come back."
+    },
+    "snake": {
+      "1": "When time runs out, the longest snake wins. Eat the food on the field to grow.",
+      "2": "If your head touches another snake or the fence, you die. Touching your own body is fine.",
+      "3": "To take someone down, overtake them and cut across their head. They burst into a pile of big food. In a head-on crash the heavier snake survives.",
+      "4": "You come back 3 seconds after dying with about a third of your length. You are see-through and safe for the first few seconds.",
+      "5": "Computer: steer with the mouse, hold the left button or the space bar to boost. Arrow keys or WASD also steer.",
+      "6": "Phone: put one finger on the field and drag the way you want to go. Boost with the lightning button, or double tap and hold.",
+      "7": "Boosting makes you shorter, and a very short snake cannot boost.",
+      "8": "Items: the magnet 🧲 pulls food from afar, the ghost 👻 passes through other snakes, honey 🍯 doubles what you eat, the apple 🍎 makes you longer at once.",
+      "9": "In the last 45 seconds the fence closes in, so stay away from the edge.",
+      "10": "If you step away, a bot steers for you. Touch the mouse, keyboard or screen to take over again."
+    },
+    "brawl": {
+      "1": "Empty your opponent's health to win the round. After 60 seconds, whoever has more health wins.",
+      "2": "Punches are quick: press repeatedly for a 3-hit string. Kicks reach further and hurt more but are slower. Crouch and kick to sweep, crouch and punch for an uppercut.",
+      "3": "Once a hit lands, press another attack to chain it. Missing leaves you open to a counter.",
+      "4": "Hold block and you lose almost no health, but block too long and the blue bar runs out, leaving you dizzy. Crouch under high kicks, jump over sweeps.",
+      "5": "Landing and taking hits both build energy. From 40 you can use a special; at 100 it becomes a devastating super.",
+      "6": "Dragon throws fireballs from afar. Tiger is strong but slow and pounces. Monkey strikes with a long staff. Crane is fast and spins upward.",
+      "7": "Computer: A D to walk, W to jump, S to crouch, J punch, K kick, L special, Space to block. With arrow keys use Z, X, C, V. Double-tap a direction to dash.",
+      "8": "Phone: drag the stick with your left thumb to walk, jump and crouch; use the four buttons with your right. Push the stick twice quickly to dash."
     }
   },
   "friends": {
@@ -1271,6 +1320,79 @@
       "jade": "Jade",
       "ocean": "Ocean",
       "night": "Night"
+    }
+  },
+  "snake": {
+    "you": "You",
+    "go": "GO!",
+    "win": "{name} wins!",
+    "shrink": "The fence is closing in!",
+    "board": "Snake field",
+    "standings": "Standings",
+    "length": "Length",
+    "kills": "{count} taken down",
+    "killed": "{by} took down {name}",
+    "hitFence": "{name} hit the fence",
+    "youHitFence": "You hit the fence",
+    "youDied": "You ran into {by}",
+    "respawn": "Back in {seconds}",
+    "boost": "Boost",
+    "keys": "Steer with the mouse or arrow keys, hold the left button or space to boost",
+    "expandView": "Fill the screen",
+    "shrinkView": "Shrink",
+    "items": {
+      "magnet": "Magnet",
+      "ghost": "Ghost",
+      "feast": "Double food",
+      "apple": "Big apple"
+    }
+  },
+  "brawl": {
+    "board": "Arena",
+    "you": "YOU",
+    "pickTitle": "Pick your fighter",
+    "pickWait": "Waiting for your opponent",
+    "round": "ROUND {round}",
+    "fight": "FIGHT!",
+    "ko": "K.O.",
+    "time": "TIME UP",
+    "draw": "DRAW",
+    "wins": "{name} wins the round",
+    "champion": "{name} is the champion",
+    "perfect": "Perfect round",
+    "combo": "hits",
+    "broken": "GUARD BREAK",
+    "health": "{name}'s health",
+    "punch": "Punch",
+    "kick": "Kick",
+    "block": "Block",
+    "special": "Skill",
+    "super": "SUPER",
+    "stick": "Walk, jump, crouch stick",
+    "expandView": "Expand",
+    "shrinkView": "Shrink",
+    "keys": "A D walk, W jump, S crouch, J punch, K kick, L special, Space block, double-tap to dash",
+    "fighters": {
+      "dragon": {
+        "name": "Dragon",
+        "trait": "Balanced, fights from afar",
+        "skill": "Fireball"
+      },
+      "tiger": {
+        "name": "Tiger",
+        "trait": "Strongest, a bit slow",
+        "skill": "Pounce"
+      },
+      "monkey": {
+        "name": "Monkey",
+        "trait": "Long reach, hard to approach",
+        "skill": "Magic Staff"
+      },
+      "crane": {
+        "name": "Crane",
+        "trait": "Fastest, lighter hits",
+        "skill": "Whirl Kick"
+      }
     }
   }
 }

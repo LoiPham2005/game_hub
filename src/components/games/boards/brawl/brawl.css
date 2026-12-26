@@ -1,0 +1,564 @@
+/* Đối Kháng. Sàn đấu vẽ bằng canvas; ở đây là khung, thanh máu, thẻ chọn võ sĩ và nút cảm ứng. */
+
+.bw-game {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+}
+.bw-stage {
+  --ink: #1b1230;
+  position: relative;
+  container: ring / size;
+  overflow: hidden;
+  width: min(100%, max(22rem, calc((100dvh - 11rem) * 16 / 9)));
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-lg);
+  background: #2b1a3f;
+  color: #ffffff;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.bw-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-heading), sans-serif;
+}
+@media (max-width: 640px) {
+  .bw-stage {
+    aspect-ratio: 4 / 5;
+  }
+}
+/* Mở to kín màn hình: nằm trên thanh đầu trang, dưới thông báo. */
+.bw-full .bw-stage {
+  position: fixed;
+  z-index: 45;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+.bw-anchor {
+  position: absolute;
+  top: -1.5rem;
+  left: -1.5rem;
+  width: 3rem;
+  height: 3rem;
+  pointer-events: none;
+}
+
+/* --- Bảng trên cùng ---------------------------------------------------------------- */
+
+.bw-top {
+  position: absolute;
+  z-index: 2;
+  top: max(0.75rem, env(safe-area-inset-top));
+  right: max(0.75rem, env(safe-area-inset-right));
+  left: max(0.75rem, env(safe-area-inset-left));
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 0.6rem;
+  pointer-events: none;
+}
+.bw-side {
+  display: flex;
+  min-width: 0;
+  gap: 0.5rem;
+}
+.bw-side[data-side="1"] {
+  grid-column: 3;
+  flex-direction: row-reverse;
+}
+.bw-clock {
+  grid-row: 1;
+  grid-column: 2;
+  align-self: start;
+  min-width: 3.6rem;
+  padding: 0.1rem 0.4rem;
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  color: var(--ink);
+  font-family: var(--font-heading), sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.bw-clock[data-late="true"] {
+  background: #e5262f;
+  color: #ffffff;
+}
+.bw-face {
+  flex: none;
+  width: 3.9rem;
+  height: 3.9rem;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-md);
+  background: var(--seat);
+}
+.bw-face canvas {
+  width: 100%;
+  height: 100%;
+}
+.bw-side[data-side="1"] .bw-face canvas {
+  transform: scaleX(-1);
+}
+.bw-bars {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  min-width: 0;
+}
+.bw-hp,
+.bw-guard,
+.bw-energy {
+  position: relative;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  background: #45304f;
+}
+.bw-hp i,
+.bw-guard i,
+.bw-energy i {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+}
+.bw-side[data-side="0"] :is(.bw-hp, .bw-guard) i {
+  transform-origin: right;
+}
+.bw-hp {
+  height: 1.5rem;
+  border-radius: 0.4rem;
+}
+/* Máu vừa mất còn trắng một lúc rồi mới tụt. */
+.bw-hp i {
+  background: #ffffff;
+  transform: scaleX(var(--hp));
+  transition: transform 0.5s 0.35s;
+}
+.bw-hp i + i {
+  background: #45d16b;
+  box-shadow: inset 0 -0.42rem 0 #1fa04b;
+  transition: transform 0.08s;
+}
+.bw-hp[data-low="true"] i + i {
+  background: #ff4d4d;
+  box-shadow: inset 0 -0.42rem 0 #c4212b;
+}
+.bw-guard {
+  width: 62%;
+  height: 0.72rem;
+  margin-top: -3px;
+  border-radius: 0 0 0.4rem 0.4rem;
+}
+.bw-side[data-side="0"] .bw-guard {
+  justify-self: end;
+}
+.bw-guard i {
+  background: #6fd3ff;
+  transform: scaleX(var(--fill));
+}
+.bw-name {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+  margin-top: 0.15rem;
+  font-weight: 800;
+  line-height: 1.3;
+  text-shadow:
+    0 0 3px var(--ink),
+    0 1px 3px var(--ink);
+}
+.bw-name span {
+  overflow: hidden;
+  min-width: 0;
+  margin-right: 0.15rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bw-side[data-side="1"] .bw-name {
+  flex-direction: row-reverse;
+}
+.bw-name b {
+  flex: none;
+  width: 0.95rem;
+  height: 0.95rem;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: #45304f;
+}
+.bw-name b[data-won="true"] {
+  background: #ffd23e;
+}
+.bw-energy {
+  width: min(100%, 11rem);
+  height: 0.95rem;
+  margin-top: 0.2rem;
+  border-radius: 0.4rem;
+}
+.bw-side[data-side="1"] .bw-energy {
+  justify-self: end;
+}
+.bw-side[data-side="1"] .bw-energy i {
+  transform-origin: right;
+}
+.bw-energy i {
+  background: #8d6bd8;
+  transform: scaleX(var(--fill));
+  transition: transform 0.15s;
+}
+.bw-energy[data-ready="true"] i {
+  background: #ff9d2e;
+}
+.bw-energy[data-super="true"] i {
+  background: #ffe04a;
+  animation: bw-glow 0.5s steps(2) infinite;
+}
+@keyframes bw-glow {
+  50% {
+    background: #ffffff;
+  }
+}
+.bw-size {
+  position: absolute;
+  z-index: 5;
+  top: calc(max(0.75rem, env(safe-area-inset-top)) + 3.4rem);
+  left: 50%;
+  display: grid;
+  width: 2.75rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: var(--radius-md);
+  background: #1b1230a8;
+  cursor: pointer;
+  translate: -50% 0;
+}
+.bw-size[hidden] {
+  display: none;
+}
+.bw-size svg {
+  width: 1.2rem;
+}
+
+/* --- Chữ lớn ------------------------------------------------------------------------ */
+
+.bw-headline {
+  position: absolute;
+  z-index: 3;
+  top: 38%;
+  left: 50%;
+  width: 94%;
+  color: #ffffff;
+  font-family: var(--font-heading), sans-serif;
+  font-size: clamp(2.4rem, 11cqmin, 5.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+  paint-order: stroke fill;
+  pointer-events: none;
+  text-align: center;
+  text-wrap: balance;
+  translate: -50% -50%;
+  -webkit-text-stroke: 0.2em var(--ink);
+  animation: bw-slam 0.32s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+.bw-headline[data-kind="fight"] {
+  color: #ffd23e;
+  font-size: clamp(3.4rem, 20cqmin, 8rem);
+}
+.bw-headline[data-kind="ko"] {
+  color: #ff3b46;
+  font-size: clamp(5rem, 32cqmin, 12rem);
+}
+.bw-headline[data-kind="winner"] {
+  color: #ffd23e;
+}
+.bw-headline span {
+  display: block;
+  color: #ffffff;
+  font-size: 0.62em;
+}
+@keyframes bw-slam {
+  from {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+.bw-combo {
+  position: absolute;
+  z-index: 3;
+  top: 34%;
+  color: #ffffff;
+  font-family: var(--font-heading), sans-serif;
+  font-size: clamp(1.1rem, 5cqmin, 1.9rem);
+  font-weight: 800;
+  line-height: 1;
+  paint-order: stroke fill;
+  pointer-events: none;
+  -webkit-text-stroke: 0.24em var(--ink);
+  animation: bw-slam 0.18s ease-out both;
+}
+.bw-combo b {
+  color: #ffd23e;
+  font-size: 2.1em;
+}
+.bw-combo[data-side="0"] {
+  left: 4%;
+}
+.bw-combo[data-side="1"] {
+  right: 4%;
+}
+
+/* --- Chọn võ sĩ --------------------------------------------------------------------- */
+
+.bw-picker {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  display: grid;
+  overflow-y: auto;
+  align-content: safe center;
+  justify-items: center;
+  gap: clamp(0.5rem, 3cqh, 1.25rem);
+  padding: 0.75rem max(0.75rem, env(safe-area-inset-right)) 0.75rem
+    max(0.75rem, env(safe-area-inset-left));
+  background: #1b1230d9;
+}
+.bw-pick-title {
+  font-family: var(--font-heading), sans-serif;
+  font-size: clamp(1.3rem, 6cqmin, 2.2rem);
+  font-weight: 800;
+  line-height: 1.2;
+}
+.bw-pick-title b {
+  color: #ffd23e;
+  font-variant-numeric: tabular-nums;
+}
+.bw-cards {
+  display: grid;
+  width: min(100%, 60rem);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.5rem, 1.6cqw, 1rem);
+}
+.bw-card {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  padding: 0.5rem 0.6rem 0.8rem;
+  border: 4px solid transparent;
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  color: #ffffff;
+  text-align: center;
+  cursor: pointer;
+  transition: translate 0.15s;
+}
+.bw-card[data-fighter="dragon"] {
+  --card: #1d6a43;
+}
+.bw-card[data-fighter="tiger"] {
+  --card: #b0500f;
+}
+.bw-card[data-fighter="monkey"] {
+  --card: #96202c;
+}
+.bw-card[data-fighter="crane"] {
+  --card: #0f6673;
+}
+.bw-card:hover:not(:disabled),
+.bw-card:focus-visible {
+  border-color: #ffffff;
+  outline: none;
+  translate: 0 -0.35rem;
+}
+.bw-card:disabled {
+  cursor: default;
+}
+.bw-card:disabled:not([data-picked="true"]) {
+  opacity: 0.45;
+}
+.bw-card[data-picked="true"] {
+  border-color: #ffd23e;
+}
+.bw-figure {
+  width: 100%;
+  height: clamp(5.5rem, 38cqh, 14rem);
+  object-fit: contain;
+}
+.bw-card strong {
+  font-family: var(--font-heading), sans-serif;
+  font-size: 1.35rem;
+  line-height: 1.3;
+}
+.bw-trait,
+.bw-skill {
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+.bw-skill {
+  color: #ffe9a8;
+  font-weight: 700;
+}
+@container ring (max-width: 640px) {
+  .bw-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bw-figure {
+    height: clamp(5.5rem, 17cqh, 10rem);
+  }
+  .bw-face {
+    width: 2.6rem;
+    height: 2.6rem;
+  }
+  .bw-side {
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+  .bw-bars {
+    flex-basis: 100%;
+  }
+  .bw-top {
+    gap: 0.35rem;
+  }
+  .bw-clock {
+    min-width: 2.9rem;
+    font-size: 1.5rem;
+  }
+  .bw-hp {
+    height: 1.2rem;
+  }
+  .bw-hp i + i,
+  .bw-hp[data-low="true"] i + i {
+    box-shadow: none;
+  }
+}
+@container ring (max-height: 380px) {
+  .bw-skill {
+    display: none;
+  }
+  .bw-figure {
+    height: 42cqh;
+  }
+}
+
+/* --- Nút cho màn cảm ứng --------------------------------------------------------------- */
+
+.bw-touch {
+  display: none;
+}
+@media (pointer: coarse) {
+  .bw-stage[data-playing="true"] {
+    touch-action: none;
+  }
+  .bw-touch {
+    position: absolute;
+    z-index: 4;
+    inset: 32% 0 0;
+    display: block;
+    pointer-events: none;
+  }
+  .bw-zone,
+  .bw-pad button {
+    pointer-events: auto;
+    touch-action: none;
+  }
+  .bw-keys {
+    display: none;
+  }
+}
+.bw-zone {
+  position: absolute;
+  inset: 0 52% 0 0;
+}
+.bw-stick {
+  position: absolute;
+  bottom: max(1.75rem, env(safe-area-inset-bottom));
+  left: max(1.5rem, env(safe-area-inset-left));
+  display: grid;
+  width: 7.5rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 3px solid #ffffff80;
+  border-radius: 50%;
+  background: #1b123066;
+}
+.bw-stick span {
+  width: 3.4rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ffffffd9;
+}
+.bw-pad {
+  position: absolute;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template: repeat(2, 5rem) / repeat(2, 5rem);
+  gap: 0.6rem;
+}
+.bw-pad button {
+  border: 4px solid var(--ink);
+  border-radius: 50%;
+  background: var(--key);
+  color: #ffffff;
+  font-family: var(--font-heading), sans-serif;
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.05;
+}
+@container ring (min-aspect-ratio: 1 / 1) {
+  .bw-pad {
+    opacity: 0.86;
+  }
+}
+.bw-pad button:active {
+  scale: 0.9;
+}
+.bw-punch {
+  --key: #e5262f;
+}
+.bw-kick {
+  --key: #2a6fdb;
+}
+.bw-block {
+  --key: #4a5a72;
+}
+.bw-special {
+  --key: #5a4470;
+}
+.bw-special[data-ready="true"] {
+  --key: #d9650b;
+}
+.bw-pad .bw-special[data-super="true"] {
+  --key: #ffd23e;
+  color: var(--ink);
+  animation: bw-pulse 0.6s infinite alternate;
+}
+@keyframes bw-pulse {
+  to {
+    box-shadow: 0 0 0 0.5rem #ffd23e66;
+  }
+}
+.bw-keys {
+  max-width: 60rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bw-headline,
+  .bw-combo,
+  .bw-energy i,
+  .bw-pad .bw-special {
+    animation: none !important;
+  }
+}

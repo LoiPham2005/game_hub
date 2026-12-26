@@ -56,7 +56,7 @@ Tự chốt rồi báo người dùng trong vài dòng, không cần chờ duy�
 | ------------- | ------------------------------------------- | -------------------------------------- |
 | Lần lượt      | Từng người đi một nước                      | `caro` (nhỏ nhất), `tienlen`, `tycoon` |
 | Theo chặng    | Cả bàn cùng quyết định rồi mới lật kết quả  | `werewolf`                             |
-| Chạy liên tục | Di chuyển, né, đua, bắn theo thời gian thực | `bomber` (2D), `racing` (3D)           |
+| Chạy liên tục | Di chuyển, né, đua, bắn theo thời gian thực | `bomber`, `brawl` (2D), `racing` (3D)  |
 
 Đọc bài mẫu cùng kiểu trước khi viết. Bám theo nó nhanh và chắc hơn tự nghĩ cấu trúc mới.
 

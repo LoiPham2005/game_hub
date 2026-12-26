@@ -33,4 +33,6 @@ export const GAME_BOARDS: Record<GameId, AnyBoard> = {
   colorcards: erase(
     dynamic(() => import("./colorcards/colorcards-board").then((m) => m.ColorCardsBoard)),
   ),
+  brawl: erase(dynamic(() => import("./brawl/brawl-board").then((m) => m.BrawlBoard))),
+  snake: erase(dynamic(() => import("./snake/snake-board").then((m) => m.SnakeBoard))),
 };

@@ -6,6 +6,8 @@ import type { TienLenView } from "@/games/tienlen/game";
 import type { BomberView } from "@/games/bomber/game";
 import type { ArtilleryView } from "@/games/artillery/game";
 import type { ColorView } from "@/games/colorcards/game";
+import type { BrawlView } from "@/games/brawl/game";
+import type { SnakeView } from "@/games/snake/game";
 import type { RacingView } from "@/games/racing/game";
 import type { CaroView } from "@/games/caro/game";
 import { GAME_REGISTRY } from "@/games/registry";
@@ -367,6 +369,60 @@ describe("game room", () => {
 
     guest.room.connection.close();
     await reach(() => latest().cars[1]!.progress > idle! + 10, 6_000);
+  }, 20_000);
+
+  it("runs a snake field live, steers on command, and a bot steers for whoever drops", async () => {
+    const { host, guest } = await startGame("snake");
+    const frames: SnakeView[] = [];
+    host.room.onMessage("frame", (view: SnakeView) => frames.push(view));
+    const latest = () => frames.at(-1)!;
+    const reach = (check: () => boolean, timeout: number) =>
+      vi.waitFor(() => expect(frames.length > 0 && check()).toBe(true), { timeout, interval: 20 });
+
+    // Trong lúc đếm ngược chưa ai được đi.
+    await reach(() => latest().tick < 0, 1_000);
+    const start = latest().snakes[0]!.at;
+    host.move({ seq: 1, aim: 0, boost: false });
+    await reach(() => latest().tick >= 1, 5_000);
+    expect(latest().snakes[0]!.ack).toBe(0);
+    const aim = start[2] / 1000 + 1.5;
+    for (let seq = 2; seq <= 5; seq++) host.move({ seq, aim, boost: false });
+    await reach(() => latest().snakes[0]!.ack === 5, 2_000);
+    expect(latest().snakes[0]!.at).not.toEqual(start);
+    expect(latest().snakes[0]).not.toHaveProperty("queue");
+    host.move({ seq: 6, aim: 99, boost: false });
+    await vi.waitFor(() => expect(host.errors).toContain("invalidMove"));
+
+    const before = latest().snakes[1]!.ack;
+    guest.room.connection.close();
+    await reach(() => latest().snakes[1]!.ack > before + 5, 6_000);
+  }, 20_000);
+
+  it("runs a brawl live: pick, fight on command, and a bot fights for whoever drops", async () => {
+    const { host, guest } = await startGame("brawl");
+    const frames: BrawlView[] = [];
+    host.room.onMessage("frame", (view: BrawlView) => frames.push(view));
+    const latest = () => frames.at(-1)!;
+    const reach = (check: () => boolean, timeout: number) =>
+      vi.waitFor(() => expect(frames.length > 0 && check()).toBe(true), { timeout, interval: 20 });
+    const still = { type: "control", x: 0, up: false, down: false, block: false } as const;
+
+    host.move({ type: "pick", fighter: "tiger" });
+    guest.move({ type: "pick", fighter: "crane" });
+    await reach(() => latest().phase === "intro", 1_000);
+    expect(latest().picks).toEqual(["tiger", "crane"]);
+    await reach(() => latest().phase === "fight", 5_000);
+    const start = latest().fighters[0]!.x;
+    for (let seq = 1; seq <= 5; seq++) host.move({ ...still, seq, x: 1, press: null, dash: 0 });
+    await reach(() => latest().acks[0] === 5, 2_000);
+    expect(latest().fighters[0]!.x).toBeGreaterThan(start);
+    expect(latest()).not.toHaveProperty("controls");
+    host.move({ ...still, seq: 6, x: 9, press: null, dash: 0 });
+    await vi.waitFor(() => expect(host.errors).toContain("invalidMove"));
+
+    const before = latest().acks[1]!;
+    guest.room.connection.close();
+    await reach(() => latest().acks[1]! > before + 5, 6_000);
   }, 20_000);
 
   it("plays an artillery shot out on the server and waits for the replay before the next turn", async () => {

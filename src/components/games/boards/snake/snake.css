@@ -1,0 +1,373 @@
+/* Rắn Săn Mồi. Sân vẽ bằng canvas; ở đây là khung, bảng nổi trên hình và nút cho màn cảm ứng. */
+
+.sn-game {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+}
+.sn-stage {
+  --glass: rgb(11 16 34 / 0.66);
+  position: relative;
+  container: field / size;
+  overflow: hidden;
+  width: min(100%, max(22rem, calc((100dvh - 11rem) * 16 / 10)));
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-lg);
+  background: #4f8f45;
+  color: #ffffff;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.sn-stage[data-playing="true"] {
+  cursor: crosshair;
+  touch-action: none;
+}
+.sn-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  font-family: inherit;
+}
+@media (max-width: 640px) {
+  .sn-stage {
+    aspect-ratio: 4 / 5;
+  }
+}
+/* Mở to kín màn hình: nằm trên thanh đầu trang, dưới thông báo. */
+.sn-full .sn-stage {
+  position: fixed;
+  z-index: 45;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+.sn-anchor {
+  position: absolute;
+  top: -1.5rem;
+  left: -1.5rem;
+  width: 3rem;
+  height: 3rem;
+  pointer-events: none;
+}
+
+/* --- Góc trái: đồng hồ, bảng hạng ------------------------------------------------ */
+
+.sn-left,
+.sn-right {
+  position: absolute;
+  z-index: 2;
+  top: max(0.75rem, env(safe-area-inset-top));
+  display: grid;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+.sn-left {
+  left: max(0.75rem, env(safe-area-inset-left));
+  justify-items: start;
+}
+.sn-right {
+  right: max(0.75rem, env(safe-area-inset-right));
+  justify-items: end;
+}
+.sn-clock {
+  padding: 0.15rem 0.8rem;
+  border-radius: var(--radius-md);
+  background: var(--glass);
+  font-size: 1.6rem;
+  font-weight: 900;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.sn-clock[data-late="true"] {
+  background: #d3261c;
+}
+.sn-rows {
+  position: relative;
+  width: 11.5rem;
+  height: calc(6 * 1.85rem);
+  font-size: 0.85rem;
+}
+.sn-rows li {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  height: 1.7rem;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0 0.55rem 0 0.4rem;
+  border-left: 4px solid var(--seat);
+  border-radius: 6px;
+  background: var(--glass);
+  transform: translateY(calc(var(--row) * 1.85rem));
+  transition: transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.sn-rows li[data-you="true"] {
+  background: color-mix(in srgb, var(--seat) 78%, #0b1022);
+  font-weight: 800;
+}
+.sn-rows li[data-out="true"] {
+  opacity: 0.55;
+}
+.sn-rows b {
+  min-width: 0.8rem;
+  text-align: center;
+}
+.sn-rows svg {
+  flex: none;
+}
+.sn-rows output {
+  margin-left: auto;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Góc phải: nút phóng to, bản đồ ------------------------------------------------ */
+
+.sn-size {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border-radius: var(--radius-md);
+  background: var(--glass);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.sn-size[hidden] {
+  display: none;
+}
+.sn-size:hover {
+  background: rgb(11 16 34 / 0.88);
+}
+.sn-size svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.sn-map {
+  width: 8.5rem;
+  height: 8.5rem;
+}
+
+/* --- Chữ nổi ------------------------------------------------------------------------ */
+
+.sn-feed {
+  position: absolute;
+  z-index: 2;
+  top: max(0.75rem, env(safe-area-inset-top));
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  width: max-content;
+  max-width: calc(100% - 27rem);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.sn-feed li {
+  padding: 0.2rem 0.8rem;
+  border-radius: 99px;
+  background: var(--glass);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-align: center;
+  animation: sn-drop 0.25s ease-out;
+}
+.sn-feed li[data-mine="true"] {
+  background: #ffd23c;
+  color: #241803;
+}
+@keyframes sn-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-0.6rem);
+  }
+}
+.sn-headline {
+  position: absolute;
+  z-index: 3;
+  inset: 24% 0 auto;
+  padding-inline: 1rem;
+  font-size: clamp(1.7rem, 8cqw, 4rem);
+  font-weight: 900;
+  line-height: 1.1;
+  text-align: center;
+  text-wrap: balance;
+  -webkit-text-stroke: 0.16em #171a28;
+  paint-order: stroke fill;
+  pointer-events: none;
+  animation: sn-pop 0.4s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.sn-count {
+  color: #ffd94a;
+  font-size: clamp(4.5rem, 20cqw, 10rem);
+}
+.sn-warning {
+  inset-block-start: 62%;
+  color: #ff6a4d;
+  font-size: clamp(1.4rem, 6cqw, 3rem);
+}
+.sn-win {
+  color: #ffd94a;
+}
+@keyframes sn-pop {
+  from {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+.sn-dead {
+  position: absolute;
+  z-index: 3;
+  inset: 50% auto auto 50%;
+  width: max-content;
+  max-width: 86%;
+  padding: 0.8rem 1.6rem;
+  border-radius: var(--radius-lg);
+  background: rgb(11 16 34 / 0.84);
+  text-align: center;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: sn-pop-in 0.25s 0.35s ease-out both;
+}
+.sn-dead p:first-child {
+  font-size: 1.3rem;
+  font-weight: 900;
+}
+@keyframes sn-pop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* --- Dưới đáy: độ dài, hiệu ứng, nút tăng tốc ---------------------------------------- */
+
+.sn-me {
+  position: absolute;
+  z-index: 2;
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.sn-me p {
+  padding: 0.25rem 1rem;
+  border-radius: 99px;
+  background: var(--glass);
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+.sn-me b {
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+.sn-effect {
+  display: grid;
+  width: 2.2rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffffff;
+  font-size: 1.2rem;
+}
+.sn-boost {
+  position: absolute;
+  z-index: 3;
+  right: max(1.25rem, env(safe-area-inset-right));
+  bottom: max(1.5rem, env(safe-area-inset-bottom));
+  display: none;
+  width: 5.5rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffb01f;
+  box-shadow: 0 6px 0 #b06f00;
+  color: #2b1a00;
+  touch-action: none;
+}
+.sn-boost svg {
+  width: 2.5rem;
+  height: 2.5rem;
+  fill: currentColor;
+}
+.sn-boost:active {
+  box-shadow: 0 1px 0 #b06f00;
+  transform: translateY(5px);
+}
+.sn-boost[aria-disabled="true"] {
+  opacity: 0.45;
+}
+.sn-keys {
+  color: var(--color-muted);
+  font-size: 0.95rem;
+  text-align: center;
+}
+@media (any-pointer: coarse) {
+  .sn-boost {
+    display: grid;
+  }
+}
+@media (pointer: coarse) {
+  .sn-me {
+    left: max(0.75rem, env(safe-area-inset-left));
+    transform: none;
+  }
+  .sn-keys {
+    display: none;
+  }
+}
+
+@container field (max-width: 700px) {
+  .sn-rows {
+    width: 8.6rem;
+    font-size: 0.76rem;
+  }
+  .sn-clock {
+    font-size: 1.25rem;
+  }
+  .sn-map {
+    width: 6rem;
+    height: 6rem;
+  }
+  .sn-feed {
+    top: 15.5rem;
+    max-width: 92%;
+  }
+  .sn-headline:not(.sn-warning, .sn-count) {
+    inset-block-start: 58%;
+  }
+}
+/* Điện thoại xoay ngang: bảng hạng thấp lại để chừa chỗ cho ngón cái. */
+@container field (max-height: 430px) {
+  .sn-rows {
+    width: 9rem;
+    height: calc(6 * 1.5rem);
+    font-size: 0.74rem;
+  }
+  .sn-rows li {
+    height: 1.4rem;
+    transform: translateY(calc(var(--row) * 1.5rem));
+  }
+  .sn-clock {
+    font-size: 1.15rem;
+  }
+  .sn-map {
+    width: 5.5rem;
+    height: 5.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sn-headline,
+  .sn-dead,
+  .sn-feed li {
+    animation: none;
+  }
+}

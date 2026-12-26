@@ -6,14 +6,16 @@ import { FriendsPanel } from "@/components/friends/friends-panel";
 import { GameArt, gameStyle } from "@/components/games/game-art";
 import { GuestName } from "@/components/games/guest-name";
 import { RoomList } from "@/components/games/room-list";
+import { WheelArt, wheelStyle } from "@/components/wheel/wheel-art";
 import { GAMES } from "@/games/catalog";
 import { getCurrentUser } from "@/lib/auth";
 import { GUEST_COOKIE_NAME, verifyGuest } from "@/lib/game-ticket";
 
 export default async function HomePage() {
-  const [user, t, store] = await Promise.all([
+  const [user, t, wheel, store] = await Promise.all([
     getCurrentUser(),
     getTranslations("games"),
+    getTranslations("wheel"),
     cookies(),
   ]);
   const guest = user ? null : await verifyGuest(store.get(GUEST_COOKIE_NAME)?.value);
@@ -69,6 +71,17 @@ export default async function HomePage() {
             </div>
           </Link>
         ))}
+        <Link href="/wheel" className="game-box" style={wheelStyle}>
+          <WheelArt className="w-32 flex-none sm:aspect-[4/3] sm:w-full" />
+          <div className="flex min-w-0 flex-1 flex-col p-4">
+            <h2 className="text-xl font-extrabold">{wheel("title")}</h2>
+            <p className="mt-1 mb-3 text-sm text-muted">{wheel("tagline")}</p>
+            <p className="mt-auto flex items-center gap-1.5 text-sm font-semibold">
+              <Users className="size-4" aria-hidden="true" />
+              {wheel("anyone")}
+            </p>
+          </div>
+        </Link>
       </div>
     </main>
   );

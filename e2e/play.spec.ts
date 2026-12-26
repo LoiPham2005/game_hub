@@ -127,6 +127,53 @@ test("khách đua xe với máy: đếm ngược, lên ga là xe chạy, mở to
   await page.keyboard.up("ArrowUp");
 });
 
+test("khách chơi rắn săn mồi với máy: đếm ngược, rê chuột để lái, dài ra", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/games/snake");
+  await page.getByRole("button", { name: "Chơi với máy" }).click();
+
+  const stage = page.locator(".sn-stage");
+  await expect(page.locator(".sn-count")).toHaveText("CHẠY!", { timeout: 15_000 });
+  await expect(page.locator(".sn-rows li")).toHaveCount(6);
+  // Máy đi ăn mồi nên bảng hạng phải nhích lên khỏi 20 lúc đầu.
+  const best = async () => Number(await page.locator(".sn-rows output").first().textContent());
+  await expect.poll(best, { timeout: 15_000 }).toBeGreaterThan(30);
+  const box = (await stage.boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.3);
+
+  await page.getByRole("button", { name: "Mở to kín màn hình" }).click();
+  const { width } = page.viewportSize()!;
+  await expect.poll(async () => (await stage.boundingBox())!.width).toBe(width);
+});
+
+test("khách đấu đối kháng với máy: chọn võ sĩ, đánh trúng, mở to", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/games/brawl");
+  await page.getByText("Dễ", { exact: true }).click();
+  await page.getByRole("button", { name: "Chơi với máy" }).click();
+  await page.locator('.bw-card[data-fighter="tiger"]').click();
+
+  await expect(page.locator(".bw-headline")).toHaveText("ĐÁNH!", { timeout: 15_000 });
+  const health = page.getByRole("meter").nth(1);
+  await expect(health).toHaveAttribute("aria-valuenow", "100");
+  await page.keyboard.down("KeyD");
+  await expect
+    .poll(
+      async () => {
+        await page.keyboard.press("KeyJ");
+        return Number(await health.getAttribute("aria-valuenow"));
+      },
+      { timeout: 20_000 },
+    )
+    .toBeLessThan(100);
+  await page.keyboard.up("KeyD");
+
+  await page.getByRole("button", { name: "Mở to" }).click();
+  const { width } = page.viewportSize()!;
+  const stage = page.locator(".bw-stage");
+  await expect.poll(async () => (await stage.boundingBox())!.width).toBe(width);
+});
+
 test("khách bắn tọa độ với máy: đi, kéo ná để bắn, máy bắn trả", async ({ page }) => {
   test.setTimeout(60_000);
   await page.goto("/games/artillery");
@@ -201,4 +248,19 @@ test("khách chơi cờ tỷ phú với máy: đổ xúc xắc, quyết định,
     await expect(mine).toBeHidden({ timeout: 300 });
   }).toPass({ timeout: 40_000 });
   await expect(page.locator(".tc-caption")).toContainText(/Tí/, { timeout: 15_000 });
+});
+
+test("vòng quay may mắn: điền tên, quay ra người trúng, bỏ người đó khỏi vòng", async ({
+  page,
+}) => {
+  await page.goto("/wheel");
+  await page.getByLabel("Danh sách, mỗi dòng một mục").fill("Lan\nMinh\nHằng");
+  await page.getByRole("button", { name: "QUAY", exact: true }).click();
+  const winner = page.locator(".lw-win p");
+  await expect(winner).toHaveText(/^(Lan|Minh|Hằng)$/, { timeout: 15_000 });
+  const name = (await winner.textContent())!;
+  await page.getByRole("button", { name: "Bỏ khỏi vòng" }).click();
+  await expect(page.locator(".lw-slice")).toHaveCount(2);
+  await expect(page.locator(".lw-slice", { hasText: name })).toHaveCount(0);
+  await expect(page.locator(".lw-history")).toContainText(name);
 });

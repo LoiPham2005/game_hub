@@ -29,6 +29,8 @@ export const GAME_LOOKS: Record<GameId, GameLook> = {
   racing: { color: "#e8323f", edge: "#9c1a29", ink: "#ffffff", Art: RacingArt },
   artillery: { color: "#2f8fd8", edge: "#1a5f9c", ink: "#ffffff", Art: ArtilleryArt },
   colorcards: { color: "#5a3fc0", edge: "#38238a", ink: "#ffffff", Art: ColorCardsArt },
+  snake: { color: "#6cbf3c", edge: "#3f7d22", ink: "#12240a", Art: SnakeArt },
+  brawl: { color: "#d8342f", edge: "#8f1a1d", ink: "#ffffff", Art: BrawlArt },
 };
 
 export function gameStyle(gameId: GameId): CSSProperties {
@@ -58,6 +60,76 @@ export function GameThumb({ gameId, className }: { gameId: GameId; className?: s
       gameId={gameId}
       className={cn("size-12 flex-none rounded-token-sm ring-1 ring-line", className)}
     />
+  );
+}
+
+/** Rắn uốn chữ S đuổi theo viên mồi, đội vương miện. */
+function SnakeArt() {
+  const body = "M66 240C130 282 200 262 176 212C154 166 92 150 112 98C130 52 204 58 226 118";
+  const food = [
+    [312, 74, "#e8463c", 17],
+    [346, 158, "#ffd83d", 13],
+    [286, 196, "#ff7fb0", 12],
+    [250, 262, "#7a5be0", 14],
+    [44, 64, "#ffffff", 12],
+    [352, 256, "#2f8fe0", 12],
+    [40, 168, "#ff9a2e", 11],
+  ] as const;
+  return (
+    <g strokeLinecap="round" fill="none">
+      <path d="M0 0H400V300H0Z" fill="#9ad36a" />
+      <path
+        d="M20 30q40-30 90 0t90 0M230 24q50-26 110 6M250 226q50-24 120 0M10 288q40-22 90 0"
+        stroke="#8bc65b"
+        strokeWidth="22"
+      />
+      <path
+        d={body}
+        stroke="#2c5a2a"
+        strokeOpacity="0.3"
+        strokeWidth="62"
+        transform="translate(8 14)"
+      />
+      <path d={body} stroke="#5e1613" strokeWidth="68" />
+      <path d={body} stroke="#e8463c" strokeWidth="58" />
+      <path
+        d={body}
+        stroke="#ffb8a8"
+        strokeWidth="58"
+        strokeLinecap="butt"
+        strokeDasharray="17 34"
+        strokeDashoffset="-20"
+      />
+      {food.map(([x, y, color, r]) => (
+        <g key={`${x}`} stroke="none">
+          <circle cx={x} cy={y + 4} r={r + 3} fill="#2c5a2a" fillOpacity="0.35" />
+          <circle cx={x} cy={y} r={r} fill={color} />
+          <circle cx={x - r * 0.3} cy={y - r * 0.35} r={r * 0.3} fill="#ffffff" fillOpacity="0.8" />
+        </g>
+      ))}
+      <g transform="translate(234 140) rotate(20)">
+        <path d="M34 0H66L80-10M66 0 80 10" stroke="#ff4d6d" strokeWidth="7" />
+        <g stroke="none">
+          <ellipse rx="51" ry="48" fill="#5e1613" />
+          <ellipse rx="45" ry="42" fill="#e8463c" />
+          <circle cx="15" cy="-22" r="19" fill="#5e1613" />
+          <circle cx="15" cy="22" r="19" fill="#5e1613" />
+          <circle cx="15" cy="-22" r="16" fill="#ffffff" />
+          <circle cx="15" cy="22" r="16" fill="#ffffff" />
+          <circle cx="22" cy="-23" r="9" fill="#17121f" />
+          <circle cx="22" cy="21" r="9" fill="#17121f" />
+          <circle cx="25" cy="-27" r="3" fill="#ffffff" />
+          <circle cx="25" cy="17" r="3" fill="#ffffff" />
+        </g>
+      </g>
+      <path
+        d="M198 86 192 46 214 62 232 34 246 64 270 52 260 90Z"
+        fill="#ffd23c"
+        stroke="#7a4a00"
+        strokeWidth="6"
+        strokeLinejoin="round"
+      />
+    </g>
   );
 }
 
@@ -663,5 +735,113 @@ function ArtilleryArt() {
         ))}
       </g>
     </g>
+  );
+}
+
+/** Rồng và Hổ đấm chạm nhau, tia sét chia đôi tấm hình. */
+function BrawlArt() {
+  const ink = { stroke: "#1b1230", strokeWidth: 5, strokeLinejoin: "round" } as const;
+  return (
+    <>
+      <path d="M0 0H232L176 150 218 150 160 300H0Z" fill="#1f56b8" />
+      {[-34, -14, 8, 30].map((turn) => (
+        <path
+          key={turn}
+          d="M200 150 440 120V180Z"
+          fill="#f0564a"
+          transform={`rotate(${turn} 200 150)`}
+        />
+      ))}
+      {[150, 172, 194, 214].map((turn) => (
+        <path
+          key={turn}
+          d="M200 150 440 122V178Z"
+          fill="#3a76d8"
+          transform={`rotate(${turn} 200 150)`}
+        />
+      ))}
+      <path d="M238-6 178 142H214L158 306 262 122H222L268-6Z" fill="#ffd23e" {...ink} />
+      <g transform="translate(96 124) scale(2.15)">
+        <path
+          d="M-6-24-18-34-19-23-33-25-27-13-40-9-28-1-39 8-26 9-30 21-14 18-4 10Z"
+          fill="#e8452c"
+          {...ink}
+          strokeWidth="3"
+        />
+        <path
+          d="M-9-20C-13-31-22-38-31-39-26-33-23-26-19-15ZM6-23C5-33-1-41-9-44-6-36-5-30-5-21Z"
+          fill="#ffd75e"
+          {...ink}
+          strokeWidth="3"
+        />
+        <path
+          d="M-22-2C-23-18-12-26 1-26 13-26 19-19 22-10 32-11 39-6 39 2 39 7 37 11 32 13 30 21 20 25 7 25-10 25-21 14-22-2Z"
+          fill="#35a35b"
+          {...ink}
+          strokeWidth="3"
+        />
+        <path
+          d="M10 13C18 15 27 15 32 13 30 21 20 25 7 25 1 25-4 23-9 20-2 21 7 20 10 13Z"
+          fill="#c8eeb0"
+        />
+        <path d="M8 7C18 9 30 8 37 4 36 15 26 20 17 19 10 18 7 13 8 7Z" fill="#7a1626" />
+        <path d="M11 7.500 14 14 17 8.500ZM28 7.500 31 13 34 6Z" fill="#ffffff" />
+        <ellipse cx="0" cy="-6" rx="4.500" ry="5.500" fill="#ffffff" />
+        <ellipse cx="16" cy="-8" rx="4" ry="5" fill="#ffffff" />
+        <circle cx="2" cy="-5" r="2" fill="#1b1230" />
+        <circle cx="18" cy="-7" r="2" fill="#1b1230" />
+        <path d="M-7-15 6-11M11-14 22-15" fill="none" {...ink} strokeWidth="3.500" />
+      </g>
+      <g transform="translate(306 124) scale(-2.15 2.15)">
+        <path
+          d="M-21-14C-27-33-10-36-5-24ZM7-24C13-37 28-29 20-13Z"
+          fill="#f08a24"
+          {...ink}
+          strokeWidth="3"
+        />
+        <path
+          d="M-27 2C-28-18-14-27 1-27 18-27 28-16 28 0 28 9 24 15 20 20 12 27-8 28-17 21-23 16-27 10-27 2Z"
+          fill="#f5952e"
+          {...ink}
+          strokeWidth="3"
+        />
+        <path
+          d="M-27 5C-20 8-14 10-9 17L-13 23C-22 19-27 13-27 5ZM3 9C6 3 27 2 28 6 28 15 22 24 10 25 2 25-1 15 3 9Z"
+          fill="#fff6e8"
+        />
+        <path
+          d="M-6-27-2-15 0-27ZM5-27 6-17 11-26ZM-27-6-15-4-26 1ZM-24-15-13-11-19-20Z"
+          fill="#1b1230"
+        />
+        <path d="M14 5H25C25 10 21 12 19 12 17 12 14 9 14 5Z" fill="#e2556b" />
+        <path d="M7 14C14 17 21 16 25 13 25 21 19 25 14 25 9 24 7 19 7 14Z" fill="#7a1626" />
+        <path d="M9 14.500 12 21 14.500 15.800ZM19 15.500 22 21 24 13.700Z" fill="#ffffff" />
+        <ellipse cx="1" cy="-3" rx="4.500" ry="5.500" fill="#ffffff" />
+        <ellipse cx="18" cy="-3" rx="4" ry="5" fill="#ffffff" />
+        <circle cx="3" cy="-2" r="2" fill="#1b1230" />
+        <circle cx="19" cy="-2" r="2" fill="#1b1230" />
+        <path d="M-6-12 6-8M13-8 23-12" fill="none" {...ink} strokeWidth="3.500" />
+      </g>
+      <path
+        d="M200 176 212 200 236 184 230 212 260 216 234 230 248 256 220 244 208 274 194 246 166 260 176 232 146 224 174 212 162 186 190 200Z"
+        fill="#ffffff"
+        {...ink}
+      />
+      <g {...ink}>
+        <path d="M-10 236 118 214 130 250-10 290Z" fill="#2b4fb8" />
+        <path d="M112 208 132 206 142 252 122 256Z" fill="#ffd75e" />
+        <rect x="132" y="198" width="66" height="58" rx="20" fill="#35a35b" />
+        <path d="M410 236 288 214 276 250 410 290Z" fill="#f8f2e6" />
+        <path d="M294 208 274 206 264 252 284 256Z" fill="#2a2540" />
+        <rect x="208" y="198" width="66" height="58" rx="20" fill="#f5952e" />
+      </g>
+      <path
+        d="M172 200V222M184 202V222M234 200V222M222 202V222"
+        fill="none"
+        stroke="#1b1230"
+        strokeWidth="4"
+        strokeLinecap="round"
+      />
+    </>
   );
 }

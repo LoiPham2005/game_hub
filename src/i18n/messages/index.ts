@@ -11,6 +11,7 @@ import viValidation from "./vi/validation.json";
 import viPermissions from "./vi/permissions.json";
 import viEmails from "./vi/emails.json";
 import viApiMessages from "./vi/apiMessages.json";
+import viWheel from "./vi/wheel.json";
 import enCommon from "./en/common.json";
 import enSettings from "./en/settings.json";
 import enAuth from "./en/auth.json";
@@ -23,6 +24,7 @@ import enValidation from "./en/validation.json";
 import enPermissions from "./en/permissions.json";
 import enEmails from "./en/emails.json";
 import enApiMessages from "./en/apiMessages.json";
+import enWheel from "./en/wheel.json";
 
 /**
  * Bản dịch, mỗi namespace một file JSON (`vi/auth.json` ↔ `t = useTranslations("auth")`).
@@ -47,6 +49,7 @@ const vi = {
   permissions: viPermissions,
   emails: viEmails,
   apiMessages: viApiMessages,
+  wheel: viWheel,
 };
 
 export type Messages = typeof vi;
@@ -64,6 +67,7 @@ const en: Messages = {
   permissions: enPermissions,
   emails: enEmails,
   apiMessages: enApiMessages,
+  wheel: enWheel,
 };
 
 export const messages: Record<Locale, Messages> = { vi, en };

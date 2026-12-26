@@ -14,6 +14,8 @@ export const GAME_IDS = [
   "racing",
   "artillery",
   "colorcards",
+  "snake",
+  "brawl",
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
@@ -113,6 +115,29 @@ export const GAME_CATALOG: Record<GameId, GameInfo> = {
     ownSeats: true,
     minutes: 4,
     options: [{ key: "cardMode", values: ["classic", "chaos"], defaultValue: "classic" }],
+  },
+  snake: {
+    id: "snake",
+    minPlayers: 2,
+    maxPlayers: 8,
+    defaultPlayers: 8,
+    ownSeats: true,
+    minutes: 3,
+    options: [
+      { key: "seconds", values: [120, 180, 300], defaultValue: 180 },
+      { key: "field", values: ["meadow", "night", "candy"], defaultValue: "meadow" },
+    ],
+  },
+  brawl: {
+    id: "brawl",
+    minPlayers: 2,
+    maxPlayers: 2,
+    ownSeats: true,
+    minutes: 3,
+    options: [
+      { key: "wins", values: [1, 2], defaultValue: 2 },
+      { key: "stage", values: ["temple", "rooftop", "bamboo"], defaultValue: "temple" },
+    ],
   },
 };
 

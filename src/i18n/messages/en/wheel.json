@@ -1,0 +1,48 @@
+{
+  "title": "Lucky Wheel",
+  "tagline": "Fill in names or prizes, then spin",
+  "anyone": "any number of people",
+  "wheelLabel": "Wheel with {count} entries",
+  "spin": "SPIN",
+  "again": "Spin again",
+  "remove": "Take it off",
+  "hint": "Press SPIN, or flick the wheel with your finger",
+  "spinning": "Spinning...",
+  "tooFew": "Add at least 2 entries to spin",
+  "mute": "Mute",
+  "unmute": "Unmute",
+  "presetsTitle": "Ready-made wheels",
+  "name": "Wheel name",
+  "entries": "Entries, one per line",
+  "count": "{count}/{max} entries",
+  "placeholder": "Anna\nBen\nChloe",
+  "shuffle": "Shuffle",
+  "copy": "Copy link",
+  "copied": "Copied",
+  "clear": "Clear all",
+  "removes": "Take the winner off before the next spin",
+  "history": "Winners",
+  "clearHistory": "Clear",
+  "presets": {
+    "food": {
+      "name": "What should we eat?",
+      "text": "Pho\nPizza\nSushi\nBurgers\nBanh mi\nHotpot\nFried chicken\nSpicy noodles"
+    },
+    "pay": {
+      "name": "Who pays?",
+      "text": "You\nPerson on the left\nPerson on the right\nThe tallest\nThe last to arrive\nSplit it"
+    },
+    "dare": {
+      "name": "Dares",
+      "text": "Sing a song\nTell a joke\nDance for 10 seconds\nDo 5 push-ups\nAct like a cat\nCompliment someone\nFree pass\nPick someone else"
+    },
+    "yesNo": {
+      "name": "Yes or no?",
+      "text": "Yes\nNo\nYes\nNo\nYes\nNo"
+    },
+    "numbers": {
+      "name": "Numbers 1 to 12",
+      "text": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12"
+    }
+  }
+}

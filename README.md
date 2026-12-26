@@ -2,7 +2,7 @@
 
 Web chơi game nhiều người: **caro**, **cờ vua**, **cờ tướng**, **bida 8 bi** (2 người), **cờ cá ngựa**,
 **tiến lên miền Nam**, **đặt bom**, **cờ tỷ phú**, **bắn tọa độ** (2–4 người),
-**đua xe**, **bài màu** (2–6 người) và **ma sói** (5–12 người).
+**đua xe**, **bài màu** (2–6 người), **rắn săn mồi** (2–8 người), **đối kháng** (2 người) và **ma sói** (5–12 người).
 Chơi với người, với máy ba mức, hoặc trộn cả hai trong một phòng. Khách vào chơi không cần tài
 khoản; ván giữa các tài khoản đã đăng nhập thì tính điểm xếp hạng.
 
@@ -161,6 +161,20 @@ Bài màu: mỗi nước ghi lại từng việc vừa xảy ra vào `events` k�
 `replay()` trong `colorcards/timeline.ts`, nơi cũng giữ thời gian mỗi việc cho cả hai bên. Sự kiện gửi cho cả phòng nên
 không bao giờ chứa lá vừa bốc; bài trên tay chỉ đi qua `hand` và `drawn` của `viewFor`. Bộ bài vẽ bằng SVG trong
 `boards/colorcards/card-face.tsx`. Máy mức khó chia lại những lá chưa thấy rồi đánh thử nhiều lần, không nhìn bài thật.
+
+Rắn săn mồi: game `realtime`. `snake/body.ts` tính một nhịp trườn, server và `boards/snake/crawler.ts` chạy chung nên cả
+rắn mình lẫn rắn người khác đều được đoán trước cho khớp độ trễ mạng. Thân là danh sách đốt cách nhau 20 đơn vị; khung hình
+đi qua `snake/wire.ts`, mỗi đốt hai ký tự, mỗi viên mồi năm ký tự, để tám con rắn dài vẫn chỉ khoảng 3 KB một nhịp. Đổi tốc
+độ, độ thưa của đốt hay cỡ sân thì xem lại giới hạn ký tự ở đó. Chết là sống lại sau 3 giây nên không ai bị loại; ván kết
+thúc theo đồng hồ, 45 giây cuối sân co lại.
+
+Đối kháng: game `realtime` hai người. Bảng đòn (đà, tầm, sát thương, hất hay ngã) nằm hết trong `brawl/moves.ts`, sửa cân
+bằng thì sửa ở đó. `brawl/fighter.ts` tính một nhịp của một võ sĩ, server và `boards/brawl/predictor.ts` chạy chung; va
+chạm, đỡ, cầu lửa chỉ tính ở server (`logic.ts`). Võ sĩ là khung xương vẽ bằng canvas: `poses.ts` giữ dáng từng đòn theo
+góc khớp, `body.ts` và `heads.ts` vẽ thân với đầu, nên thêm võ sĩ là thêm một đầu, một bộ màu và hai dáng tuyệt chiêu.
+
+**Vòng quay may mắn** (`/wheel`, `src/components/wheel/`) không phải game trong `GAME_CATALOG`: không phòng, không server.
+Danh sách lưu ở `localStorage`, link chia sẻ để danh sách sau dấu `#` nên không bao giờ gửi lên máy chủ.
 
 **Ném đồ, làm mặt**: có ở mọi game (`prank-bar.tsx`, `prank-layer.tsx`), server chỉ chuyển tiếp và giới hạn
 số lần. Bàn chơi mới muốn đồ bay trúng chỗ nào thì đặt `data-seat-anchor={ghế}` ở đó. Thêm món: `THROWABLES`

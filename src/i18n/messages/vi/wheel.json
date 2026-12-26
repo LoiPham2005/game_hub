@@ -1,0 +1,48 @@
+{
+  "title": "Vòng Quay May Mắn",
+  "tagline": "Điền tên hay phần thưởng rồi quay",
+  "anyone": "không giới hạn người",
+  "wheelLabel": "Vòng quay có {count} mục",
+  "spin": "QUAY",
+  "again": "Quay tiếp",
+  "remove": "Bỏ khỏi vòng",
+  "hint": "Bấm QUAY, hoặc vuốt vòng bằng ngón tay",
+  "spinning": "Đang quay...",
+  "tooFew": "Điền ít nhất 2 mục để quay",
+  "mute": "Tắt tiếng",
+  "unmute": "Bật tiếng",
+  "presetsTitle": "Mẫu có sẵn",
+  "name": "Tên vòng quay",
+  "entries": "Danh sách, mỗi dòng một mục",
+  "count": "{count}/{max} mục",
+  "placeholder": "Lan\nMinh\nHằng",
+  "shuffle": "Trộn",
+  "copy": "Chép link",
+  "copied": "Đã chép",
+  "clear": "Xoá hết",
+  "removes": "Trúng rồi thì bỏ ra ở lần quay sau",
+  "history": "Đã trúng",
+  "clearHistory": "Xoá",
+  "presets": {
+    "food": {
+      "name": "Hôm nay ăn gì?",
+      "text": "Phở\nBún chả\nCơm tấm\nBánh mì\nBún bò Huế\nLẩu\nGà rán\nMì cay"
+    },
+    "pay": {
+      "name": "Ai trả tiền?",
+      "text": "Bạn\nNgười bên trái\nNgười bên phải\nNgười cao nhất\nNgười đến muộn nhất\nChia đều"
+    },
+    "dare": {
+      "name": "Thử thách",
+      "text": "Hát một bài\nKể chuyện cười\nNhảy 10 giây\nHít đất 5 cái\nBắt chước con mèo\nKhen người bên cạnh\nĐược miễn\nChọn người khác làm"
+    },
+    "yesNo": {
+      "name": "Có hay không?",
+      "text": "Có\nKhông\nCó\nKhông\nCó\nKhông"
+    },
+    "numbers": {
+      "name": "Số từ 1 tới 12",
+      "text": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12"
+    }
+  }
+}
