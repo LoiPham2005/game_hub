@@ -44,6 +44,10 @@
       "label": "Xem nhật ký kiểm toán",
       "description": "Xem nhật ký các hành động nhạy cảm"
     },
+    "stats:read": {
+      "label": "Xem số liệu",
+      "description": "Xem số ván đã chơi của từng game"
+    },
     "system:manage": {
       "label": "Quản trị hệ thống",
       "description": "Xem trạng thái hạ tầng và cấu hình vận hành"

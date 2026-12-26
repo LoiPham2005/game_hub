@@ -313,6 +313,10 @@
     "share": "Chia sẻ"
   },
   "room": {
+    "maintenancePlaying": "Game sắp được cập nhật. Bạn cứ chơi hết ván này, còn tối đa {minutes} phút.",
+    "maintenanceIdle": "Game sắp được cập nhật nên phòng này không mở ván mới được nữa. Vài phút sau bạn tạo phòng mới nhé.",
+    "updatedTitle": "Game vừa được cập nhật",
+    "updated": "Phòng cũ đã đóng. Bạn mở phòng mới để chơi tiếp nhé.",
     "connecting": "Đang vào phòng…",
     "reconnecting": "Mất kết nối, đang nối lại…",
     "notFoundTitle": "Phòng không còn nữa",
@@ -569,6 +573,7 @@
     "silenced": "Hôm nay bạn bị câm, không nói được"
   },
   "roomErrors": {
+    "maintenance": "Game sắp được cập nhật nên chưa bắt đầu ván mới được",
     "notHost": "Chỉ chủ phòng làm được việc này",
     "notEnoughPlayers": "Chưa đủ người",
     "notReady": "Còn người chưa sẵn sàng",

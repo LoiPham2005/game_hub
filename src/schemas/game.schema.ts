@@ -30,6 +30,11 @@ export const leaderboardSchema = z.object({
   gameId: gameIdSchema,
   limit: z.coerce.number().int().min(1).max(100).default(20),
 });
+/** Khoảng thời gian xem số liệu, tính bằng ngày. */
+export const STATS_PERIODS = [7, 30, 90] as const;
+export const playStatsSchema = z.object({
+  days: z.coerce.number().int().min(1).max(365).default(30),
+});
 export const listMatchesSchema = paginationSchema.extend({ gameId: gameIdSchema.optional() });
 export const ticketSchema = z.object({
   /** Chỉ áp dụng cho khách; tài khoản dùng tên trong hồ sơ. */

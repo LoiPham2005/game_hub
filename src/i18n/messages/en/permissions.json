@@ -44,6 +44,10 @@
       "label": "View audit log",
       "description": "View the log of sensitive actions"
     },
+    "stats:read": {
+      "label": "View statistics",
+      "description": "View how much each game is played"
+    },
     "system:manage": {
       "label": "System administration",
       "description": "View infrastructure status and operational configuration"

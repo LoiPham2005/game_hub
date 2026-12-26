@@ -52,6 +52,7 @@ export const PERMISSIONS = [
 
   // Nhật ký & hệ thống
   "audit:read",
+  "stats:read",
   "system:manage",
 
   // Tệp tin
@@ -127,6 +128,7 @@ export const DEFAULT_ROLE_PERMISSIONS: readonly RoleSeed[] = [
       "role:create",
       "role:update",
       "audit:read",
+      "stats:read",
       "file:upload",
       "file:manage",
     ],
@@ -137,6 +139,7 @@ export const DEFAULT_ROLE_PERMISSIONS: readonly RoleSeed[] = [
     name: "Quản lý",
     description: "Xem người dùng và nhật ký",
     permissions: [
+      "stats:read",
       "user:read",
       "profile:read:own",
       "profile:update:own",
@@ -224,6 +227,11 @@ export const PERMISSION_METADATA: Record<Permission, PermissionMeta> = {
     name: "Xem nhật ký kiểm toán",
     category: "Hệ thống & Bảo mật",
     description: "Xem nhật ký các hành động nhạy cảm",
+  },
+  "stats:read": {
+    name: "Xem số liệu",
+    category: "Hệ thống & Bảo mật",
+    description: "Xem số ván đã chơi của từng game",
   },
   "system:manage": {
     name: "Quản trị hệ thống",

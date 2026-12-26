@@ -68,14 +68,13 @@ export function GameRoom({ roomId }: { roomId: string }) {
   const ply = snapshot?.game?.ply;
   const onMove = useCallback((move: unknown) => send("move", { ply, move }), [send, ply]);
 
-  if (status === "gone" || status === "replaced") {
+  if (status === "gone" || status === "replaced" || status === "updated") {
     const replaced = status === "replaced";
+    const key = status === "gone" ? "notFound" : status;
     return (
       <main className="mx-auto max-w-md px-4 py-20 text-center">
-        <h1 className="text-2xl font-extrabold">
-          {t(replaced ? "room.replacedTitle" : "room.notFoundTitle")}
-        </h1>
-        <p className="mt-2 mb-6 text-muted">{t(replaced ? "room.replaced" : "room.notFound")}</p>
+        <h1 className="text-2xl font-extrabold">{t(`room.${key}Title`)}</h1>
+        <p className="mt-2 mb-6 text-muted">{t(`room.${key}`)}</p>
         {replaced ? (
           <Button size="lg" onClick={reconnect}>
             {t("room.takeBack")}
@@ -141,6 +140,15 @@ export function GameRoom({ roomId }: { roomId: string }) {
       {status !== "online" && (
         <p role="status" className="alert alert-warning mb-3">
           {t("room.reconnecting")}
+        </p>
+      )}
+      {snapshot.maintenanceMs !== null && (
+        <p role="status" className="alert alert-warning mb-3 text-content">
+          {playing
+            ? t("room.maintenancePlaying", {
+                minutes: Math.max(1, Math.ceil(snapshot.maintenanceMs / 60_000)),
+              })
+            : t("room.maintenanceIdle")}
         </p>
       )}
       {me?.away && playing && (
@@ -256,6 +264,8 @@ function Controls({
   const isHost = you.playerId === hostId;
   const deck = String(snapshot.options.roles);
   const enough = players.length >= minPlayers;
+  const canStart = autoStartMs === null && snapshot.maintenanceMs === null;
+  const canInvite = seats.includes(null) && snapshot.maintenanceMs === null;
   const playerCount = Math.max(minPlayers, players.length);
   const roles = snapshot.gameId === "werewolf" ? rolesOf(deck, playerCount) : null;
   const isBadDeck = roles !== null && deckProblem(roles, playerCount) !== null;
@@ -282,8 +292,8 @@ function Controls({
           />
         </div>
       )}
-      <div className="mt-4 flex flex-col items-center gap-2">
-        {me && isHost && autoStartMs === null && (
+      <div className="mt-4 flex flex-col items-center gap-2 empty:hidden">
+        {me && isHost && canStart && (
           <>
             <Button
               size="lg"
@@ -296,7 +306,7 @@ function Controls({
             {enough && !allReady && <p className="text-muted">{t("waitReady")}</p>}
           </>
         )}
-        {me && !isHost && autoStartMs === null && (
+        {me && !isHost && canStart && (
           <>
             <Button
               size="lg"
@@ -309,10 +319,8 @@ function Controls({
           </>
         )}
       </div>
-      {me && seats.includes(null) && <InviteFriends snapshot={snapshot} />}
-      {status === "waiting" && seats.includes(null) && (
-        <InviteCard gameName={tNames(snapshot.gameId)} />
-      )}
+      {me && canInvite && <InviteFriends snapshot={snapshot} />}
+      {status === "waiting" && canInvite && <InviteCard gameName={tNames(snapshot.gameId)} />}
     </section>
   );
 }

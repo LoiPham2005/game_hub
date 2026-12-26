@@ -7,6 +7,7 @@ import {
   presenceQuerySchema,
   sendInviteSchema,
 } from "@/schemas/friend.schema";
+import { isDraining } from "./drain";
 import type { RoomMetadata } from "./game-room";
 import { notifyFriends, presenceOf, sendInvite } from "./presence-room";
 
@@ -64,7 +65,8 @@ export const gameRoutes = createRouter({
       const rooms: RoomListing[] = (await openRooms())
         .filter(({ metadata }) => !query.gameId || metadata.gameId === query.gameId)
         .map(({ roomId, metadata }) => toListing(roomId, metadata))
-        .filter((room) => room.seated > 0)
+        // Sắp bảo trì thì phòng chờ không chơi được nữa, chỉ còn ván đang chơi để xem.
+        .filter((room) => room.seated > 0 && (room.status === "playing" || !isDraining()))
         // Phòng còn chỗ lên trước.
         .sort((a, b) => Number(a.status === "playing") - Number(b.status === "playing"))
         .slice(0, 50);
@@ -92,6 +94,7 @@ export const gameRoutes = createRouter({
     { method: "POST", body: createRoomSchema },
     async ({ headers, body }) => {
       if (!(await isInternal(headers))) return denied();
+      if (isDraining()) return Response.json({ error: "MAINTENANCE" }, { status: 503 });
       const task = quickQueue.then(() => findOrCreate(body));
       quickQueue = task.catch(() => undefined);
       return Response.json({ roomId: await task }, { status: 201 });

@@ -363,6 +363,24 @@ model MatchPlayer {
   @@map("match_players")
 }
 
+/// Đếm lượt chơi theo ngày, tính cả ván chỉ có khách (không nằm trong `matches`). Không giữ ai đã chơi.
+model GameDailyStat {
+  /// Ngày theo giờ Việt Nam.
+  day       DateTime @db.Date
+  gameId    String   @map("game_id") @db.VarChar(40)
+  plays     Int      @default(0)
+  /// Ván chỉ có một người thật, còn lại là máy.
+  soloPlays Int      @default(0) @map("solo_plays")
+  /// Ván kết thúc vì có người bỏ giữa chừng.
+  abandoned Int      @default(0)
+  /// Tổng lượt người thật ngồi vào ván (một người chơi hai ván là hai lượt).
+  humans    Int      @default(0)
+  seconds   Int      @default(0)
+
+  @@id([day, gameId])
+  @@map("game_daily_stats")
+}
+
 /// Điểm Elo theo từng game.
 model PlayerRating {
   id     String @id @default(cuid())

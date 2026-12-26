@@ -49,6 +49,8 @@ export type RoomSnapshot = {
   you: { playerId: string; seat: number | null };
   /** Tự bắt đầu sau ngần này ms (ghép nhanh). */
   autoStartMs: number | null;
+  /** Server sắp được cập nhật: còn ngần này ms để chơi nốt, và không mở ván mới được nữa. */
+  maintenanceMs: number | null;
   game: {
     view: unknown;
     /** Tăng sau mỗi nước; gửi kèm nước đi để server bỏ nước đi trễ nhịp. */
@@ -99,6 +101,7 @@ export type RoomErrorCode =
   | "badDeck"
   | "seatTaken"
   | "gameInProgress"
+  | "maintenance"
   | "chatTooFast"
   | "chatSilent"
   | "prankTooFast"
@@ -132,6 +135,8 @@ export const ROOM_NAME = "game";
 
 /** Mã đóng kết nối riêng của ứng dụng (4000–4999). */
 export const CLOSE_REPLACED = 4801;
+/** Server vừa được cập nhật nên phòng đã đóng. */
+export const CLOSE_UPDATED = 4802;
 
 export type RoomListing = {
   roomId: string;

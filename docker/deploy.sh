@@ -120,8 +120,10 @@ switch_to() {
 	tag_current "$tag"
 	unset APP_TAG
 
-	# Game server chỉ chạy một bản nên thay là ván đang chơi mất. `up` không đụng tới container
-	# khi image vẫn y nguyên, tức là lần deploy chỉ sửa web không ảnh hưởng ai.
+	# Game server chỉ chạy một bản: bản cũ ngừng mở ván mới, chờ ván đang chơi xong rồi mới tắt
+	# (src/server/drain.ts). `up` không đụng tới container khi image vẫn y nguyên, tức là lần deploy
+	# chỉ sửa web không ảnh hưởng ai.
+	echo "⏳ Thay game server. Đang có ván thì chờ chơi xong, tối đa 20 phút..."
 	"${COMPOSE[@]}" up -d --no-deps game
 	# shellcheck disable=SC2046
 	if ! wait_healthy $(running_ids game); then

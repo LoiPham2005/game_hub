@@ -29,6 +29,11 @@ khung nền, vẫn đúng.
   chạy effect hai lần sẽ tạo ra hai khách khác nhau.
 - **Game server chỉ chạy MỘT bản, ván nằm trong RAM.** `docker/deploy.sh` chỉ thay container khi image
   game đổi; đừng scale nó.
+- **SIGTERM = sắp bảo trì** (`src/server/drain.ts`): ngừng mở phòng và ván mới, chờ ván đang chơi xong (tối đa
+  `GAME_DRAIN_MINUTES`, mặc định 20) rồi mới thoát. `stop_grace_period` của service `game` phải dài hơn số đó.
+  Chỗ nào bắt đầu ván mới thì phải hỏi `isDraining()`.
+- **Đếm lượt chơi**: `playStatsService.record()` cộng vào `game_daily_stats` khi ván kết thúc, tính cả khách
+  (`matches` chỉ lưu ván có tài khoản). Xem ở `/stats`, quyền `stats:read`; `GET /api/v1/stats/games`.
 - Lệnh `move` gửi kèm `ply`: nước gửi trễ của lượt trước bị bỏ qua thay vì đánh nhầm sang lượt sau.
 - **`prisma migrate dev` luôn chèn `DROP INDEX …_trgm_idx`** (index viết tay, Prisma không biết). Tạo bằng
   `pnpm db:migrate:create`, xoá mấy dòng đó rồi mới áp.

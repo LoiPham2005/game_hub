@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   type CLIENT_MESSAGES,
   CLOSE_REPLACED,
+  CLOSE_UPDATED,
   SERVER_MESSAGES,
   type ChatMessage,
   type PrankEvent,
@@ -32,7 +33,8 @@ function createLiveFeed(): LiveFeed {
   };
 }
 
-export type ConnectionStatus = "connecting" | "online" | "reconnecting" | "replaced" | "gone";
+export type ConnectionStatus =
+  "connecting" | "online" | "reconnecting" | "replaced" | "updated" | "gone";
 export type RoomNotice = { id: number; code: RoomErrorCode | MoveErrorCode };
 
 const RETRY_DELAYS_MS = [500, 1_000, 2_000, 3_000, 5_000, 5_000, 8_000, 8_000, 10_000];
@@ -111,6 +113,7 @@ export function useGameRoom(roomId: string) {
           if (!active) return;
           roomRef.current = null;
           if (code === CLOSE_REPLACED) setStatus("replaced");
+          else if (code === CLOSE_UPDATED) setStatus("updated");
           else retry();
         });
       } catch (error) {

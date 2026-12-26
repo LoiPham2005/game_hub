@@ -42,6 +42,9 @@ const envSchema = z.object({
     z.url().default("http://127.0.0.1:2567"),
   ),
 
+  /** Lúc deploy, game server chờ ván đang chơi tối đa ngần này. `stop_grace_period` phải dài hơn. */
+  GAME_DRAIN_MINUTES: optionalString(z.coerce.number().min(0).max(120).default(20)),
+
   /** Kết nối trực tiếp, bỏ qua pooler. Chỉ cần khi dùng PgBouncer/Neon/Supabase. */
   DIRECT_DATABASE_URL: optionalString(z.string().min(1).optional()),
 

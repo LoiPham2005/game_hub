@@ -50,6 +50,7 @@
     "internal": "Lỗi máy chủ. Vui lòng thử lại.",
     "accountGone": "Tài khoản không còn tồn tại"
   },
+  "gameMaintenance": "Game sắp được cập nhật nên tạm ngừng mở phòng mới. Thử lại sau ít phút.",
   "gameServerDown": "Máy chủ trò chơi đang không phản hồi. Thử lại sau ít phút.",
   "roomNotFound": "Phòng không còn nữa",
   "friendSelf": "Không thể kết bạn với chính mình",

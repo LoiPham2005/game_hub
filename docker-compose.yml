@@ -184,7 +184,8 @@ services:
       start_period: 30s
       start_interval: 2s
       retries: 3
-    stop_grace_period: 20s
+    # Chờ ván đang chơi xong rồi mới tắt; phải dài hơn GAME_DRAIN_MINUTES (mặc định 20).
+    stop_grace_period: 21m
 
   # Cửa DUY NHẤT từ Internet vào. Caddy tự xin + gia hạn chứng chỉ Let's
   # Encrypt (không cần certbot). Tìm web qua DNS Docker 5 giây/lần nên

@@ -85,8 +85,9 @@ services:
       start_period: 25s
       retries: 3
 
-  # Giữ ván đang chơi trong RAM, luôn chạy đúng MỘT bản. Dokploy dựng lại nó mỗi lần deploy,
-  # nên deploy bằng đường này là các ván đang chơi bị huỷ.
+  # Giữ ván đang chơi trong RAM, luôn chạy đúng MỘT bản. Dokploy thay nó mỗi lần deploy: bản cũ nhận
+  # SIGTERM, ngừng mở ván mới, chờ ván đang chơi xong (tối đa GAME_DRAIN_MINUTES, mặc định 20 phút)
+  # rồi mới tắt. Deploy vì thế có thể đứng ở bước này tới 20 phút, đó là bình thường.
   game:
     # Tên riêng, không dùng thẳng `game`: `dokploy-network` là mạng chung mọi dự án, dự án khác cũng
     # có service tên `game`/`redis` là web có thể gọi nhầm sang đó.
@@ -98,6 +99,8 @@ services:
       context: .
       target: game
     restart: unless-stopped
+    # Phải dài hơn GAME_DRAIN_MINUTES, không thì Docker giết container khi ván chưa xong.
+    stop_grace_period: 21m
     env_file:
       - path: .env
         required: false

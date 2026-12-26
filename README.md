@@ -195,7 +195,14 @@ id, nên khách và người chưa chọn vẫn có ảnh. App mobile đổi qua
 một kết nối tới phòng Colyseus `presence` (`src/server/presence-room.ts`) để biết ai online và đẩy lời mời
 xuống ngay. Giao diện ở `src/components/friends/`.
 
-**Giới hạn**: ván đang chơi nằm trong RAM nên khởi động lại game server là mất; game server chỉ chạy
+**Deploy không ngắt ván**: Docker báo tắt (SIGTERM) thì game server ngừng mở phòng và ván mới, báo cho người
+trong phòng, chờ các ván đang chơi xong rồi mới thoát, tối đa `GAME_DRAIN_MINUTES` phút (mặc định 20, xem
+`src/server/drain.ts`). Trong lúc chờ không ai mở được ván mới.
+
+**Số liệu**: mỗi ván xong được cộng vào bảng `game_daily_stats` theo ngày, tính cả khách, không lưu ai đã chơi.
+Xem ở trang quản trị `/stats` hoặc `GET /api/v1/stats/games?days=30` (quyền `stats:read`).
+
+**Giới hạn**: ván đang chơi nằm trong RAM nên máy chủ sập đột ngột là mất; game server chỉ chạy
 một bản. Tiến lên chưa có tới trắng và phạt thối 2.
 
 ---
@@ -551,6 +558,7 @@ dữ liệu cho client. "Đăng nhập" = `requireApiUser`; còn lại ghi tên 
 | `GET` / `PATCH` / `DELETE` | `/roles/{key}`                               | `role:read` / `role:update` / `role:delete`                                                      |
 | `GET`                      | `/permissions`                               | `role:read` — danh mục quyền (đến từ code)                                                       |
 | `GET`                      | `/audit-logs`                                | `audit:read` — chỉ ĐỌC                                                                           |
+| `GET`                      | `/stats/games`                               | `stats:read`                                                                                     |
 | `GET` / `POST`             | `/files`                                     | `file:upload` (tệp của mình) hoặc `file:manage` (mọi tệp) / `file:upload`                        |
 | `GET` / `PATCH` / `DELETE` | `/files/{id}`                                | như `GET /files`                                                                                 |
 | `GET`                      | `/openapi.json`                              | công khai                                                                                        |

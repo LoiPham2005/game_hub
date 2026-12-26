@@ -50,6 +50,7 @@
     "internal": "Server error. Please try again.",
     "accountGone": "This account no longer exists"
   },
+  "gameMaintenance": "The games are about to be updated, so new rooms are paused. Please try again in a few minutes.",
   "gameServerDown": "The game server is not responding. Please try again in a few minutes.",
   "roomNotFound": "This room no longer exists",
   "friendSelf": "You cannot add yourself as a friend",

@@ -3,7 +3,8 @@
     "heading": "Admin",
     "users": "Users",
     "roles": "Roles & permissions",
-    "files": "Files"
+    "files": "Files",
+    "stats": "Statistics"
   },
   "loading": {
     "text": "Loading…",
@@ -123,5 +124,22 @@
       "renameFailed": "Unable to rename right now. Please try again.",
       "deleteFailed": "Unable to delete the file right now. Please try again."
     }
+  },
+  "stats": {
+    "title": "Game statistics",
+    "subtitle": "Includes guests. Rounds still in progress are not counted, and the lucky wheel has no rounds so it is not listed.",
+    "days": "{days} days",
+    "game": "Game",
+    "plays": "Rounds",
+    "trend": "Vs. previous period",
+    "humans": "Player seats",
+    "solo": "Vs. computer",
+    "abandoned": "Abandoned",
+    "average": "Per round",
+    "minutes": "{minutes} min",
+    "seconds": "{seconds} s",
+    "total": "{plays, plural, one {# round} other {# rounds}} in the last {days} days",
+    "empty": "No rounds in this period yet.",
+    "new": "new"
   }
 }

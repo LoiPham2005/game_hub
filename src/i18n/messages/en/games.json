@@ -313,6 +313,10 @@
     "share": "Share"
   },
   "room": {
+    "maintenancePlaying": "The games are about to be updated. You can finish this round, with up to {minutes, plural, one {# minute} other {# minutes}} left.",
+    "maintenanceIdle": "The games are about to be updated, so this room can’t start another round. Please open a new room in a few minutes.",
+    "updatedTitle": "The games were just updated",
+    "updated": "The old room is closed. Open a new one to keep playing.",
     "connecting": "Joining the room…",
     "reconnecting": "Connection lost, reconnecting…",
     "notFoundTitle": "This room is gone",
@@ -569,6 +573,7 @@
     "silenced": "You are silenced today and cannot speak"
   },
   "roomErrors": {
+    "maintenance": "The games are about to be updated, so a new round can’t start",
     "notHost": "Only the host can do that",
     "notEnoughPlayers": "Not enough players",
     "notReady": "Someone is not ready",

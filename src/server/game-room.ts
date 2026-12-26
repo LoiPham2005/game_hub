@@ -33,8 +33,10 @@ import { AVATAR_IDS } from "@/lib/avatars";
 import { verifyTicket, type GamePlayer } from "@/lib/game-ticket";
 import { logger } from "@/lib/logger";
 import { createRoomSchema } from "@/schemas/game.schema";
-import { matchService } from "@/services/match.service";
+import { matchService, type FinishedMatch } from "@/services/match.service";
+import { playStatsService } from "@/services/play-stats.service";
 import { thinkMove } from "./bot-pool";
+import { drainMsLeft, isDraining, type DrainableRoom } from "./drain";
 
 const RECONNECT_PLAYING_MS = 60_000;
 const RECONNECT_WAITING_MS = 15_000;
@@ -44,6 +46,8 @@ const TURN_GRACE_MS = 700;
 const QUICK_WAIT_MS = 20_000;
 const QUICK_FULL_MS = 3_000;
 const MISSED_TURNS_UNTIL_AWAY = 2;
+/** Sắp bảo trì: ván xong thì để người chơi xem kết quả ngần này rồi mới đóng phòng. */
+const RESULT_VIEW_MS = 8_000;
 /** Game chạy liên tục: ngần này không bấm gì thì máy chơi hộ. */
 const IDLE_UNTIL_AWAY_MS = 15_000;
 /** Server bị nghẽn thì chạy bù tối đa ngần này nhịp, hơn nữa thì bỏ. */
@@ -93,7 +97,7 @@ export type RoomMetadata = Omit<RoomListing, "roomId"> & {
 const seatIndexSchema = z.object({ seat: z.number().int().min(0).max(11) });
 const cryptoRng = () => randomInt(2 ** 32) / 2 ** 32;
 
-export class GameRoom extends Room<{ metadata: RoomMetadata }> {
+export class GameRoom extends Room<{ metadata: RoomMetadata }> implements DrainableRoom {
   // Vòng đời phòng tự quản: F5 là mất kết nối trong tích tắc, tự huỷ thì mất luôn ván.
   override autoDispose = false;
   override maxClients = MAX_CONNECTIONS;
@@ -124,6 +128,8 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
   private startedAt = new Date();
   private roundCount = 0;
   private result: RoomResult | null = null;
+  private finishedAt = 0;
+  private isSaving = false;
   /** Theo người chứ không theo ghế: rời ghế rồi ngồi lại vẫn còn tỉ số. */
   private readonly scores = new Map<string, RoomScore>();
 
@@ -186,7 +192,7 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
     for (const { message, heardBy } of this.chat) {
       if (!heardBy || heardBy.has(auth.playerId)) client.send(SERVER_MESSAGES.chat, message);
     }
-    if (this.mode === "solo" && this.status === "waiting" && index === null) {
+    if (this.mode === "solo" && this.status === "waiting" && index === null && !isDraining()) {
       this.startGame();
       return;
     }
@@ -225,6 +231,19 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
 
   override onUncaughtException(error: Error, method: string): void {
     logger.error("Lỗi trong phòng chơi", error, { roomId: this.roomId, method });
+  }
+
+  // --- Sắp bảo trì (`drain.ts`) -------------------------------------------------
+
+  isBusy(): boolean {
+    if (this.status === "playing" || this.isSaving) return true;
+    const isWatched = this.clients.length > 0;
+    return isWatched && Date.now() - this.finishedAt < RESULT_VIEW_MS;
+  }
+
+  announceDrain(): void {
+    this.updateAutoStart();
+    this.sync();
   }
 
   private watchEmptyRoom(): void {
@@ -356,6 +375,7 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
 
     on(CLIENT_MESSAGES.start, z.object({}), (_seat, _data, client) => {
       if (!asHost(client)) return;
+      if (isDraining()) return this.fail(client, "maintenance");
       const players = this.seats.filter((seat) => seat !== null);
       if (players.length < this.game.minPlayers) return this.fail(client, "notEnoughPlayers");
       if (players.some((seat) => !seat.ready && seat.playerId !== this.hostId)) {
@@ -542,7 +562,7 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
   private updateAutoStart(): void {
     clearTimeout(this.autoStartTimer);
     const hasHuman = this.seats.some((seat) => seat && !seat.isBot);
-    if (this.mode !== "quick" || this.status !== "waiting" || !hasHuman) {
+    if (this.mode !== "quick" || this.status !== "waiting" || !hasHuman || isDraining()) {
       this.autoStartAt = null;
       return;
     }
@@ -877,6 +897,7 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
     this.stopClocks();
     this.turnEndsAt = null;
     this.status = "finished";
+    this.finishedAt = Date.now();
     const players = this.seats.filter((seat) => seat !== null);
     const result: RoomResult = {
       names: players.map((seat) => seat.name),
@@ -904,6 +925,24 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
     );
     this.sync();
 
+    this.isSaving = true;
+    await Promise.all([
+      this.saveMatch(record, result),
+      playStatsService
+        .record({
+          gameId: this.gameId,
+          startedAt: this.startedAt,
+          humans: players.filter((seat) => !seat.isBot).length,
+          abandoned: reason === "forfeit",
+        })
+        .catch((error: unknown) =>
+          logger.error("Không đếm được lượt chơi", error, { roomId: this.roomId }),
+        ),
+    ]);
+    this.isSaving = false;
+  }
+
+  private async saveMatch(record: FinishedMatch, result: RoomResult): Promise<void> {
     // Ván chỉ có khách và máy thì không ai xem lại được, khỏi lưu.
     if (!record.players.some((player) => player.userId)) return;
     try {
@@ -955,6 +994,7 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> {
       spectatorCount: this.clients.filter((c) => !seated.has(c)).length,
       you: { playerId, seat },
       autoStartMs: this.autoStartAt === null ? null : Math.max(0, this.autoStartAt - now),
+      maintenanceMs: drainMsLeft(),
       game:
         this.gameState === null
           ? null

@@ -24,6 +24,8 @@ import { signInternal, signTicket, type GamePlayer } from "@/lib/game-ticket";
 
 const record = vi.hoisted(() => vi.fn());
 vi.mock("@/services/match.service", () => ({ matchService: { record } }));
+const countPlay = vi.hoisted(() => vi.fn(() => Promise.resolve()));
+vi.mock("@/services/play-stats.service", () => ({ playStatsService: { record: countPlay } }));
 
 const PORT = 26_567;
 const BASE = `http://127.0.0.1:${PORT}`;

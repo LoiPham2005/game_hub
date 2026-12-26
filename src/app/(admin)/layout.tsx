@@ -33,13 +33,14 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   // `can()` nhận ID NGƯỜI DÙNG. Bản cũ truyền `user.roles.join(", ")` ("ADMIN, USER") — không ai có id
   // đó nên luôn ra "không có quyền", và cả khu quản trị trả 404 với mọi người kể cả SUPER_ADMIN.
-  const [canSeeUsers, canSeeRoles, canSeeFiles] = await Promise.all([
+  const [canSeeUsers, canSeeRoles, canSeeFiles, canSeeStats] = await Promise.all([
     permissionService.can(user.id, "user:read"),
     permissionService.can(user.id, "role:read"),
     permissionService.can(user.id, "file:manage"),
+    permissionService.can(user.id, "stats:read"),
   ]);
 
-  if (!canSeeUsers && !canSeeRoles && !canSeeFiles) {
+  if (!canSeeUsers && !canSeeRoles && !canSeeFiles && !canSeeStats) {
     notFound();
   }
 
@@ -49,6 +50,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     { href: "/users", label: t("users"), visible: canSeeUsers },
     { href: "/roles", label: t("roles"), visible: canSeeRoles },
     { href: "/files", label: t("files"), visible: canSeeFiles },
+    { href: "/stats", label: t("stats"), visible: canSeeStats },
   ] as const;
 
   const visibleItems = items.filter((item) => item.visible);

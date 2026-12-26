@@ -19,6 +19,7 @@ const PROTECTED_PREFIXES = [
   "/users",
   "/roles",
   "/files",
+  "/stats",
   "/profile",
   "/sessions",
   "/security",

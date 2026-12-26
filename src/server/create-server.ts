@@ -11,6 +11,8 @@ function createGameServer() {
 
   return defineServer({
     greet: false,
+    // `index.ts` tự bắt tín hiệu tắt để chờ ván đang chơi xong.
+    gracefullyShutdown: false,
     transport: new WebSocketTransport({ maxPayload: 4 * 1024, pingInterval: 5_000 }),
     rooms: {
       [ROOM_NAME]: defineRoom(GameRoom),

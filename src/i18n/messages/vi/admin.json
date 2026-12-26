@@ -3,7 +3,8 @@
     "heading": "Quản trị",
     "users": "Người dùng",
     "roles": "Vai trò & phân quyền",
-    "files": "Tệp tin"
+    "files": "Tệp tin",
+    "stats": "Số liệu"
   },
   "loading": {
     "text": "Đang tải…",
@@ -123,5 +124,22 @@
       "renameFailed": "Không đổi tên được lúc này. Vui lòng thử lại.",
       "deleteFailed": "Không xoá được tệp lúc này. Vui lòng thử lại."
     }
+  },
+  "stats": {
+    "title": "Số liệu chơi game",
+    "subtitle": "Tính cả khách chưa đăng nhập. Ván đang chơi thì chưa tính, vòng quay may mắn không có ván nên không nằm ở đây.",
+    "days": "{days} ngày",
+    "game": "Game",
+    "plays": "Số ván",
+    "trend": "So với kỳ trước",
+    "humans": "Lượt người chơi",
+    "solo": "Chơi với máy",
+    "abandoned": "Bỏ dở",
+    "average": "Mỗi ván",
+    "minutes": "{minutes} phút",
+    "seconds": "{seconds} giây",
+    "total": "Tổng cộng {plays} ván trong {days} ngày qua",
+    "empty": "Chưa có ván nào trong khoảng này.",
+    "new": "mới"
   }
 }

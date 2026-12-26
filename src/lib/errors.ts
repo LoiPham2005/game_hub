@@ -278,6 +278,14 @@ export class GameServerDownError extends DomainError {
   }
 }
 
+/** Game server sắp được thay bản mới nên không nhận phòng mới. */
+export class GameMaintenanceError extends DomainError {
+  readonly code = "PROVIDER_ERROR" as const;
+  constructor() {
+    super(msg("errors.gameMaintenance"));
+  }
+}
+
 export class OAuthEmailRequiredError extends DomainError {
   readonly code = "VALIDATION_ERROR" as const;
   constructor(provider: string) {

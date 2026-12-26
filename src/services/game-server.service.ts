@@ -8,7 +8,7 @@ import type {
   RoomListing,
 } from "@/games/protocol";
 import { env } from "@/lib/env";
-import { GameServerDownError } from "@/lib/errors";
+import { GameMaintenanceError, GameServerDownError } from "@/lib/errors";
 import { signInternal } from "@/lib/game-ticket";
 import type { CreateRoomInput } from "@/schemas/game.schema";
 
@@ -25,9 +25,11 @@ export class GameServerService {
           "content-type": "application/json",
         },
       });
+      if (response.status === 503) throw new GameMaintenanceError();
       if (!response.ok) throw new Error(`Game server trả ${response.status}`);
       return (await response.json()) as T;
     } catch (error) {
+      if (error instanceof GameMaintenanceError) throw error;
       throw new GameServerDownError(error);
     }
   }

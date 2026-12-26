@@ -360,6 +360,22 @@ const leaderboardResponse = envelope(
     ),
   }),
 );
+const playStatsResponse = envelope(
+  "PlayStatsResponse",
+  z.object({
+    items: z.array(
+      z.object({
+        gameId: z.enum(GAME_IDS),
+        plays: z.number().int(),
+        soloPlays: z.number().int(),
+        abandoned: z.number().int(),
+        humans: z.number().int(),
+        averageSeconds: z.number().int().nullable(),
+        previousPlays: z.number().int(),
+      }),
+    ),
+  }),
+);
 const matchesResponse = envelope(
   "MatchesResponse",
   z.object({
@@ -919,6 +935,15 @@ const paths = {
       parameters: [pathParam("userId")],
       requestBody: jsonBody(inviteFriendRequest),
       responses: { ...okResponse(idResponse), ...errorResponses(401, 404, 409, 422, 429) },
+    },
+  },
+  "/stats/games": {
+    get: {
+      tags: ["Games"],
+      security: SECURED,
+      summary: "Số ván đã chơi của từng game trong `days` ngày gần nhất, nhiều nhất đứng đầu",
+      parameters: [queryParam("days", { type: "integer", minimum: 1, maximum: 365, default: 30 })],
+      responses: { ...okResponse(playStatsResponse), ...errorResponses(401, 403, 422) },
     },
   },
   "/audit-logs": {

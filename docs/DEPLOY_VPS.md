@@ -11,7 +11,7 @@ Internet ──> proxy (Caddy, 80/443, tự cấp HTTPS)
                └─> web (Next.js, 3000)   lúc deploy chạy HAI bản cùng lúc,
                                          bản cũ chỉ tắt khi bản mới đã khoẻ
                └─> /gs/* → game (Colyseus, 2567)   LUÔN một bản, giữ ván đang chơi trong RAM;
-                                         chỉ bị thay khi code game đổi (ván đang chơi mất)
+                                         chỉ bị thay khi code game đổi, chờ ván đang chơi xong
              postgres · redis            (không cổng nào mở ra Internet)
 ```
 
@@ -107,6 +107,9 @@ Lần đầu cũng chạy đúng lệnh này. Script ([docker/deploy.sh](../dock
 6. Gắn tag `current` cho bản mới, **bật container mới song song bản cũ**, chờ
    `healthy`, đợi 8 giây cho proxy thấy nó (Caddy hỏi lại DNS 5 giây/lần), rồi
    mới tắt bản cũ, nạp lại Caddyfile.
+   Riêng `game` chỉ có một bản: bản cũ ngừng mở ván mới, chờ ván đang chơi xong (tối đa
+   `GAME_DRAIN_MINUTES`, mặc định 20 phút) rồi mới nhường chỗ, nên deploy có thể đứng ở
+   đây khá lâu. Cần thay ngay thì `docker kill --signal=INT <container game>`: ván đang chơi mất.
 7. Dọn image cũ, giữ 5 bản gần nhất để rollback.
 
 Hỏng ở bất kỳ bước nào trước khi tắt bản cũ thì web **vẫn chạy nguyên bản cũ**.
