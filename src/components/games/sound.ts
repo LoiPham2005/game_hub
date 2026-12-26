@@ -29,7 +29,10 @@ type Effect =
   | "cash"
   | "hammer"
   | "clank"
-  | "step";
+  | "step"
+  | "boost"
+  | "charge"
+  | "thunder";
 type Sound = Note | Effect;
 
 /** [tần số Hz, bắt đầu s, dài s] — tổng hợp bằng WebAudio, không cần tệp âm thanh. */
@@ -526,6 +529,60 @@ const EFFECTS: Record<Effect, Layer[]> = {
       ],
     },
   ],
+  boost: [
+    {
+      source: "noise",
+      pitch: [
+        [0, 500],
+        [0.18, 3600],
+        [0.9, 700],
+      ],
+      loudness: [
+        [0, 0],
+        [0.07, 0.42],
+        [0.9, 0],
+      ],
+    },
+    {
+      source: "sawtooth",
+      pitch: [
+        [0, 110],
+        [0.4, 330],
+      ],
+      loudness: [
+        [0, 0.09],
+        [0.5, 0],
+      ],
+    },
+  ],
+  charge: [
+    {
+      source: "triangle",
+      pitch: [
+        [0, 740],
+        [0.1, 1480],
+      ],
+      loudness: [
+        [0, 0.12],
+        [0.16, 0],
+      ],
+    },
+  ],
+  thunder: [
+    {
+      source: "noise",
+      pitch: [
+        [0, 6000],
+        [0.15, 1400],
+        [1.4, 90],
+      ],
+      loudness: [
+        [0, 0.9],
+        [0.12, 0.5],
+        [1.5, 0],
+      ],
+    },
+  ],
   raspberry: [
     {
       source: "sawtooth",
@@ -658,4 +715,74 @@ export function playSound(sound: Sound, volume = 1): void {
     oscillator.start(at);
     oscillator.stop(at + length);
   }
+}
+
+export type EngineSound = {
+  /** Mọi giá trị từ 0 tới 1. */
+  set: (state: { volume: number; speed: number; skid: number }) => void;
+  stop: () => void;
+};
+
+/** Tiếng máy xe chạy liên tục, cao dần theo tốc độ, kèm tiếng lốp rít khi drift. */
+export function createEngineSound(): EngineSound {
+  let nodes: {
+    master: GainNode;
+    tones: OscillatorNode[];
+    filter: BiquadFilterNode;
+    skid: GainNode;
+    sources: AudioScheduledSourceNode[];
+  } | null = null;
+
+  const start = (audio: AudioContext) => {
+    const master = audio.createGain();
+    master.gain.value = 0;
+    master.connect(audio.destination);
+    const filter = audio.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.connect(master);
+    const tones = (["sawtooth", "square"] as const).map((type) => {
+      const tone = audio.createOscillator();
+      const gain = audio.createGain();
+      tone.type = type;
+      gain.gain.value = type === "sawtooth" ? 0.6 : 0.3;
+      tone.connect(gain).connect(filter);
+      return tone;
+    });
+    const noise = createNoise(audio);
+    const band = audio.createBiquadFilter();
+    band.type = "bandpass";
+    band.frequency.value = 1_900;
+    band.Q.value = 5;
+    const skid = audio.createGain();
+    skid.gain.value = 0;
+    noise.connect(band).connect(skid).connect(master);
+    const sources = [...tones, noise];
+    for (const source of sources) source.start();
+    return { master, tones, filter, skid, sources };
+  };
+
+  return {
+    set({ volume, speed, skid }) {
+      context ??= new AudioContext();
+      if (context.state !== "running") return;
+      nodes ??= start(context);
+      const now = context.currentTime;
+      const glide = (param: AudioParam, value: number) => param.setTargetAtTime(value, now, 0.06);
+      // Giả tiếng sang số: cao độ leo lên rồi tụt lại ở mỗi số.
+      const gear = Math.min(3, Math.floor(speed * 4));
+      const within = speed * 4 - gear;
+      const pitch = 46 + gear * 13 + within * 44;
+      glide(nodes.tones[0]!.frequency, pitch);
+      glide(nodes.tones[1]!.frequency, pitch * 1.5);
+      glide(nodes.filter.frequency, 260 + speed * 900);
+      glide(nodes.skid.gain, skid * 1.1);
+      glide(nodes.master.gain, isMuted() ? 0 : volume * 0.075);
+    },
+    stop() {
+      if (!nodes) return;
+      for (const source of nodes.sources) source.stop();
+      nodes.master.disconnect();
+      nodes = null;
+    },
+  };
 }

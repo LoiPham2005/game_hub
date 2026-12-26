@@ -4,6 +4,7 @@ import { chooseBilliardsMove } from "@/games/billiards/bot";
 import type { BilliardsView } from "@/games/billiards/game";
 import type { TienLenView } from "@/games/tienlen/game";
 import type { BomberView } from "@/games/bomber/game";
+import type { RacingView } from "@/games/racing/game";
 import type { CaroView } from "@/games/caro/game";
 import { GAME_REGISTRY } from "@/games/registry";
 import type { TycoonView } from "@/games/tycoon/logic";
@@ -302,6 +303,32 @@ describe("game room", () => {
     expect(done.result?.places).toHaveLength(2);
     expect(done.game?.view).toMatchObject({ overAt: expect.any(Number) as number });
   }, 25_000);
+
+  it("races live, keeps places, and a bot takes the wheel of whoever drops", async () => {
+    const { host, guest } = await startGame("racing");
+    const frames: RacingView[] = [];
+    host.room.onMessage("frame", (view: RacingView) => frames.push(view));
+    const latest = () => frames.at(-1)!;
+    const reach = (check: () => boolean, timeout: number) =>
+      vi.waitFor(() => expect(frames.length > 0 && check()).toBe(true), { timeout, interval: 20 });
+
+    // Đèn chưa xanh thì ga cũng không chạy.
+    const gas = { steer: 0, gas: 1, drift: false, use: false };
+    host.move({ seq: 1, ...gas });
+    await reach(() => latest().tick >= 0, 7_000);
+    const [start, idle] = latest().cars.map(({ progress }) => progress);
+    expect(latest().cars[0]!.ack).toBe(0);
+    for (let seq = 2; seq <= 11; seq++) host.move({ seq, ...gas });
+    await reach(() => latest().cars[0]!.ack === 11, 2_000);
+    expect(latest().cars[0]!.progress).toBeGreaterThan(start! + 1);
+    expect(latest().cars[1]!.progress).toBeCloseTo(idle!, 1);
+    expect(latest().cars[0]).not.toHaveProperty("queue");
+    host.move({ seq: 12, ...gas, steer: 4 });
+    await vi.waitFor(() => expect(host.errors).toContain("invalidMove"));
+
+    guest.room.connection.close();
+    await reach(() => latest().cars[1]!.progress > idle! + 10, 6_000);
+  }, 20_000);
 
   it("keeps the tycoon deck secret, and stops once every human is out", async () => {
     const { host, guest } = await startGame("tycoon");

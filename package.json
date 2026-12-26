@@ -75,6 +75,7 @@
     "redis": "^6.2.0",
     "server-only": "^0.0.1",
     "tailwind-merge": "^3.6.0",
+    "three": "0.188.0",
     "use-intl": "4.14.9",
     "zod": "^4.4.3"
   },
@@ -89,6 +90,7 @@
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.0.2",
     "@types/react-dom": "^19.0.2",
+    "@types/three": "0.188.0",
     "@vitest/coverage-v8": "^4.1.10",
     "dotenv": "^17.4.2",
     "esbuild": "^0.28.2",

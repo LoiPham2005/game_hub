@@ -8,7 +8,8 @@
     "billiards": "Bida 8 bi",
     "werewolf": "Ma Sói",
     "bomber": "Đặt Bom",
-    "tycoon": "Cờ Tỷ Phú"
+    "tycoon": "Cờ Tỷ Phú",
+    "racing": "Đua Xe"
   },
   "taglines": {
     "caro": "Năm quân thẳng hàng là thắng",
@@ -19,7 +20,8 @@
     "billiards": "Dọn hết bi của mình rồi hạ số 8",
     "werewolf": "Đêm sói cắn, ngày cả làng tìm sói",
     "bomber": "Đặt bom, phá thùng, sống tới cuối cùng",
-    "tycoon": "Mua tỉnh thành, xây nhà, thu tiền thuê"
+    "tycoon": "Mua tỉnh thành, xây nhà, thu tiền thuê",
+    "racing": "Drift qua cua, ném chuối, về đích trước"
   },
   "home": {
     "title": "Rủ bạn vào chơi, hoặc đấu với máy",
@@ -93,6 +95,12 @@
       "garden": "Vườn cỏ",
       "snow": "Tuyết",
       "volcano": "Núi lửa"
+    },
+    "track": {
+      "label": "Đường đua",
+      "bay": "Vịnh Hạ Long",
+      "highland": "Đèo Đà Lạt",
+      "city": "Sài Gòn đêm"
     }
   },
   "rules": {
@@ -158,6 +166,14 @@
       "4": "Đổ đôi được đi thêm, ba lần đôi liền thì vào tù. Ra tù bằng cách nộp 50, đổ ra đôi, hoặc dùng thẻ. Qua Xuất phát được 200.",
       "5": "Thuế và tiền phạt dồn vào hũ vàng, ai dừng đúng ô Hũ vàng thì lấy hết. Ô Lì xì có 18 lá, lá may lá rủi.",
       "6": "Thiếu tiền thì bán đất cho ngân hàng với nửa giá. 5 vòng cuối là Sốt đất, mọi tiền thuê gấp đôi."
+    },
+    "racing": {
+      "1": "Chạy đủ 3 vòng, ai về đích trước thì thắng. Người đầu tiên về đích rồi, những người còn lại có 25 giây để về nốt.",
+      "2": "Máy tính: lái bằng phím mũi tên hoặc WASD, giữ phím cách để drift, bấm E để dùng đồ. Điện thoại: xe tự lên ga, kéo ngang ở nửa trái màn hình để lái, nút drift và nút dùng đồ ở bên phải.",
+      "3": "Vào cua thì giữ drift và bẻ lái. Tia lửa sau bánh đổi màu xanh, cam rồi tím; thả ra lúc đó xe được tăng tốc, càng về sau càng mạnh.",
+      "4": "Đâm hộp quà để lấy đồ. Lốc lửa 🔥 tăng tốc, vỏ chuối 🍌 thả sau xe, tên lửa 🚀 đuổi xe phía trước, khiên 🛡️ đỡ một đòn, sấm sét ⚡ làm mọi xe phía trước chậm lại. Chạy sau thì dễ được đồ mạnh hơn.",
+      "5": "Chạy qua tấm mũi tên phát sáng để tăng tốc. Bám sát đuôi xe khác cũng được lợi gió. Ra ngoài mặt đường thì xe chậm lại.",
+      "6": "Rời máy giữa cuộc đua thì máy lái thay, bấm phím bất kỳ là lái tiếp."
     }
   },
   "friends": {
@@ -798,6 +814,39 @@
         "title": "Đi hội",
         "text": "Tới thẳng Hũ vàng và lĩnh hết!"
       }
+    }
+  },
+  "racing": {
+    "you": "Bạn",
+    "go": "CHẠY!",
+    "lap": "Vòng {lap}/{total}",
+    "place": "Hạng",
+    "lastLap": "Vòng cuối!",
+    "wrongWay": "Sai đường!",
+    "win": "{name} thắng!",
+    "finished": "{name} đã về đích",
+    "closing": "Còn {seconds} giây để về đích",
+    "waiting": "Đợi các xe còn lại về đích",
+    "hitYou": "{by} bắn trúng bạn",
+    "youHit": "Trúng {name} rồi!",
+    "ownHit": "{name} tự dính đồ của mình",
+    "blocked": "Khiên của {name} đã đỡ",
+    "board": "Đường đua",
+    "keys": "Mũi tên hoặc WASD để lái, giữ phím cách để drift, E để dùng đồ",
+    "noWebgl": "Trình duyệt này không vẽ được hình 3D. Hãy bật tăng tốc phần cứng hoặc mở bằng Chrome.",
+    "expand": "Mở to kín màn hình",
+    "shrink": "Thu nhỏ lại",
+    "steer": "Kéo ngang để lái",
+    "drift": "Drift",
+    "brake": "Phanh",
+    "useItem": "Dùng {item}",
+    "noItem": "Chưa có đồ",
+    "items": {
+      "turbo": "Lốc lửa",
+      "banana": "Vỏ chuối",
+      "rocket": "Tên lửa",
+      "shield": "Khiên",
+      "storm": "Sấm sét"
     }
   }
 }

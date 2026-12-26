@@ -26,6 +26,7 @@ export const GAME_LOOKS: Record<GameId, GameLook> = {
   werewolf: { color: "#2b2a63", edge: "#15153a", ink: "#ffffff", Art: WerewolfArt },
   bomber: { color: "#ff8a3c", edge: "#b8470f", ink: "#2b1206", Art: BomberArt },
   tycoon: { color: "#1f9e8f", edge: "#0f665c", ink: "#ffffff", Art: TycoonArt },
+  racing: { color: "#e8323f", edge: "#9c1a29", ink: "#ffffff", Art: RacingArt },
 };
 
 export function gameStyle(gameId: GameId): CSSProperties {
@@ -465,6 +466,62 @@ function TycoonArt() {
         {[-20, -2, 16].map((offset) => (
           <circle key={offset} cx={offset} cy={offset} r="6.500" fill="#d3302a" />
         ))}
+      </g>
+    </g>
+  );
+}
+
+function RacingArt() {
+  return (
+    <g>
+      <path d="M0 0H400V160H0Z" fill="#4db8f0" />
+      <circle cx="306" cy="60" r="34" fill="#fff0a8" />
+      <path d="M-10 160C-4 92 18 62 44 66C66 40 98 74 102 160Z" fill="#3f8f6a" />
+      <path d="M84 160C88 108 112 84 132 92C156 78 172 120 176 160Z" fill="#5fb27a" />
+      <path d="M296 160C300 100 326 78 350 88C378 70 410 104 412 160Z" fill="#3f8f6a" />
+      <path d="M0 152H400V300H0Z" fill="#7ccf5a" />
+      <path d="M176 152H226L480 300H-80Z" fill="#f7f7f4" />
+      <path d="M179 152H223L440 300H-40Z" fill="#4a4f62" />
+      <path
+        d="M179 152 172 158H179L183 152ZM163 166 146 180H158L172 166ZM132 192 104 215H122L146 192ZM80 235 30 276H60L102 235ZM223 152 230 158H223L219 152ZM239 166 256 180H244L230 166ZM270 192 298 215H280L256 192ZM322 235 372 276H342L300 235Z"
+        fill="#e8323f"
+      />
+      <path d="M199 158H203L205 176H197ZM196 188H206L210 218H192Z" fill="#ffffff" />
+      <g transform="translate(262 158)">
+        <path d="M-26 24H26V36H-26Z" fill="#1c2036" />
+        <path d="M-20 8H20L24 28H-24Z" fill="#2f7df0" />
+        <circle cy="0" r="12" fill="#ffd23c" />
+        <path d="M-32 18H-20V38H-32ZM20 18H32V38H20Z" fill="#14172a" />
+      </g>
+      <path
+        d="M100 262C64 256 38 268 22 288L84 292ZM300 262C336 256 362 268 378 288L316 292Z"
+        fill="#fff3d6"
+      />
+      <g transform="translate(200 214)">
+        <ellipse cy="66" rx="112" ry="13" fill="#2b2f42" />
+        <path d="M-104 6H-66V66H-104ZM66 6H104V66H66Z" fill="#14172a" />
+        <path d="M-100 16H-90V56H-100ZM90 16H100V56H90Z" fill="#3a4060" />
+        <path d="M-70 52 -58 6H58L70 52Z" fill="#e8323f" />
+        <path d="M-70 52H70V62H-70Z" fill="#9c1a29" />
+        <path d="M-84 -22H84V-6H-84Z" fill="#ff5a4e" />
+        <path d="M-90 -30H-78V4H-90ZM78 -30H90V4H78Z" fill="#9c1a29" />
+        <path d="M-46 -6H-36V10H-46ZM36 -6H46V10H36Z" fill="#14172a" />
+        <path d="M-34 -10C-34 -34 34 -34 34 -10V8H-34Z" fill="#ffffff" />
+        <circle cy="-48" r="36" fill="#ffd23c" />
+        <path d="M-7 -84H7V-14H-7Z" fill="#e8323f" />
+        <path d="M-36 -46H36V-36H-36Z" fill="#ffffff" />
+        <circle cx="-28" cy="38" r="13" fill="#c9cfda" />
+        <circle cx="28" cy="38" r="13" fill="#c9cfda" />
+        <circle cx="-28" cy="38" r="7" fill="#14172a" />
+        <circle cx="28" cy="38" r="7" fill="#14172a" />
+        <path
+          d="M-40 38C-42 58 -34 74 -28 90C-22 74 -14 58 -16 38ZM16 38C14 58 22 74 28 90C34 74 42 58 40 38Z"
+          fill="#ff8a1f"
+        />
+        <path
+          d="M-34 40C-35 54 -31 62 -28 72C-25 62 -21 54 -22 40ZM22 40C21 54 25 62 28 72C31 62 35 54 34 40Z"
+          fill="#ffe27a"
+        />
       </g>
     </g>
   );

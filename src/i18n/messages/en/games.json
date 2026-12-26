@@ -8,7 +8,8 @@
     "billiards": "8-ball pool",
     "werewolf": "Werewolf",
     "bomber": "Bomb Party",
-    "tycoon": "Tycoon Vietnam"
+    "tycoon": "Tycoon Vietnam",
+    "racing": "Kart Race"
   },
   "taglines": {
     "caro": "Five in a row wins",
@@ -19,7 +20,8 @@
     "billiards": "Clear your balls, then sink the 8",
     "werewolf": "Wolves bite at night, the village hunts them by day",
     "bomber": "Drop bombs, break crates, be the last one alive",
-    "tycoon": "Buy provinces, build and collect rent"
+    "tycoon": "Buy provinces, build and collect rent",
+    "racing": "Drift the corners, drop bananas, finish first"
   },
   "home": {
     "title": "Play with friends, or against the computer",
@@ -93,6 +95,12 @@
       "garden": "Garden",
       "snow": "Snow",
       "volcano": "Volcano"
+    },
+    "track": {
+      "label": "Track",
+      "bay": "Ha Long Bay",
+      "highland": "Da Lat Pass",
+      "city": "Saigon Night"
     }
   },
   "rules": {
@@ -158,6 +166,14 @@
       "4": "A double gives you another roll, but three in a row send you to jail. Leave by paying 50, rolling a double or using a card. Passing Start pays 200.",
       "5": "Taxes and fines fill the gold pot, and whoever stops on it takes everything. The Lucky tiles hold 18 cards, good and bad.",
       "6": "Short of money? Sell land to the bank for half its value. The last 5 rounds are a land rush: all rent is doubled."
+    },
+    "racing": {
+      "1": "Finish 3 laps before everyone else to win. Once the first kart finishes, the others have 25 seconds to get home.",
+      "2": "Computer: steer with the arrow keys or WASD, hold Space to drift, press E to use an item. Phone: the kart accelerates by itself, drag sideways on the left half of the screen to steer, and use the drift and item buttons on the right.",
+      "3": "Hold drift and steer through a corner. The sparks turn blue, orange, then purple; let go to get a boost, and later colours boost longer.",
+      "4": "Drive into a gift box to get an item. Turbo 🔥 speeds you up, banana 🍌 drops behind you, rocket 🚀 chases the kart ahead, shield 🛡️ blocks one hit, storm ⚡ slows every kart in front. Karts at the back get stronger items.",
+      "5": "Drive over the glowing arrows for a boost. Following right behind another kart also gives you speed. Leaving the road slows you down.",
+      "6": "If you leave mid-race a bot drives for you. Press any key to take over again."
     }
   },
   "friends": {
@@ -798,6 +814,39 @@
         "title": "Festival time",
         "text": "Go straight to the gold pot and take it all!"
       }
+    }
+  },
+  "racing": {
+    "you": "You",
+    "go": "GO!",
+    "lap": "Lap {lap}/{total}",
+    "place": "Position",
+    "lastLap": "Final lap!",
+    "wrongWay": "Wrong way!",
+    "win": "{name} wins!",
+    "finished": "{name} finished",
+    "closing": "{seconds} seconds left to finish",
+    "waiting": "Waiting for the other karts",
+    "hitYou": "{by} hit you",
+    "youHit": "You hit {name}!",
+    "ownHit": "{name} hit their own item",
+    "blocked": "{name}'s shield blocked it",
+    "board": "Race track",
+    "keys": "Arrow keys or WASD to steer, hold Space to drift, E to use an item",
+    "noWebgl": "This browser cannot draw 3D. Turn on hardware acceleration or open the game in Chrome.",
+    "expand": "Fill the screen",
+    "shrink": "Exit full screen",
+    "steer": "Drag sideways to steer",
+    "drift": "Drift",
+    "brake": "Brake",
+    "useItem": "Use {item}",
+    "noItem": "No item",
+    "items": {
+      "turbo": "Turbo",
+      "banana": "Banana",
+      "rocket": "Rocket",
+      "shield": "Shield",
+      "storm": "Storm"
     }
   }
 }

@@ -92,6 +92,27 @@ test("khách chơi đặt bom với máy: đi, đặt bom, bị loại thì bi�
   await expect(page.locator('.bm-hud li[data-you="true"]')).toHaveAttribute("data-alive", "false");
 });
 
+test("khách đua xe với máy: đếm ngược, lên ga là xe chạy, mở to màn hình", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/games/racing");
+  await page.getByRole("button", { name: "Chơi với máy" }).click();
+
+  const stage = page.getByRole("group", { name: "Đường đua" });
+  await expect(stage.locator("canvas")).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator(".rc-standings li")).toHaveCount(6);
+  await expect(page.locator(".rc-count")).toHaveText("CHẠY!", { timeout: 15_000 });
+  const speed = async () => Number(await page.locator(".rc-speed p span").textContent());
+  expect(await speed()).toBe(0);
+  await page.keyboard.down("ArrowUp");
+  await expect.poll(speed).toBeGreaterThan(60);
+
+  await page.getByRole("button", { name: "Mở to kín màn hình" }).click();
+  const { width } = page.viewportSize()!;
+  await expect.poll(async () => (await stage.boundingBox())!.width).toBe(width);
+  await page.getByRole("button", { name: "Thu nhỏ lại" }).click();
+  await page.keyboard.up("ArrowUp");
+});
+
 test("khách chơi cờ tỷ phú với máy: đổ xúc xắc, quyết định, tới lượt máy", async ({ page }) => {
   test.setTimeout(60_000);
   await page.goto("/games/tycoon");

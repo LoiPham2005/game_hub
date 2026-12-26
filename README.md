@@ -1,7 +1,8 @@
 # Góc Chơi (game_hub)
 
 Web chơi game nhiều người: **caro**, **cờ vua**, **cờ tướng**, **bida 8 bi** (2 người), **cờ cá ngựa**,
-**tiến lên miền Nam**, **đặt bom**, **cờ tỷ phú** (2–4 người) và **ma sói** (5–12 người).
+**tiến lên miền Nam**, **đặt bom**, **cờ tỷ phú** (2–4 người),
+**đua xe** (2–6 người) và **ma sói** (5–12 người).
 Chơi với người, với máy ba mức, hoặc trộn cả hai trong một phòng. Khách vào chơi không cần tài
 khoản; ván giữa các tài khoản đã đăng nhập thì tính điểm xếp hạng.
 
@@ -136,6 +137,11 @@ Cờ tỷ phú: mỗi nước, `tycoon/logic.ts` ghi lại từng việc vừa x
 duyệt chiếu lại lần lượt qua `playback.ts`, còn `timeline.ts` giữ thời gian mỗi việc cho cả hai bên. Thêm loại việc
 mới thì sửa cả `replay()`, `tycoon.test.ts` sẽ so khung cảnh chiếu xong với state. Giá, tiền thuê, vốn và số vòng là
 hằng số đầu `logic.ts`, đã dò cho ván dài 14–17 phút. Bộ bài Lì xì bị giấu ở `viewFor`.
+
+Đua xe: cũng là game `realtime`. `racing/physics.ts` tính một nhịp của một xe; server và `boards/racing/predictor.ts`
+chạy chung hàm `stepCar` đó, nên thứ gì ảnh hưởng tới cách xe chạy phải nằm trong `Car`. Đường đua là danh sách mốc trong
+`racing/tracks.ts`; luật, máy lái và cảnh 3D đều đọc từ đó. Thêm đường thì thêm mốc ở đó, màu ở `scene/themes.ts`, cây nhà
+ở `scene/scenery.ts`. Cảnh vẽ bằng three.js, mọi hình khối và hoa văn sinh bằng code; thư viện chỉ tải khi vào phòng đua xe.
 
 **Ném đồ, làm mặt**: có ở mọi game (`prank-bar.tsx`, `prank-layer.tsx`), server chỉ chuyển tiếp và giới hạn
 số lần. Bàn chơi mới muốn đồ bay trúng chỗ nào thì đặt `data-seat-anchor={ghế}` ở đó. Thêm món: `THROWABLES`
