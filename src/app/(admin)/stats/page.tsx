@@ -4,6 +4,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { GameThumb } from "@/components/games/game-art";
 import { requirePermission } from "@/lib/auth";
 import { playStatsSchema, STATS_PERIODS } from "@/schemas/game.schema";
+import { gameServerService } from "@/services/game-server.service";
 import { playStatsService, type GamePlayStats } from "@/services/play-stats.service";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -20,11 +21,12 @@ export default async function StatsPage({
 }) {
   await requirePermission("stats:read", "/stats");
   const { days } = playStatsSchema.catch({ days: 30 }).parse(await searchParams);
-  const [t, tNames, format, rows] = await Promise.all([
+  const [t, tNames, format, rows, live] = await Promise.all([
     getTranslations("admin.stats"),
     getTranslations("games.names"),
     getFormatter(),
     playStatsService.byGame(days),
+    gameServerService.livePlay(),
   ]);
   const total = rows.reduce((sum, row) => sum + row.plays, 0);
   const most = rows[0]?.plays ?? 0;
@@ -49,6 +51,9 @@ export default async function StatsPage({
     <>
       <h1 className="page-title">{t("title")}</h1>
       <p className="page-subtitle">{t("subtitle")}</p>
+      <p className="panel mt-5 text-lg font-bold tabular-nums">
+        {live ? t("live", live) : t("liveUnknown")}
+      </p>
       <nav className="my-5 flex flex-wrap gap-2">
         {STATS_PERIODS.map((period) => (
           <Link

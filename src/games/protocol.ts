@@ -138,6 +138,9 @@ export const CLOSE_REPLACED = 4801;
 /** Server vừa được cập nhật nên phòng đã đóng. */
 export const CLOSE_UPDATED = 4802;
 
+/** Đang diễn ra ngay lúc này: số ván, và số người thật đang ngồi trong các ván đó. */
+export type LivePlay = { games: number; players: number };
+
 export type RoomListing = {
   roomId: string;
   gameId: GameId;

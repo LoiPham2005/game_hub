@@ -200,7 +200,7 @@ trong phòng, chờ các ván đang chơi xong rồi mới thoát, tối đa `GA
 `src/server/drain.ts`). Trong lúc chờ không ai mở được ván mới.
 
 **Số liệu**: mỗi ván xong được cộng vào bảng `game_daily_stats` theo ngày, tính cả khách, không lưu ai đã chơi.
-Xem ở trang quản trị `/stats` hoặc `GET /api/v1/stats/games?days=30` (quyền `stats:read`).
+Đầu trang có số ván và số người đang chơi ngay lúc đó, để xem trước khi deploy. Xem ở trang quản trị `/stats` hoặc `GET /api/v1/stats/games?days=30` (quyền `stats:read`).
 
 **Giới hạn**: ván đang chơi nằm trong RAM nên máy chủ sập đột ngột là mất; game server chỉ chạy
 một bản. Tiến lên chưa có tới trắng và phạt thối 2.

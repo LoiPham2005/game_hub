@@ -1,5 +1,5 @@
 import { createEndpoint, createRouter, matchMaker, type IRoomCache } from "@colyseus/core";
-import { ROOM_NAME, type RoomListing } from "@/games/protocol";
+import { ROOM_NAME, type LivePlay, type RoomListing } from "@/games/protocol";
 import { verifyInternal } from "@/lib/game-ticket";
 import { createRoomSchema, listRoomsSchema, type CreateRoomInput } from "@/schemas/game.schema";
 import {
@@ -28,7 +28,7 @@ async function openRooms(): Promise<{ roomId: string; metadata: RoomMetadata }[]
 }
 
 const toListing = (roomId: string, metadata: RoomMetadata): RoomListing => {
-  const { visibility: _v, mode: _m, userIds: _u, ...rest } = metadata;
+  const { visibility: _v, mode: _m, userIds: _u, humans: _h, ...rest } = metadata;
   return { roomId, ...rest };
 };
 
@@ -73,6 +73,17 @@ export const gameRoutes = createRouter({
       return Response.json({ rooms });
     },
   ),
+
+  live: createEndpoint("/internal/live", { method: "GET" }, async ({ headers }) => {
+    if (!(await isInternal(headers))) return denied();
+    const rooms = (await matchMaker.query({ name: ROOM_NAME })) as IRoomCache<RoomMetadata>[];
+    const playing = rooms.filter(({ metadata }) => metadata?.status === "playing");
+    const live: LivePlay = {
+      games: playing.length,
+      players: playing.reduce((sum, { metadata }) => sum + metadata!.humans, 0),
+    };
+    return Response.json(live);
+  }),
 
   findRoom: createEndpoint(
     "/internal/rooms/:roomId",

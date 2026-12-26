@@ -3,6 +3,7 @@ import type { GameId } from "@/games/catalog";
 import type {
   FriendsChanged,
   InviteOutcome,
+  LivePlay,
   Presence,
   RoomInvite,
   RoomListing,
@@ -37,6 +38,11 @@ export class GameServerService {
   async listRooms(gameId?: GameId): Promise<RoomListing[]> {
     const query = gameId ? `?gameId=${gameId}` : "";
     return (await this.call<{ rooms: RoomListing[] }>(`/internal/rooms${query}`)).rooms;
+  }
+
+  /** `null` khi không hỏi được game server: số liệu cũ vẫn phải xem được. */
+  async livePlay(): Promise<LivePlay | null> {
+    return this.call<LivePlay>("/internal/live").catch(() => null);
   }
 
   /** Phòng bất kỳ theo mã, kể cả phòng riêng. `null` khi phòng không còn. */

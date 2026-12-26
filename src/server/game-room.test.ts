@@ -143,6 +143,28 @@ describe("game room", () => {
     expect((await fetch(`${BASE}/internal/rooms/${roomId}`)).status).toBe(401);
   });
 
+  it("counts the rounds and people playing right now, without bots or waiting rooms", async () => {
+    const live = async () => {
+      const headers = { authorization: `Bearer ${await signInternal()}` };
+      return (await fetch(`${BASE}/internal/live`, { headers })).json() as Promise<{
+        games: number;
+        players: number;
+      }>;
+    };
+    const before = await live();
+    const { host } = await startGame();
+    await join(await createRoom({ gameId: "caro", mode: "solo" }), "chi");
+    await join(await createRoom({ gameId: "caro", mode: "custom" }), "dung");
+    await vi.waitFor(async () =>
+      expect(await live()).toEqual({ games: before.games + 2, players: before.players + 3 }),
+    );
+    await host.room.leave();
+    await vi.waitFor(async () =>
+      expect(await live()).toEqual({ games: before.games + 1, players: before.players + 1 }),
+    );
+    expect((await fetch(`${BASE}/internal/live`)).status).toBe(401);
+  });
+
   it("only lets the host start, and only when everyone is ready", async () => {
     const roomId = await createRoom({ gameId: "caro", mode: "custom" });
     const host = await join(roomId, "an");

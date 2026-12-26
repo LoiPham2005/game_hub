@@ -363,6 +363,8 @@ const leaderboardResponse = envelope(
 const playStatsResponse = envelope(
   "PlayStatsResponse",
   z.object({
+    /** Đang chơi ngay lúc này; `null` khi game server không trả lời. */
+    live: z.object({ games: z.number().int(), players: z.number().int() }).nullable(),
     items: z.array(
       z.object({
         gameId: z.enum(GAME_IDS),

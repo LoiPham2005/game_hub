@@ -140,6 +140,8 @@
     "seconds": "{seconds} giây",
     "total": "Tổng cộng {plays} ván trong {days} ngày qua",
     "empty": "Chưa có ván nào trong khoảng này.",
-    "new": "mới"
+    "new": "mới",
+    "live": "Đang có {games} ván, {players} người chơi",
+    "liveUnknown": "Chưa biết có bao nhiêu ván đang chơi vì máy chủ trò chơi không trả lời."
   }
 }

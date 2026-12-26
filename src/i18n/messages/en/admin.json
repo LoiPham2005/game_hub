@@ -140,6 +140,8 @@
     "seconds": "{seconds} s",
     "total": "{plays, plural, one {# round} other {# rounds}} in the last {days} days",
     "empty": "No rounds in this period yet.",
-    "new": "new"
+    "new": "new",
+    "live": "{games, plural, one {# round} other {# rounds}} in progress, {players, plural, one {# player} other {# players}}",
+    "liveUnknown": "The game server is not responding, so rounds in progress are unknown."
   }
 }

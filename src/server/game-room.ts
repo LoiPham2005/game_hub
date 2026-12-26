@@ -92,6 +92,8 @@ export type RoomMetadata = Omit<RoomListing, "roomId"> & {
   mode: RoomMode;
   /** Tài khoản đang ngồi trong phòng, để bạn bè biết họ đang chơi. Không đưa ra ngoài. */
   userIds: string[];
+  /** Số người thật đang chơi, kể cả khách. Không đưa ra ngoài. */
+  humans: number;
 };
 
 const seatIndexSchema = z.object({ seat: z.number().int().min(0).max(11) });
@@ -1011,6 +1013,9 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> implements Draina
 
   private publishListing(): void {
     const host = this.seats.find((seat) => seat?.playerId === this.hostId);
+    const present = this.seats.filter(
+      (seat) => seat && !seat.isBot && seat.connected && !seat.forfeited,
+    );
     const metadata: RoomMetadata = {
       gameId: this.gameId,
       mode: this.mode,
@@ -1020,9 +1025,8 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> implements Draina
       seated: this.seats.filter(Boolean).length,
       capacity: this.seats.length,
       options: this.options,
-      userIds: this.seats.flatMap((seat) =>
-        seat?.userId && seat.connected && !seat.forfeited ? [seat.userId] : [],
-      ),
+      userIds: present.flatMap((seat) => seat?.userId ?? []),
+      humans: present.length,
     };
     void this.setMetadata(metadata).catch((error: unknown) =>
       logger.error("Không cập nhật được danh sách phòng", error),
