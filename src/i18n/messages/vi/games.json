@@ -9,7 +9,8 @@
     "werewolf": "Ma Sói",
     "bomber": "Đặt Bom",
     "tycoon": "Cờ Tỷ Phú",
-    "racing": "Đua Xe"
+    "racing": "Đua Xe",
+    "artillery": "Bắn Tọa Độ"
   },
   "taglines": {
     "caro": "Năm quân thẳng hàng là thắng",
@@ -21,7 +22,8 @@
     "werewolf": "Đêm sói cắn, ngày cả làng tìm sói",
     "bomber": "Đặt bom, phá thùng, sống tới cuối cùng",
     "tycoon": "Mua tỉnh thành, xây nhà, thu tiền thuê",
-    "racing": "Drift qua cua, ném chuối, về đích trước"
+    "racing": "Drift qua cua, ném chuối, về đích trước",
+    "artillery": "Canh góc, canh gió, bắn văng đối thủ"
   },
   "home": {
     "title": "Rủ bạn vào chơi, hoặc đấu với máy",
@@ -101,6 +103,12 @@
       "bay": "Vịnh Hạ Long",
       "highland": "Đèo Đà Lạt",
       "city": "Sài Gòn đêm"
+    },
+    "map": {
+      "label": "Bản đồ",
+      "terrace": "Ruộng bậc thang",
+      "islands": "Đảo bay",
+      "moon": "Cung trăng"
     }
   },
   "rules": {
@@ -174,6 +182,16 @@
       "4": "Đâm hộp quà để lấy đồ. Lốc lửa 🔥 tăng tốc, vỏ chuối 🍌 thả sau xe, tên lửa 🚀 đuổi xe phía trước, khiên 🛡️ đỡ một đòn, sấm sét ⚡ làm mọi xe phía trước chậm lại. Chạy sau thì dễ được đồ mạnh hơn.",
       "5": "Chạy qua tấm mũi tên phát sáng để tăng tốc. Bám sát đuôi xe khác cũng được lợi gió. Ra ngoài mặt đường thì xe chậm lại.",
       "6": "Rời máy giữa cuộc đua thì máy lái thay, bấm phím bất kỳ là lái tiếp."
+    },
+    "artillery": {
+      "1": "Mỗi lượt được đi một đoạn rồi bắn một phát. Ai hết máu, rơi xuống nước thì bị loại. Người cuối cùng còn trụ lại là người thắng.",
+      "2": "Chạm hoặc bấm chuột vào chỗ bất kỳ, kéo ngược hướng muốn bắn như giương ná, thả tay là bắn. Kéo về chỗ cũ để đổi ý. Kéo hai ngón hoặc chuột phải để nhìn quanh.",
+      "3": "Bàn phím: ← → để đi, ↑ ↓ để chỉnh góc, giữ phím cách để nạp lực rồi thả ra, phím 1 đến 6 để đổi đạn.",
+      "4": "Gió đổi sau mỗi lượt và đẩy đạn lệch theo chiều mũi tên. Vệt mờ trên trời là đường bay của phát trước. Riêng Cung trăng không có gió nhưng trọng lực yếu, đạn bay rất xa.",
+      "5": "Đất bị khoét thành hố thật. Bắn sập chỗ đứng để đối thủ rơi xuống cũng là một cách thắng.",
+      "6": "Chùm ba bắn ba viên. Bóng nảy nảy ba lần rồi nổ. Mũi khoan chui xuống đất mới nổ. Cánh diều đưa bạn tới chỗ nó rơi. Đi hoặc bắn ngang qua thùng dù để nhận máu hoặc thêm đạn.",
+      "7": "Gây sát thương hay bị bắn đều làm đầy thanh nộ. Đầy rồi thì gọi được Mưa sao băng.",
+      "8": "Hết 8 vòng thì nước dâng dần, hãy tìm chỗ cao."
     }
   },
   "friends": {
@@ -847,6 +865,55 @@
       "rocket": "Tên lửa",
       "shield": "Khiên",
       "storm": "Sấm sét"
+    }
+  },
+  "artillery": {
+    "you": "Bạn",
+    "board": "Sân đấu bắn pháo",
+    "yourTurn": "Tới lượt bạn!",
+    "turnOf": "Lượt của {name}",
+    "win": "{name} thắng!",
+    "draw": "Hoà rồi!",
+    "hint": "Kéo ngược rồi thả tay để bắn",
+    "keys": "Kéo ngược rồi thả để bắn. Bàn phím: ← → đi, ↑ ↓ chỉnh góc, giữ phím cách nạp lực, 1 đến 6 đổi đạn",
+    "expand": "Mở to kín màn hình",
+    "shrink": "Thu nhỏ lại",
+    "walkLeft": "Đi sang trái",
+    "walkRight": "Đi sang phải",
+    "steps": "Quãng đường còn đi được",
+    "angle": "Góc",
+    "power": "Lực",
+    "wind": "Gió",
+    "noWind": "Không có gió",
+    "windLeft": "Gió thổi sang trái, cấp {value}",
+    "windRight": "Gió thổi sang phải, cấp {value}",
+    "tideIn": "{count, plural, =1 {Vòng tới nước dâng} other {Còn # vòng nước dâng}}",
+    "tideNow": "Nước đang dâng",
+    "headlines": {
+      "direct": "TRÚNG PHÓC!",
+      "far": "BẮN XA QUÁ!",
+      "multi": "TRÚNG CẢ CỤM!",
+      "self": "Tự bắn trúng mình!",
+      "storm": "MƯA SAO BĂNG!",
+      "tide": "Nước dâng!",
+      "out": "{name} bị loại",
+      "drown": "{name} rơi xuống nước"
+    },
+    "weapons": {
+      "shell": "Đạn pháo",
+      "triple": "Chùm ba",
+      "bouncer": "Bóng nảy",
+      "drill": "Mũi khoan",
+      "kite": "Cánh diều",
+      "storm": "Sao băng"
+    },
+    "about": {
+      "shell": "nổ khi chạm đất",
+      "triple": "ba viên toả ra ba hướng",
+      "bouncer": "nảy ba lần rồi nổ to",
+      "drill": "chui xuống đất rồi mới nổ, khoét hố lớn",
+      "kite": "đưa bạn tới chỗ diều rơi, không gây sát thương",
+      "storm": "gọi sáu quả sao băng rơi quanh chỗ trúng"
     }
   }
 }

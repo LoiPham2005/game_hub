@@ -113,6 +113,36 @@ test("khách đua xe với máy: đếm ngược, lên ga là xe chạy, mở to
   await page.keyboard.up("ArrowUp");
 });
 
+test("khách bắn tọa độ với máy: đi, kéo ná để bắn, máy bắn trả", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/games/artillery");
+  await page.getByRole("button", { name: "Chơi với máy" }).click();
+
+  const stage = page.getByRole("group", { name: "Sân đấu bắn pháo" });
+  await expect(stage).toHaveAttribute("data-act", "true", { timeout: 20_000 });
+  await expect(page.locator(".ar-players li")).toHaveCount(2);
+  await page.getByRole("button", { name: "Chùm ba" }).click();
+  const steps = page.locator(".ar-steps");
+  const left = () => steps.evaluate((element) => Number(element.style.getPropertyValue("--steps")));
+  await expect.poll(left).toBe(1);
+  await page.keyboard.down("ArrowRight");
+  await expect.poll(left).toBeLessThan(0.95);
+  await page.keyboard.up("ArrowRight");
+
+  const { x, y, width, height } = (await stage.boundingBox())!;
+  const [cx, cy] = [x + width / 2, y + height * 0.4];
+  await page.mouse.move(cx, cy);
+  await page.mouse.down();
+  await page.mouse.move(cx - 60, cy + 90, { steps: 4 });
+  await expect(page.locator(".ar-dial b").first()).toHaveText("56°");
+  await page.mouse.up();
+  await expect(stage).toHaveAttribute("data-act", "false");
+  // Hết hai viên chùm ba còn một, tới máy bắn rồi lại tới mình.
+  await expect(page.getByRole("button", { name: "Chùm ba" })).toContainText("1");
+  await expect(page.locator(".ar-headline")).toHaveText("Lượt của Tí", { timeout: 15_000 });
+  await expect(stage).toHaveAttribute("data-act", "true", { timeout: 25_000 });
+});
+
 test("khách chơi cờ tỷ phú với máy: đổ xúc xắc, quyết định, tới lượt máy", async ({ page }) => {
   test.setTimeout(60_000);
   await page.goto("/games/tycoon");

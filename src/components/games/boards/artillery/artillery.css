@@ -1,0 +1,620 @@
+/* Bắn Tọa Độ. Cảnh vẽ bằng canvas; ở đây là khung, bảng máu, thanh đạn và chữ nổi trên hình. */
+
+.ar-game {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+}
+.ar-stage {
+  --glass: rgb(24 14 36 / 0.66);
+  --edge: max(0.7rem, env(safe-area-inset-left));
+  position: relative;
+  container: arena / size;
+  overflow: hidden;
+  width: min(100%, max(22rem, calc((100dvh - 11rem) * 16 / 10)));
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-lg);
+  background: #1b1550;
+  color: #ffffff;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+.ar-stage[data-act="true"] {
+  cursor: crosshair;
+}
+.ar-stage canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@media (max-width: 640px) {
+  .ar-stage {
+    aspect-ratio: 4 / 5;
+  }
+}
+/* Mở to kín màn hình: nằm trên thanh đầu trang, dưới thông báo. */
+.ar-full .ar-stage {
+  position: fixed;
+  z-index: 45;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+.ar-anchor {
+  position: absolute;
+  width: 3rem;
+  height: 3rem;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* --- Bảng người chơi ------------------------------------------------------------- */
+
+.ar-players {
+  position: absolute;
+  z-index: 2;
+  top: max(0.7rem, env(safe-area-inset-top));
+  left: var(--edge);
+  display: grid;
+  gap: 0.35rem;
+  pointer-events: none;
+}
+.ar-players li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 11.5rem;
+  padding: 0.3rem 0.6rem 0.3rem 0.35rem;
+  border-radius: 999px;
+  background: var(--glass);
+  outline: 2px solid transparent;
+  transition:
+    outline-color 0.2s,
+    opacity 0.3s;
+}
+.ar-players li > svg {
+  flex: none;
+  border-radius: 999px;
+  outline: 3px solid var(--seat);
+}
+.ar-players li > div {
+  flex: 1;
+  min-width: 0;
+}
+.ar-players li p {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.ar-players li p span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ar-players li p b {
+  font-variant-numeric: tabular-nums;
+}
+.ar-players li[data-turn="true"] {
+  outline-color: var(--seat);
+}
+.ar-players li[data-out="true"] {
+  opacity: 0.5;
+  filter: grayscale(1);
+}
+.ar-hp,
+.ar-rage {
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.18);
+}
+.ar-hp {
+  height: 0.4rem;
+}
+.ar-rage {
+  height: 0.22rem;
+  margin-top: 0.15rem;
+}
+.ar-hp span,
+.ar-rage span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #5fe07a;
+  transition: width 0.35s ease-out;
+}
+.ar-hp[data-low="true"] span {
+  background: #ff5a4e;
+}
+.ar-rage span {
+  background: #ff9a2e;
+}
+.ar-rage[data-full="true"] span {
+  background: #ffe27a;
+}
+
+/* --- Gió và đồng hồ --------------------------------------------------------------- */
+
+.ar-top {
+  position: absolute;
+  z-index: 2;
+  top: max(0.7rem, env(safe-area-inset-top));
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  width: 11rem;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.ar-wind {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.9rem;
+  border-radius: 999px;
+  background: var(--glass);
+}
+.ar-wind small {
+  font-size: 0.8rem;
+}
+.ar-wind b {
+  min-width: 1.1ch;
+  font-size: 1.25rem;
+  font-weight: 900;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.ar-arrows {
+  display: flex;
+}
+.ar-arrows svg {
+  width: 1.15rem;
+  margin-inline: -0.22rem;
+  stroke-width: 4;
+  opacity: 0.22;
+}
+.ar-arrows svg[data-on="true"] {
+  color: #7fe3ff;
+  opacity: 1;
+}
+.ar-wind[data-side="-1"] .ar-arrows {
+  transform: scaleX(-1);
+}
+.ar-clock {
+  width: 100%;
+  min-height: 0.25rem;
+}
+.ar-round {
+  padding: 0.05rem 0.6rem;
+  border-radius: 999px;
+  background: var(--glass);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.ar-round[data-tide="true"] {
+  background: #1687b8;
+}
+.ar-size {
+  position: absolute;
+  z-index: 3;
+  top: max(0.7rem, env(safe-area-inset-top));
+  right: max(0.7rem, env(safe-area-inset-right));
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  background: var(--glass);
+}
+.ar-size[hidden] {
+  display: none;
+}
+.ar-size svg {
+  width: 1.2rem;
+}
+
+/* --- Chữ giữa màn ------------------------------------------------------------------ */
+
+.ar-headline,
+.ar-hint {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  translate: -50% 0;
+  text-align: center;
+  pointer-events: none;
+}
+.ar-headline {
+  top: 20%;
+  width: max-content;
+  max-width: 92%;
+  font-size: clamp(1.7rem, 6cqw, 3.4rem);
+  font-weight: 900;
+  line-height: 1.15;
+  text-wrap: balance;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.2em rgb(24 14 36 / 0.88);
+  animation: ar-pop 1.9s both;
+}
+.ar-headline[data-kind="direct"],
+.ar-headline[data-kind="multi"],
+.ar-headline[data-kind="far"] {
+  color: #ffd23c;
+}
+.ar-headline[data-kind="storm"],
+.ar-headline[data-kind="self"] {
+  color: #ff9a6e;
+}
+.ar-headline[data-kind="tide"],
+.ar-headline[data-kind="drown"] {
+  color: #7fe3ff;
+}
+.ar-headline[data-kind="turn"] {
+  font-size: clamp(1.35rem, 4cqw, 2.2rem);
+}
+.ar-win {
+  color: #ffe27a;
+  animation: ar-win 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+@keyframes ar-pop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  12% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  20%,
+  78% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-1.2rem);
+    opacity: 0;
+  }
+}
+@keyframes ar-win {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+}
+.ar-hint {
+  bottom: 7.4rem;
+  width: max-content;
+  max-width: 90%;
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  background: #ffe27a;
+  color: #2b1a06;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.ar-about {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(max(0.7rem, env(safe-area-inset-bottom)) + 5rem);
+  left: 50%;
+  width: max-content;
+  max-width: 88%;
+  padding: 0.3rem 0.9rem;
+  translate: -50% 0;
+  border-radius: 1rem;
+  background: var(--glass);
+  font-size: 0.85rem;
+  line-height: 1.35;
+  text-align: center;
+  pointer-events: none;
+}
+.ar-about b {
+  color: #ffe27a;
+}
+
+/* --- Hàng điều khiển ---------------------------------------------------------------- */
+
+.ar-deck {
+  position: absolute;
+  z-index: 2;
+  right: var(--edge);
+  bottom: max(0.7rem, env(safe-area-inset-bottom));
+  left: var(--edge);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.6rem;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+.ar-deck[data-act="false"] {
+  opacity: 0.55;
+}
+.ar-walk {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.ar-walk button {
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 999px;
+  background: var(--glass);
+  touch-action: none;
+  pointer-events: auto;
+}
+.ar-walk button:active {
+  background: #ffe27a;
+  color: #2b1a06;
+}
+.ar-walk button svg {
+  width: 2rem;
+  height: 2rem;
+  stroke-width: 3;
+}
+.ar-steps {
+  --steps: 1;
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 999px;
+  background:
+    radial-gradient(circle, #2b2140 56%, transparent 58%),
+    conic-gradient(#7dff9a calc(var(--steps) * 1turn), rgb(255 255 255 / 0.2) 0);
+}
+.ar-steps svg {
+  width: 1rem;
+}
+.ar-weapons {
+  display: flex;
+  gap: 0.35rem;
+}
+.ar-weapons button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: 4.1rem;
+  padding: 0.35rem 0.2rem 0.3rem;
+  border-radius: 0.9rem;
+  background: var(--glass);
+  outline: 2px solid transparent;
+  pointer-events: auto;
+  transition:
+    transform 0.12s,
+    background 0.15s;
+}
+.ar-weapons button > svg {
+  width: 2.1rem;
+  height: 2.1rem;
+}
+.ar-weapon-name {
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.ar-weapons button > b {
+  position: absolute;
+  top: -0.3rem;
+  right: -0.2rem;
+  min-width: 1.3rem;
+  padding-inline: 0.3rem;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #241a2e;
+  font-size: 0.75rem;
+  line-height: 1.3rem;
+  text-align: center;
+}
+.ar-weapons button:disabled {
+  cursor: not-allowed;
+}
+.ar-weapons button:disabled > svg,
+.ar-weapons button:disabled > span {
+  opacity: 0.45;
+}
+.ar-weapons button[aria-pressed="true"] {
+  background: #ffe27a;
+  color: #2b1a06;
+  transform: translateY(-0.3rem);
+}
+.ar-weapons button:focus-visible,
+.ar-walk button:focus-visible,
+.ar-size:focus-visible {
+  outline: 3px solid #ffffff;
+}
+/* Sao băng: nền dâng dần theo nộ. */
+.ar-weapons button[data-id="storm"]:not([aria-pressed="true"]) {
+  background:
+    linear-gradient(to top, rgb(255 122 31 / 0.75) calc(var(--fill) * 100%), transparent 0),
+    var(--glass);
+}
+.ar-weapons button[data-id="storm"]:not(:disabled) {
+  outline-color: #ffc23c;
+  animation: ar-ready 1.1s ease-in-out infinite alternate;
+}
+@keyframes ar-ready {
+  to {
+    outline-color: #ff5a2a;
+  }
+}
+.ar-dial {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.1rem 0.8rem;
+  width: 9rem;
+  padding: 0.45rem 0.8rem 0.6rem;
+  border-radius: 1rem;
+  background: var(--glass);
+}
+.ar-dial p {
+  display: grid;
+}
+.ar-dial small {
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+.ar-dial b {
+  font-size: 1.45rem;
+  font-weight: 900;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.ar-power {
+  --power: 0.5;
+  grid-column: 1 / -1;
+  height: 0.5rem;
+  border-radius: 999px;
+  background:
+    linear-gradient(to left, #3a2f4a calc((1 - var(--power)) * 100%), transparent 0),
+    linear-gradient(to right, #5fe07a, #ffd23c 55%, #ff5a2a);
+}
+.ar-keys {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+/* Khung hẹp: hàng đạn xuống dưới cùng, đi lại và góc bắn nằm phía trên. */
+@container arena (max-width: 46rem) {
+  .ar-players {
+    grid-template-columns: repeat(2, auto);
+    top: calc(max(0.7rem, env(safe-area-inset-top)) + 3.2rem);
+  }
+  .ar-players li {
+    width: 9.4rem;
+  }
+  .ar-top {
+    left: var(--edge);
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    width: auto;
+    right: 4rem;
+    translate: none;
+  }
+  .ar-clock {
+    order: 3;
+    grid-column: 1 / -1;
+  }
+  .ar-round {
+    justify-self: start;
+  }
+  .ar-headline {
+    top: 27%;
+  }
+  .ar-deck {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+  }
+  .ar-weapons {
+    order: 3;
+    grid-column: 1 / -1;
+    justify-content: center;
+    gap: 0.25rem;
+  }
+  .ar-weapons button {
+    width: calc((100cqw - 3.2rem) / 6);
+    max-width: 4.1rem;
+  }
+  .ar-weapon-name {
+    font-size: 0.65rem;
+    letter-spacing: -0.02em;
+  }
+  .ar-hint,
+  .ar-about {
+    bottom: calc(max(0.7rem, env(safe-area-inset-bottom)) + 9.7rem);
+  }
+}
+/* Điện thoại xoay ngang: thấp, nên mọi thứ gọn lại. */
+@container arena (max-height: 27rem) and (min-width: 34rem) {
+  .ar-players {
+    grid-template-columns: auto;
+    top: max(0.4rem, env(safe-area-inset-top));
+    gap: 0.2rem;
+  }
+  .ar-players li {
+    width: 8.6rem;
+    padding-block: 0.12rem;
+  }
+  .ar-players li > svg {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  .ar-players li p {
+    font-size: 0.7rem;
+  }
+  .ar-top {
+    top: max(0.4rem, env(safe-area-inset-top));
+    right: auto;
+    left: 50%;
+    grid-template-columns: auto;
+    width: 11rem;
+    translate: -50% 0;
+  }
+  .ar-clock {
+    order: 0;
+  }
+  .ar-round {
+    justify-self: center;
+  }
+  .ar-deck {
+    display: flex;
+  }
+  .ar-weapons {
+    order: 0;
+  }
+  .ar-weapons button {
+    width: 3.1rem;
+    padding-block: 0.3rem;
+  }
+  .ar-weapons button > svg {
+    width: 1.8rem;
+    height: 1.8rem;
+  }
+  .ar-weapon-name {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+  .ar-dial {
+    width: 7.4rem;
+    padding: 0.3rem 0.7rem 0.45rem;
+  }
+  .ar-dial b {
+    font-size: 1.15rem;
+  }
+  .ar-walk button {
+    width: 3.2rem;
+    height: 3.2rem;
+  }
+  .ar-headline {
+    top: 24%;
+  }
+  .ar-hint,
+  .ar-about {
+    bottom: calc(max(0.7rem, env(safe-area-inset-bottom)) + 3.7rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ar-headline,
+  .ar-win,
+  .ar-weapons button[data-id="storm"]:not(:disabled) {
+    animation: none;
+  }
+}

@@ -1,7 +1,7 @@
 # Góc Chơi (game_hub)
 
 Web chơi game nhiều người: **caro**, **cờ vua**, **cờ tướng**, **bida 8 bi** (2 người), **cờ cá ngựa**,
-**tiến lên miền Nam**, **đặt bom**, **cờ tỷ phú** (2–4 người),
+**tiến lên miền Nam**, **đặt bom**, **cờ tỷ phú**, **bắn tọa độ** (2–4 người),
 **đua xe** (2–6 người) và **ma sói** (5–12 người).
 Chơi với người, với máy ba mức, hoặc trộn cả hai trong một phòng. Khách vào chơi không cần tài
 khoản; ván giữa các tài khoản đã đăng nhập thì tính điểm xếp hạng.
@@ -142,6 +142,13 @@ hằng số đầu `logic.ts`, đã dò cho ván dài 14–17 phút. Bộ bài L
 chạy chung hàm `stepCar` đó, nên thứ gì ảnh hưởng tới cách xe chạy phải nằm trong `Car`. Đường đua là danh sách mốc trong
 `racing/tracks.ts`; luật, máy lái và cảnh 3D đều đọc từ đó. Thêm đường thì thêm mốc ở đó, màu ở `scene/themes.ts`, cây nhà
 ở `scene/scenery.ts`. Cảnh vẽ bằng three.js, mọi hình khối và hoa văn sinh bằng code; thư viện chỉ tải khi vào phòng đua xe.
+
+Bắn tọa độ: mỗi lượt gửi đúng một nước `{ x, angle, power, weapon }`. Server tính trọn phát bắn trong `artillery/battle.ts`
+(đạn bay, đất sập, người văng) rồi ghi vào `show`: đường đi lấy mẫu mỗi `TRACK_MS` và các sự kiện theo mốc ms. Trình duyệt
+chỉ chiếu lại (`boards/artillery/engine.ts`), không tự tính, nên máy nào cũng thấy giống nhau. Riêng lúc đi bộ và đoạn đầu
+đường ngắm thì chạy thẳng hàm `walk`, `launch`, `glide` của `physics.ts` để phản hồi ngay dưới tay. Đất là khối ban đầu
+(`layers`) trừ đi danh sách hố (`craters`). Bản đồ ở `maps.ts`, màu ở `scene/themes.ts`, cây nhà ở `scene/ground.ts`, sức
+đạn ở `weapons.ts`. Hết `CALM_ROUNDS` vòng thì nước dâng, để ván nào cũng có hồi kết.
 
 **Ném đồ, làm mặt**: có ở mọi game (`prank-bar.tsx`, `prank-layer.tsx`), server chỉ chuyển tiếp và giới hạn
 số lần. Bàn chơi mới muốn đồ bay trúng chỗ nào thì đặt `data-seat-anchor={ghế}` ở đó. Thêm món: `THROWABLES`

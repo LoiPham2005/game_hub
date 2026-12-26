@@ -10,6 +10,7 @@ export const GAME_IDS = [
   "bomber",
   "tycoon",
   "racing",
+  "artillery",
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
@@ -85,6 +86,15 @@ export const GAME_CATALOG: Record<GameId, GameInfo> = {
     ownSeats: true,
     minutes: 2,
     options: [{ key: "track", values: ["bay", "highland", "city"], defaultValue: "bay" }],
+  },
+  artillery: {
+    id: "artillery",
+    minPlayers: 2,
+    maxPlayers: 4,
+    defaultPlayers: 2,
+    ownSeats: true,
+    minutes: 5,
+    options: [{ key: "map", values: ["terrace", "islands", "moon"], defaultValue: "terrace" }],
   },
 };
 

@@ -9,7 +9,8 @@
     "werewolf": "Werewolf",
     "bomber": "Bomb Party",
     "tycoon": "Tycoon Vietnam",
-    "racing": "Kart Race"
+    "racing": "Kart Race",
+    "artillery": "Cannon Duel"
   },
   "taglines": {
     "caro": "Five in a row wins",
@@ -21,7 +22,8 @@
     "werewolf": "Wolves bite at night, the village hunts them by day",
     "bomber": "Drop bombs, break crates, be the last one alive",
     "tycoon": "Buy provinces, build and collect rent",
-    "racing": "Drift the corners, drop bananas, finish first"
+    "racing": "Drift the corners, drop bananas, finish first",
+    "artillery": "Read the wind, set the angle, blast them away"
   },
   "home": {
     "title": "Play with friends, or against the computer",
@@ -101,6 +103,12 @@
       "bay": "Ha Long Bay",
       "highland": "Da Lat Pass",
       "city": "Saigon Night"
+    },
+    "map": {
+      "label": "Map",
+      "terrace": "Rice Terraces",
+      "islands": "Sky Islands",
+      "moon": "Moon Palace"
     }
   },
   "rules": {
@@ -174,6 +182,16 @@
       "4": "Drive into a gift box to get an item. Turbo 🔥 speeds you up, banana 🍌 drops behind you, rocket 🚀 chases the kart ahead, shield 🛡️ blocks one hit, storm ⚡ slows every kart in front. Karts at the back get stronger items.",
       "5": "Drive over the glowing arrows for a boost. Following right behind another kart also gives you speed. Leaving the road slows you down.",
       "6": "If you leave mid-race a bot drives for you. Press any key to take over again."
+    },
+    "artillery": {
+      "1": "Each turn you may move a little, then fire once. Run out of health or fall in the water and you are out. The last one standing wins.",
+      "2": "Press anywhere and drag away from your target like a slingshot, then let go to fire. Drag back to the start to cancel. Use two fingers or the right mouse button to look around.",
+      "3": "Keyboard: ← → to move, ↑ ↓ to change the angle, hold Space to charge and release to fire, 1 to 6 to switch ammo.",
+      "4": "The wind changes every turn and pushes shells the way the arrows point. The faint line in the sky is your last shot. The Moon has no wind but low gravity, so shells fly far.",
+      "5": "Explosions really dig up the ground. Blowing away the spot an opponent stands on is another way to win.",
+      "6": "Triple fires three shells. Bouncer bounces three times, then explodes. Drill digs in before it explodes. Kite carries you to where it lands. Walk or shoot through a parachute crate for health or extra ammo.",
+      "7": "Dealing and taking damage both fill your rage bar. When it is full you can call a Meteor Storm.",
+      "8": "After 8 rounds the water starts rising, so find high ground."
     }
   },
   "friends": {
@@ -847,6 +865,55 @@
       "rocket": "Rocket",
       "shield": "Shield",
       "storm": "Storm"
+    }
+  },
+  "artillery": {
+    "you": "You",
+    "board": "Cannon arena",
+    "yourTurn": "Your turn!",
+    "turnOf": "{name}'s turn",
+    "win": "{name} wins!",
+    "draw": "It's a draw!",
+    "hint": "Drag back, then let go to fire",
+    "keys": "Drag back and let go to fire. Keyboard: ← → move, ↑ ↓ angle, hold Space to charge, 1 to 6 switch ammo",
+    "expand": "Fill the screen",
+    "shrink": "Exit full screen",
+    "walkLeft": "Move left",
+    "walkRight": "Move right",
+    "steps": "Distance you can still move",
+    "angle": "Angle",
+    "power": "Power",
+    "wind": "Wind",
+    "noWind": "No wind",
+    "windLeft": "Wind blowing left, strength {value}",
+    "windRight": "Wind blowing right, strength {value}",
+    "tideIn": "{count, plural, =1 {Water rises next round} other {Water rises in # rounds}}",
+    "tideNow": "Water is rising",
+    "headlines": {
+      "direct": "DIRECT HIT!",
+      "far": "LONG SHOT!",
+      "multi": "MULTI HIT!",
+      "self": "Hit their own cart!",
+      "storm": "METEOR STORM!",
+      "tide": "Water rising!",
+      "out": "{name} is out",
+      "drown": "{name} fell in the water"
+    },
+    "weapons": {
+      "shell": "Shell",
+      "triple": "Triple",
+      "bouncer": "Bouncer",
+      "drill": "Drill",
+      "kite": "Kite",
+      "storm": "Meteors"
+    },
+    "about": {
+      "shell": "explodes on impact",
+      "triple": "three shells that spread out",
+      "bouncer": "bounces three times, then a big blast",
+      "drill": "digs in before it explodes, leaves a big hole",
+      "kite": "carries you to where it lands, no damage",
+      "storm": "calls six meteors down around the spot you hit"
     }
   }
 }

@@ -4,6 +4,7 @@ import { chooseBilliardsMove } from "@/games/billiards/bot";
 import type { BilliardsView } from "@/games/billiards/game";
 import type { TienLenView } from "@/games/tienlen/game";
 import type { BomberView } from "@/games/bomber/game";
+import type { ArtilleryView } from "@/games/artillery/game";
 import type { RacingView } from "@/games/racing/game";
 import type { CaroView } from "@/games/caro/game";
 import { GAME_REGISTRY } from "@/games/registry";
@@ -329,6 +330,25 @@ describe("game room", () => {
     guest.room.connection.close();
     await reach(() => latest().cars[1]!.progress > idle! + 10, 6_000);
   }, 20_000);
+
+  it("plays an artillery shot out on the server and waits for the replay before the next turn", async () => {
+    const { host, guest } = await startGame("artillery");
+    const { snapshot } = host;
+    const before = snapshot.game!.view as ArtilleryView;
+    const { x } = before.players[0]!;
+    guest.move({ x, angle: 90, power: 50, weapon: "shell" });
+    await vi.waitFor(() => expect(guest.errors).toContain("notYourTurn"));
+    host.move({ x, angle: 60, power: 101, weapon: "shell" });
+    host.move({ x, angle: 60, power: 60, weapon: "storm" });
+    await vi.waitFor(() => expect(host.errors).toEqual(["invalidMove", "invalidMove"]));
+
+    host.move({ x: x + 20, angle: 80, power: 30, weapon: "triple" });
+    const shot = await guest.until((s) => s.game!.ply > snapshot.game!.ply);
+    const view = shot.game!.view as ArtilleryView;
+    expect(view).toMatchObject({ seq: 1, show: { seat: 0, weapon: "triple" } });
+    expect(view.show!.shells).toHaveLength(3);
+    expect(shot.game!.turnMsLeft).toBeGreaterThan(30_000);
+  });
 
   it("keeps the tycoon deck secret, and stops once every human is out", async () => {
     const { host, guest } = await startGame("tycoon");

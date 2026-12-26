@@ -32,7 +32,11 @@ type Effect =
   | "step"
   | "boost"
   | "charge"
-  | "thunder";
+  | "thunder"
+  | "cannon"
+  | "splash"
+  | "boing"
+  | "drill";
 type Sound = Note | Effect;
 
 /** [tần số Hz, bắt đầu s, dài s] — tổng hợp bằng WebAudio, không cần tệp âm thanh. */
@@ -581,6 +585,77 @@ const EFFECTS: Record<Effect, Layer[]> = {
         [0.12, 0.5],
         [1.5, 0],
       ],
+    },
+  ],
+  cannon: [
+    {
+      source: "noise",
+      pitch: [
+        [0, 2600],
+        [0.12, 500],
+        [0.4, 90],
+      ],
+      loudness: [
+        [0, 0.6],
+        [0.08, 0.34],
+        [0.42, 0],
+      ],
+    },
+    {
+      source: "sine",
+      pitch: [
+        [0, 170],
+        [0.22, 46],
+      ],
+      loudness: [
+        [0, 0.5],
+        [0.26, 0],
+      ],
+    },
+  ],
+  splash: [
+    {
+      source: "noise",
+      pitch: [
+        [0, 700],
+        [0.1, 3400],
+        [0.7, 500],
+      ],
+      loudness: [
+        [0, 0],
+        [0.05, 0.4],
+        [0.75, 0],
+      ],
+    },
+  ],
+  boing: [
+    {
+      source: "triangle",
+      pitch: [
+        [0, 190],
+        [0.08, 520],
+        [0.3, 260],
+      ],
+      loudness: [
+        [0, 0.24],
+        [0.32, 0],
+      ],
+      vibrato: [22, 38],
+    },
+  ],
+  drill: [
+    {
+      source: "sawtooth",
+      pitch: [
+        [0, 150],
+        [0.35, 240],
+      ],
+      loudness: [
+        [0, 0.12],
+        [0.3, 0.1],
+        [0.38, 0],
+      ],
+      vibrato: [46, 60],
     },
   ],
   raspberry: [

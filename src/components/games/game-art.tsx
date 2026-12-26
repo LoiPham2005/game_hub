@@ -27,6 +27,7 @@ export const GAME_LOOKS: Record<GameId, GameLook> = {
   bomber: { color: "#ff8a3c", edge: "#b8470f", ink: "#2b1206", Art: BomberArt },
   tycoon: { color: "#1f9e8f", edge: "#0f665c", ink: "#ffffff", Art: TycoonArt },
   racing: { color: "#e8323f", edge: "#9c1a29", ink: "#ffffff", Art: RacingArt },
+  artillery: { color: "#2f8fd8", edge: "#1a5f9c", ink: "#ffffff", Art: ArtilleryArt },
 };
 
 export function gameStyle(gameId: GameId): CSSProperties {
@@ -522,6 +523,79 @@ function RacingArt() {
           d="M-34 40C-35 54 -31 62 -28 72C-25 62 -21 54 -22 40ZM22 40C21 54 25 62 28 72C31 62 35 54 34 40Z"
           fill="#ffe27a"
         />
+      </g>
+    </g>
+  );
+}
+
+function ArtilleryArt() {
+  return (
+    <g>
+      <path d="M0 0H400V300H0Z" fill="#59b8ee" />
+      <path
+        d="M200 150-60-40H40ZM200 150 130-40H230ZM200 150 330-40H450ZM200 150 460 60V160Z"
+        fill="#7fcbf5"
+      />
+      <circle cx="322" cy="62" r="34" fill="#fff0b5" />
+      <path
+        d="M0 206C50 150 92 158 128 196C170 146 226 150 262 196C300 158 352 160 400 200V300H0Z"
+        fill="#3f9bd0"
+      />
+      <path d="M0 238C60 214 118 214 176 240C240 268 320 250 400 226V300H0Z" fill="#8a5a34" />
+      <path
+        d="M0 230C60 206 118 206 176 232C240 260 320 242 400 218V234C320 258 240 276 176 248C118 222 60 222 0 246Z"
+        fill="#7ccf5a"
+      />
+      <path
+        d="M196 128C226 74 270 58 312 92"
+        fill="none"
+        stroke="#ffffff"
+        strokeWidth="6"
+        strokeLinecap="round"
+        strokeDasharray="1 17"
+      />
+      <path
+        d="M344 128 330 104 318 118 304 88 298 116 272 104 286 128 262 140 288 148 278 172 302 158 312 184 322 158 346 168 334 146 362 140Z"
+        fill="#ff7a1f"
+      />
+      <path
+        d="M330 130 320 118 314 126 306 108 302 126 286 122 296 134 284 142 298 146 294 158 306 150 312 164 318 150 330 154 324 144 340 138Z"
+        fill="#ffe27a"
+      />
+      <g transform="translate(118 196)">
+        <ellipse cy="38" rx="72" ry="8" fill="#4f8f3a" />
+        <circle cx="-14" cy="-52" r="40" fill="#241a2e" />
+        <circle cx="-14" cy="-52" r="35" fill="#ffb24d" />
+        <path
+          d="M-46-70-50-100-26-84ZM18-70 22-100-2-84Z"
+          fill="#ffb24d"
+          stroke="#241a2e"
+          strokeWidth="5"
+          strokeLinejoin="round"
+        />
+        <path d="M-20-86H-8L-14-68ZM-48-56-34-52-47-46ZM20-56 6-52 19-46Z" fill="#241a2e" />
+        <circle cx="-26" cy="-52" r="5" fill="#241a2e" />
+        <circle cx="0" cy="-52" r="5" fill="#241a2e" />
+        <ellipse cx="-13" cy="-37" rx="14" ry="10" fill="#fff3dc" />
+        <path d="M-18-42H-8L-13-36Z" fill="#241a2e" />
+        <g transform="rotate(-42)">
+          <path d="M-14-20H72V20H-14Z" fill="#241a2e" />
+          <path d="M-8-14H66V14H-8Z" fill="#5b627e" />
+          <path d="M-8-14H66V-6H-8Z" fill="#98a1c0" />
+          <path d="M62-25H88V25H62Z" fill="#241a2e" />
+          <path d="M67-20H83V20H67Z" fill="#e8323f" />
+        </g>
+        <path d="M-58-12Q-58-22-48-22H42Q54-22 54-10V18H-58Z" fill="#241a2e" />
+        <path d="M-52-10Q-52-16-46-16H40Q48-16 48-8V12H-52Z" fill="#e8323f" />
+        <path d="M-46-12H40V-6H-46Z" fill="#ff8a80" />
+        {[-32, 30].map((x) => (
+          <g key={x} transform={`translate(${x} 16)`}>
+            <circle r="23" fill="#241a2e" />
+            <circle r="16" fill="#b98650" />
+            <path d="M-15 0H15M0-15V15" stroke="#6d4726" strokeWidth="5" />
+            <circle r="6" fill="#ffd75a" />
+          </g>
+        ))}
       </g>
     </g>
   );
