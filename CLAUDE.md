@@ -33,7 +33,8 @@ khung nền, vẫn đúng.
 - **`prisma migrate dev` luôn chèn `DROP INDEX …_trgm_idx`** (index viết tay, Prisma không biết). Tạo bằng
   `pnpm db:migrate:create`, xoá mấy dòng đó rồi mới áp.
 - Màu và tranh từng game ở `GAME_LOOKS` (`src/components/games/game-art.tsx`), bàn chơi ở `boards/index.tsx`;
-  `page.tsx` và nút chỉ dùng token chung. Các bước thêm game: README.
+  `page.tsx` và nút chỉ dùng token chung.
+- **Thêm hoặc sửa game: dùng skill `lam-game`** (`.claude/skills/lam-game/SKILL.md`). AI khác vào từ `AGENTS.md`.
 - Logo có ở ba chỗ phải khớp nhau: `src/components/layout/logo.tsx`, `src/app/icon.svg`, và các ảnh
   `favicon.ico`, `apple-icon.png`, `public/icons/*`.
 
