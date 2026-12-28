@@ -49,7 +49,7 @@ export function ExampleBoard({
 | Nút HTML + SVG   | Bàn cờ, bài, ô; ít vật chuyển động                  | `caro-board`, `tienlen-table` |
 | SVG lớn + CSS    | Bàn nhiều hình trang trí                            | `ludo-board`, `tycoon`        |
 | Canvas 2D        | Nhiều vật chạy liên tục nhìn từ trên hoặc ngang     | `bomber`                      |
-| three.js (WebGL) | Cần chiều sâu thật: đua, bay, bắn góc nhìn sau lưng | `racing`                      |
+| three.js (WebGL) | Cần chiều sâu thật: đua, bay, bắn góc nhìn sau lưng | `racing`, `claypot`           |
 
 Chọn cách đơn giản nhất mà vẫn đẹp. Với canvas và 3D, tách `engine.ts` (vòng vẽ, không dính React) khỏi component
 (khung, chữ, nút). Component chỉ render lại khi phần chữ thật sự đổi; số nhảy liên tục thì ghi thẳng vào DOM qua ref.
@@ -113,6 +113,8 @@ Thêm vào `GAME_LOOKS` trong `game-art.tsx`: `color` (màu hộp), `edge` (đ�
 
 Mẫu ở `boards/racing/`. Những điều đã trả giá mới biết:
 
+- Đồ dùng chung ở `boards/three/`: `shapes.ts` (dựng khối tô màu, gộp), `effects.ts` (khói, tia, hoa giấy), `sky.ts`, `kit.ts`
+  (texture từ canvas, renderer, dọn bộ nhớ).
 - Chỉ import `three` từ file nằm sau `dynamic(() => import(...))`, để trang khác không phải tải.
 - Bọc lúc khởi tạo trong `try/catch`: trình duyệt không có WebGL thì hiện lời nhắn, đừng để trắng trang.
 - Rời phòng phải dọn: huỷ `requestAnimationFrame`, `ResizeObserver`, geometry, material, texture, renderer.

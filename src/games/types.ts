@@ -101,7 +101,7 @@ export interface GameDefinition<State, Move, View, Options> {
 
   /**
    * Game chạy liên tục: phòng gọi `tick` đều đặn, không có lượt. `applyMove` chỉ xếp lệnh vào hàng
-   * chờ; mỗi nhịp phòng gửi `viewFor(state, null)` cho mọi người, nên game loại này không có bí mật.
+   * chờ; mỗi nhịp phòng gửi `viewFor(state, null)` cho mọi người, trừ khi `hasSecrets`.
    */
   realtime?: {
     tickMs: number;
@@ -110,6 +110,10 @@ export interface GameDefinition<State, Move, View, Options> {
     idleSeats(state: State): number[];
     /** Không còn người thật nào trong cuộc: kết thúc ván cho nhanh. */
     hurry(state: State): State;
+    /** Có thông tin kín: mỗi người nhận khung hình `viewFor` của riêng ghế mình. */
+    hasSecrets?: boolean;
+    /** Ghế này đang được phép ngồi yên, đừng coi im lặng là vắng mặt. */
+    isResting?(state: State, seat: number): boolean;
   };
 }
 

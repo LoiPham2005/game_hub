@@ -23,9 +23,10 @@ import { seededRng } from "@/games/rng";
 import { HALF_ROAD, SHOULDER, heightAt, type Track } from "@/games/racing/tracks";
 import type { Rng } from "@/games/types";
 import { DECK_HEIGHT, headingAt, spotOn } from "./road";
-import { ball, box, cone, faceted, merge, paint, tube } from "./shapes";
+import { ball, box, cone, faceted, merge, paint, tube } from "../../three/shapes";
 import { WATER_LEVEL, groundAt, nearestRoad } from "./terrain";
-import { sign, softDot, windows, type SignStyle } from "./textures";
+import { softDot } from "../../three/kit";
+import { sign, windows, type SignStyle } from "./textures";
 
 const EDGE = HALF_ROAD + SHOULDER;
 type Placement = {

@@ -2,7 +2,7 @@
 
 Web chơi game nhiều người: **caro**, **cờ vua**, **cờ tướng**, **bida 8 bi** (2 người), **cờ cá ngựa**,
 **tiến lên miền Nam**, **đặt bom**, **cờ tỷ phú**, **bắn tọa độ** (2–4 người),
-**đua xe**, **bài màu** (2–6 người), **rắn săn mồi**, **bầu cua** (2–8 người), **lô tô** (2–12 người), **đối kháng** (2 người) và **ma sói** (5–12 người).
+**đua xe**, **bài màu** (2–6 người), **rắn săn mồi**, **bầu cua** (2–8 người), **lô tô** (2–12 người), **đập niêu đất** (2–8 người), **đối kháng** (2 người) và **ma sói** (5–12 người).
 Chơi với người, với máy ba mức, hoặc trộn cả hai trong một phòng. Khách vào chơi không cần tài
 khoản; ván giữa các tài khoản đã đăng nhập thì tính điểm xếp hạng.
 
@@ -181,6 +181,11 @@ nằm ở `loto/calls.ts` cạnh bàn chơi, trình duyệt tự đọc bằng g
 Bầu cua: xu chỉ là điểm trong một ván, không lưu, không mua bán, không đổi ra tiền; giữ nguyên như vậy khi sửa. Xúc xắc đã
 gieo từ lúc xóc nên `viewBauCua` phải giấu tới khi mở bát, trừ viên đã hé chỉ gửi cho người hé. Mốc thời gian mở bát ở
 `OPEN_TIMING`, server và bàn chơi dùng chung. Sáu con vẽ ở `boards/baucua/symbol-art.tsx`, dùng cho cả bàn, xúc xắc và ảnh bìa.
+
+Đập niêu đất: game `realtime` có bí mật, nên khai báo `hasSecrets: true` để phòng gửi mỗi ghế một khung hình riêng theo
+`viewFor(seat)`. Người bịt mắt chỉ nhận toạ độ tính từ chỗ vừa xoay xong (`toBlind` trong `claypot/yard.ts`), không có vị trí
+niêu; ai phá đám thì chỉ mình người đó biết tới lúc đập xong. Người đứng hô được phép im lâu nhờ `isResting`. Cảnh 3D ở
+`boards/claypot/scene/`; phần dùng chung với Đua xe (dựng khối, hạt hiệu ứng, bầu trời, dọn bộ nhớ) ở `boards/three/`.
 
 **Vòng quay may mắn** (`/wheel`, `src/components/wheel/`) không phải game trong `GAME_CATALOG`: không phòng, không server.
 Danh sách lưu ở `localStorage`, link chia sẻ để danh sách sau dấu `#` nên không bao giờ gửi lên máy chủ.

@@ -21,7 +21,8 @@ import type { LiveFeed } from "../types";
 import type { RacingInput } from "./controls";
 import { Ghost, Predictor, type Place } from "./predictor";
 import { Kart, LEVEL_COLORS, type Pose } from "./scene/kart";
-import { World, createRenderer } from "./scene/world";
+import { createRenderer } from "../three/kit";
+import { World } from "./scene/world";
 import { ServerClock, eventsBetween, type RacingEvent } from "./timeline";
 
 type News = { type: "hit"; seat: number; hit: Hit } | { type: "finish"; seat: number };

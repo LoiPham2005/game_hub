@@ -8,19 +8,17 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshPhongMaterial,
-  PCFShadowMap,
   type PerspectiveCamera,
   Scene,
   Vector3,
-  WebGLRenderer,
 } from "three";
 import type { RacingView } from "@/games/racing/logic";
 import { heightAt, trackOf, type Track, type TrackId } from "@/games/racing/tracks";
-import { Effects } from "./effects";
-import { disposeTree } from "./kart";
+import { Effects } from "../../three/effects";
+import { disposeTree } from "../../three/kit";
 import { createRoad, spotOn, type Road } from "./road";
 import { createScenery, type Scenery } from "./scenery";
-import { ball, box, cone, merge, tube } from "./shapes";
+import { ball, box, cone, merge, tube } from "../../three/shapes";
 import { createBackdrop, createWater } from "./terrain";
 import { questionMark } from "./textures";
 import { THEMES, type Theme } from "./themes";
@@ -155,7 +153,7 @@ export class World {
   }
 
   dispose(): void {
-    disposeTree(this.scene as unknown as Group);
+    disposeTree(this.scene);
     this.sun.dispose();
   }
 
@@ -237,11 +235,4 @@ function rocketMesh(): Group {
   const mesh = new Mesh(merge(parts), new MeshPhongMaterial({ vertexColors: true, shininess: 80 }));
   mesh.castShadow = true;
   return new Group().add(mesh);
-}
-
-export function createRenderer(): WebGLRenderer {
-  const renderer = new WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = PCFShadowMap;
-  return renderer;
 }

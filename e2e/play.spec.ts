@@ -127,6 +127,38 @@ test("khách đua xe với máy: đếm ngược, lên ga là xe chạy, mở to
   await page.keyboard.up("ArrowUp");
 });
 
+test("khách đập niêu đất với máy: bịt mắt đi mò, vung gậy, rồi hô cho người sau", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await page.goto("/games/claypot");
+  await page.getByRole("button", { name: "Chơi với máy" }).click();
+
+  const stage = page.getByRole("group", { name: "Sân đình đập niêu" });
+  await expect(stage.locator("canvas")).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator(".cp-scores li")).toHaveCount(5);
+  // Người chơi hoặc bị bịt mắt trước, hoặc đứng hô trước; cả hai đều phải tới lượt.
+  const steer = page.getByRole("group", { name: "Điều khiển khi bịt mắt" });
+  const calls = page.getByRole("group", { name: "Hô cho người bịt mắt" });
+  let [hasSwung, hasCalled] = [false, false];
+  await expect(async () => {
+    if (!hasSwung && (await steer.isVisible())) {
+      await expect(stage).toHaveAttribute("data-blind", "true");
+      await expect(page.locator(".cp-map")).toHaveCount(0);
+      await page.keyboard.press("Space");
+      await expect(page.locator(".cp-outcome")).toBeVisible();
+      hasSwung = true;
+    }
+    if (!hasCalled && (await calls.isVisible())) {
+      await expect(page.locator(".cp-map")).toBeVisible();
+      await calls.getByRole("button", { name: "Dừng" }).click();
+      await expect(page.locator('.cp-shout[data-word="stop"]').first()).toBeVisible();
+      hasCalled = true;
+    }
+    expect(hasSwung || hasCalled).toBe(true);
+  }).toPass({ timeout: 40_000, intervals: [150] });
+});
+
 test("khách chơi rắn săn mồi với máy: đếm ngược, rê chuột để lái, dài ra", async ({ page }) => {
   test.setTimeout(60_000);
   await page.goto("/games/snake");
@@ -186,9 +218,14 @@ test("khách bắn tọa độ với máy: đi, kéo ná để bắn, máy bắn
   const steps = page.locator(".ar-steps");
   const left = () => steps.evaluate((element) => Number(element.style.getPropertyValue("--steps")));
   await expect.poll(left).toBe(1);
-  await page.keyboard.down("ArrowRight");
-  await expect.poll(left).toBeLessThan(0.95);
-  await page.keyboard.up("ArrowRight");
+  // Đất sinh ngẫu nhiên, có khi bên phải là dốc đứng: đi không được thì quay sang trái.
+  for (const key of ["ArrowRight", "ArrowLeft"]) {
+    await page.keyboard.down(key);
+    await page.waitForTimeout(1_200);
+    await page.keyboard.up(key);
+    if ((await left()) < 0.95) break;
+  }
+  expect(await left()).toBeLessThan(0.95);
 
   const { x, y, width, height } = (await stage.boundingBox())!;
   const [cx, cy] = [x + width / 2, y + height * 0.4];
@@ -201,7 +238,14 @@ test("khách bắn tọa độ với máy: đi, kéo ná để bắn, máy bắn
   // Hết hai viên chùm ba còn một, tới máy bắn rồi lại tới mình.
   await expect(page.getByRole("button", { name: "Chùm ba" })).toContainText("1");
   await expect(page.locator(".ar-headline")).toHaveText("Lượt của Tí", { timeout: 15_000 });
-  await expect(stage).toHaveAttribute("data-act", "true", { timeout: 25_000 });
+  // Xui thì phát đó hất mình xuống vực, ván xong luôn.
+  const isDone = page.getByRole("button", { name: "Chơi ván nữa" });
+  await expect
+    .poll(
+      async () => (await stage.getAttribute("data-act")) === "true" || (await isDone.isVisible()),
+      { timeout: 25_000 },
+    )
+    .toBe(true);
 });
 
 test("khách chơi bài màu với máy: chia bài, đánh hoặc bốc, tới lượt máy", async ({ page }) => {

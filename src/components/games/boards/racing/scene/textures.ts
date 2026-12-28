@@ -1,26 +1,7 @@
-import {
-  CanvasTexture,
-  LinearMipmapLinearFilter,
-  RepeatWrapping,
-  SRGBColorSpace,
-  type Texture,
-} from "three";
+import { RepeatWrapping, type CanvasTexture, type Texture } from "three";
 import { seededRng } from "@/games/rng";
+import { canvasTexture } from "../../three/kit";
 import type { Theme } from "./themes";
-
-type Paint = (ctx: CanvasRenderingContext2D, width: number, height: number) => void;
-
-export function canvasTexture(width: number, height: number, paint: Paint): CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  paint(canvas.getContext("2d")!, width, height);
-  const texture = new CanvasTexture(canvas);
-  texture.colorSpace = SRGBColorSpace;
-  texture.anisotropy = 8;
-  texture.minFilter = LinearMipmapLinearFilter;
-  return texture;
-}
 
 function repeating(texture: CanvasTexture): Texture {
   texture.wrapS = texture.wrapT = RepeatWrapping;
@@ -168,17 +149,5 @@ export function sign({ text, color, background }: SignStyle, isVertical = false)
     do ctx.font = `900 ${size}px system-ui, sans-serif`;
     while (ctx.measureText(text).width > width - 60 && --size > 20);
     ctx.fillText(text, width / 2, height / 2 + 5);
-  });
-}
-
-/** Đốm sáng tròn mờ dần, dùng cho đèn và bóng dưới gầm xe. */
-export function softDot(): Texture {
-  return canvasTexture(64, 64, (ctx) => {
-    const glow = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-    glow.addColorStop(0, "#ffffffff");
-    glow.addColorStop(0.35, "#ffffff99");
-    glow.addColorStop(1, "#ffffff00");
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, 64, 64);
   });
 }

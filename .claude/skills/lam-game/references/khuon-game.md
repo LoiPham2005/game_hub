@@ -86,13 +86,15 @@ Khai báo `realtime`, `turnSeconds: 0`, `currentSeat: () => null`. Mẫu: `bombe
 - Mỗi lệnh có `seq` tăng dần; state giữ `ack` là lệnh cuối đã chạy, để trình duyệt biết còn lệnh nào đang bay trên
   đường truyền. Lệnh đến dồn thì chạy bù có hạn mức, đừng để ai gửi nhanh mà đi nhanh hơn đồng hồ.
 - Phòng ngắt kết nối nào gửi quá 60 tin mỗi giây. Gửi một lệnh mỗi nhịp, đừng gửi theo từng khung vẽ.
-- `viewFor` bỏ hàng chờ ra ngoài và phải **nhẹ**, vì gửi cho cả phòng 20 lần mỗi giây. Phòng luôn gọi
-  `viewFor(state, null)` cho khung hình, nên kiểu này không giữ bí mật được.
+- `viewFor` bỏ hàng chờ ra ngoài và phải **nhẹ**, vì gửi cho cả phòng 20 lần mỗi giây. Mặc định cả
+  phòng nhận chung một khung `viewFor(state, null)`. Có điều phải giấu thì khai báo `hasSecrets: true`, phòng gửi mỗi ghế
+  một khung `viewFor(state, seat)`. Mẫu: `claypot/game.ts`.
 - `idleSeats(state)` là các ghế cần lệnh mới; ghế do máy giữ thì phòng gọi `chooseMove`. Trả rỗng lúc đếm ngược và
   sau khi ván xong.
 - `hurry(state)`: người thật bị loại hết thì kết thúc nhanh.
 - 15 giây không có lệnh nào từ một người thì máy cầm hộ. Vì vậy trình duyệt **đừng gửi lệnh rỗng mãi** khi người chơi
   đã bỏ máy đó, nếu không phòng sẽ tưởng họ vẫn đang chơi.
+- Ghế nào lúc này được phép ngồi im thì trả `true` ở `isResting(state, seat)`, đồng hồ 15 giây không tính ghế đó.
 - Rớt mạng thì máy cầm hộ ngay. Thử tình huống này.
 - Đếm ngược bằng nhịp âm (`tick < 0`), khỏi cần đồng hồ riêng.
 

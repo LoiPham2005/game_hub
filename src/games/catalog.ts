@@ -18,6 +18,7 @@ export const GAME_IDS = [
   "brawl",
   "loto",
   "baucua",
+  "claypot",
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
@@ -162,6 +163,15 @@ export const GAME_CATALOG: Record<GameId, GameInfo> = {
     ownSeats: true,
     minutes: 4,
     options: [{ key: "rounds", values: [6, 10, 15], defaultValue: 10 }],
+  },
+  claypot: {
+    id: "claypot",
+    minPlayers: 2,
+    maxPlayers: 8,
+    defaultPlayers: 5,
+    ownSeats: true,
+    minutes: 4,
+    options: [{ key: "laps", values: [1, 2, 3], defaultValue: 2 }],
   },
 };
 

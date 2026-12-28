@@ -18,8 +18,8 @@ import {
   type Texture,
 } from "three";
 import { TOP_SPEED } from "@/games/racing/physics";
-import { ball, box, cone, merge, paint, round, tube } from "./shapes";
-import { canvasTexture, softDot } from "./textures";
+import { ball, box, cone, merge, paint, round, tube } from "../../three/shapes";
+import { canvasTexture, softDot } from "../../three/kit";
 
 /** Mọi thứ cần biết để vẽ một chiếc xe ở khung hình này. */
 export type Pose = {
@@ -383,16 +383,4 @@ function nameTag(name: string, color: string): Sprite {
   const sprite = new Sprite(material);
   sprite.renderOrder = 5;
   return sprite;
-}
-
-/** Giải phóng bộ nhớ card đồ hoạ của cả một nhánh cảnh. */
-export function disposeTree(root: Group | Mesh): void {
-  root.traverse((node) => {
-    const { geometry, material } = node as Partial<Mesh>;
-    geometry?.dispose();
-    for (const each of [material ?? []].flat()) {
-      (each as MeshBasicMaterial).map?.dispose();
-      each.dispose();
-    }
-  });
 }

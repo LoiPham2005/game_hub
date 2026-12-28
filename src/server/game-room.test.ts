@@ -7,6 +7,7 @@ import type { BomberView } from "@/games/bomber/game";
 import type { ArtilleryView } from "@/games/artillery/game";
 import type { ColorView } from "@/games/colorcards/game";
 import type { BauCuaView } from "@/games/baucua/game";
+import type { ClaypotView } from "@/games/claypot/game";
 import type { LotoView } from "@/games/loto/game";
 import type { LotoState } from "@/games/loto/logic";
 import type { BrawlView } from "@/games/brawl/game";
@@ -424,6 +425,45 @@ describe("game room", () => {
     guest.room.connection.close();
     await reach(() => latest().snakes[1]!.ack > before + 5, 6_000);
   }, 20_000);
+
+  it("keeps the yard hidden from the blindfolded player, and a bot walks when they drop", async () => {
+    const { host, guest } = await startGame("claypot");
+    const players = [host, guest];
+    const frames: ClaypotView[][] = [[], []];
+    players.forEach(({ room }, seat) =>
+      room.onMessage("frame", (view: ClaypotView) => frames[seat]!.push(view)),
+    );
+    const latest = (seat: number) => frames[seat]!.at(-1)!;
+    const reach = (check: () => boolean, timeout: number) =>
+      vi.waitFor(() => expect(frames.every((list) => list.length > 0) && check()).toBe(true), {
+        timeout,
+        interval: 20,
+      });
+
+    await reach(() => latest(0).stage === "ready", 1_000);
+    const { striker } = latest(0);
+    const caller = 1 - striker;
+    expect(latest(striker).pots.every(({ kind }) => kind === null)).toBe(true);
+    expect(latest(caller).pots.filter(({ kind }) => kind === "gold")).toHaveLength(1);
+
+    await reach(() => players.every((_, seat) => latest(seat).stage === "walk"), 8_000);
+    expect(latest(striker)).toMatchObject({ isBlind: true, pots: [], roles: [null, null] });
+    expect(latest(striker).pose).toEqual({ x: 0, z: 0, heading: 0 });
+    expect(latest(caller).pose.z).toBeGreaterThan(4);
+    expect(latest(caller).roles[caller]).toMatch(/^(friend|foe)$/);
+
+    players[caller]!.move({ type: "call", word: "left" });
+    await reach(() => latest(striker).calls.some(({ word }) => word === "left"), 1_000);
+    players[striker]!.move({ type: "steer", turn: -1, walk: 0 });
+    await reach(() => latest(striker).pose.heading < -0.2, 1_000);
+    players[striker]!.move({ type: "steer", turn: 0, walk: 0 });
+    players[striker]!.move({ type: "steer", turn: 5, walk: 0 });
+    await vi.waitFor(() => expect(players[striker]!.errors).toContain("invalidMove"));
+
+    const { pose } = latest(caller);
+    players[striker]!.room.connection.close();
+    await vi.waitFor(() => expect(latest(caller).pose).not.toEqual(pose), { timeout: 8_000 });
+  }, 25_000);
 
   it("runs a brawl live: pick, fight on command, and a bot fights for whoever drops", async () => {
     const { host, guest } = await startGame("brawl");

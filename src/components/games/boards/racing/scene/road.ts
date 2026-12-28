@@ -20,7 +20,7 @@ import {
   pointAt,
   type Track,
 } from "@/games/racing/tracks";
-import { box, merge } from "./shapes";
+import { box, merge } from "../../three/shapes";
 import { checker, chevrons, roadTexture, sign, stripes } from "./textures";
 import type { Theme } from "./themes";
 

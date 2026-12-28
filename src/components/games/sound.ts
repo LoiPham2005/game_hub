@@ -52,7 +52,9 @@ type Effect =
   | "rattle"
   | "drop"
   | "firecracker"
-  | "shaking";
+  | "shaking"
+  | "footstep"
+  | "hey";
 type Sound = Note | Effect;
 
 /** [tần số Hz, bắt đầu s, dài s] — tổng hợp bằng WebAudio, không cần tệp âm thanh. */
@@ -387,6 +389,46 @@ const EFFECTS: Record<Effect, Layer[]> = {
         [0, 0.4],
         [0.22, 0],
       ],
+    },
+  ],
+  footstep: [
+    {
+      source: "noise",
+      pitch: [
+        [0, 620],
+        [0.07, 260],
+      ],
+      loudness: [
+        [0, 0.34],
+        [0.08, 0],
+      ],
+    },
+    {
+      source: "sine",
+      pitch: [
+        [0, 130],
+        [0.07, 70],
+      ],
+      loudness: [
+        [0, 0.3],
+        [0.09, 0],
+      ],
+    },
+  ],
+  hey: [
+    {
+      source: "sawtooth",
+      pitch: [
+        [0, 250],
+        [0.06, 400],
+        [0.22, 300],
+      ],
+      loudness: [
+        [0, 0],
+        [0.03, 0.09],
+        [0.24, 0],
+      ],
+      vibrato: [18, 14],
     },
   ],
   kiss: [

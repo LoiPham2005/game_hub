@@ -34,6 +34,7 @@ export const GAME_LOOKS: Record<GameId, GameLook> = {
   brawl: { color: "#d8342f", edge: "#8f1a1d", ink: "#ffffff", Art: BrawlArt },
   loto: { color: "#e2571f", edge: "#9a2f0c", ink: "#ffffff", Art: LotoArt },
   baucua: { color: "#0f7a6b", edge: "#07493f", ink: "#ffffff", Art: BauCuaArt },
+  claypot: { color: "#c4477a", edge: "#7d2450", ink: "#ffffff", Art: ClaypotArt },
 };
 
 export function gameStyle(gameId: GameId): CSSProperties {
@@ -966,6 +967,103 @@ function BauCuaArt() {
         <circle r="24" fill="#ffd257" stroke="#b87a10" strokeWidth="3" />
         <path d="M-9-9h18v18h-18z" fill="#7a3a0a" />
       </g>
+    </>
+  );
+}
+
+/** Người bịt mắt vung gậy, niêu đất vỡ tung ra xu vàng. */
+function ClaypotArt() {
+  const shards = [
+    [232, 58, 20],
+    [304, 74, -30],
+    [318, 136, 60],
+    [216, 128, -50],
+    [286, 176, 15],
+  ] as const;
+  const coins = [
+    [252, 44, 13],
+    [282, 32, 11],
+    [330, 100, 12],
+    [250, 160, 13],
+    [306, 196, 11],
+    [206, 82, 10],
+  ] as const;
+  return (
+    <>
+      <path d="M0 0H400V300H0Z" fill="#c4477a" />
+      <path d="M0 150H400V300H0Z" fill="#e8745c" />
+      <circle cx="268" cy="118" r="150" fill="#ffb463" opacity="0.55" />
+      <circle cx="268" cy="118" r="98" fill="#ffd98a" opacity="0.7" />
+      <path d="M0 240H400V300H0Z" fill="#9c4a35" />
+      <path
+        d="M0 268H400M90 240L60 300M190 240V300M290 240L320 300"
+        stroke="#c66d50"
+        strokeWidth="4"
+      />
+      <path d="M0 26Q200 50 400 20" fill="none" stroke="#7a4a1e" strokeWidth="7" />
+      <path d="M268 38V72" stroke="#f0dfae" strokeWidth="5" />
+      {[24, 78, 132, 186, 330, 380].map((x, index) => (
+        <path
+          key={x}
+          d={`M${x - 15} 34h30l-15 34z`}
+          fill={["#f7b500", "#1f9d61", "#2f7de0", "#fff3d6", "#1f9d61", "#f7b500"][index]}
+        />
+      ))}
+      <path
+        d="M268 58L282 92L318 78L304 112L342 126L304 140L316 176L280 160L262 194L250 158L212 170L230 136L194 120L232 110L220 74L256 92Z"
+        fill="#fffdf0"
+      />
+      {shards.map(([x, y, turn]) => (
+        <path
+          key={x}
+          d="M-20 8Q-4-22 20-8L12 14Q-2 4-20 8Z"
+          transform={`translate(${x} ${y}) rotate(${turn}) scale(1.15)`}
+          fill="#b8562f"
+          stroke="#7c3015"
+          strokeWidth="4"
+          strokeLinejoin="round"
+        />
+      ))}
+      {coins.map(([x, y, r]) => (
+        <g key={x} transform={`translate(${x} ${y})`}>
+          <circle r={r} fill="#ffcf3d" stroke="#a86a08" strokeWidth="4" />
+          <path d="M-3.5-3.5h7v7h-7z" fill="#a86a08" />
+        </g>
+      ))}
+      <path d="M150 176L262 116" stroke="#7a4a1e" strokeWidth="19" strokeLinecap="round" />
+      <path d="M150 176L262 116" stroke="#dba84e" strokeWidth="11" strokeLinecap="round" />
+      <path
+        d="M92 292Q80 214 122 200Q168 214 158 292Z"
+        fill="#1f7f8f"
+        stroke="#0f4652"
+        strokeWidth="5"
+      />
+      <path d="M88 250Q124 264 160 250L161 266Q124 280 87 266Z" fill="#ffcf3d" />
+      <path
+        d="M110 222Q138 214 158 178"
+        fill="none"
+        stroke="#0f4652"
+        strokeWidth="31"
+        strokeLinecap="round"
+      />
+      <path
+        d="M110 222Q138 214 158 178"
+        fill="none"
+        stroke="#1f7f8f"
+        strokeWidth="22"
+        strokeLinecap="round"
+      />
+      <circle cx="160" cy="173" r="14" fill="#f6c79b" stroke="#8a4a2c" strokeWidth="4" />
+      <circle cx="118" cy="146" r="52" fill="#f6c79b" stroke="#8a4a2c" strokeWidth="5" />
+      <path d="M66 138Q66 90 118 90Q168 92 170 134Q130 110 66 138Z" fill="#2c2027" />
+      <path d="M52 150L26 176L44 178L38 200L66 164Z" fill="#a80f1c" />
+      <path
+        d="M65 128Q118 146 171 126V152Q118 172 65 154Z"
+        fill="#e0202c"
+        stroke="#8e0c17"
+        strokeWidth="4"
+      />
+      <path d="M112 176Q132 190 148 172Q142 194 126 192Q114 190 112 176Z" fill="#8e1a1a" />
     </>
   );
 }

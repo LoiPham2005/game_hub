@@ -773,11 +773,23 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> implements Draina
       if (due <= 0) return;
       ticked += due;
       for (let i = 0; i < due; i++) this.tick();
-      this.broadcast(SERVER_MESSAGES.frame, this.game.viewFor(this.gameState, null));
+      this.sendFrame();
 
       if (endsAt === null && this.game.result(this.gameState)) endsAt = now + this.settleMs();
       if (endsAt !== null && now >= endsAt) this.concludeIfOver();
     }, tickMs);
+  }
+
+  private sendFrame(): void {
+    const { game } = this;
+    if (!game.realtime?.hasSecrets) {
+      this.broadcast(SERVER_MESSAGES.frame, game.viewFor(this.gameState, null));
+      return;
+    }
+    for (const client of this.clients) {
+      const seat = this.seatOf((client.auth as GamePlayer).playerId);
+      client.send(SERVER_MESSAGES.frame, game.viewFor(this.gameState, seat));
+    }
   }
 
   private tick(): void {
@@ -787,6 +799,7 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> implements Draina
     let changed = false;
     this.seats.forEach((seat, index) => {
       if (!seat || seat.isBot || seat.away || this.isOut(index)) return;
+      if (realtime.isResting?.(this.gameState, index)) seat.lastMoveAt = now;
       if (now - seat.lastMoveAt < IDLE_UNTIL_AWAY_MS) return;
       seat.away = true;
       changed = true;

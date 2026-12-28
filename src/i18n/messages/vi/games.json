@@ -15,7 +15,8 @@
     "snake": "Rắn Săn Mồi",
     "brawl": "Đối Kháng",
     "loto": "Lô tô",
-    "baucua": "Bầu cua"
+    "baucua": "Bầu cua",
+    "claypot": "Đập niêu đất"
   },
   "taglines": {
     "caro": "Năm quân thẳng hàng là thắng",
@@ -33,7 +34,8 @@
     "snake": "Ăn mồi cho dài, chặn đầu cho rắn khác đâm vào",
     "brawl": "Đấm, đá, đỡ, tung tuyệt chiêu, hạ gục đối thủ",
     "loto": "Nghe hô vè, dò số, đủ hàng thì hô Kinh!",
-    "baucua": "Nai, bầu, gà, cá, cua, tôm: xóc bát, đặt xu, mở!"
+    "baucua": "Nai, bầu, gà, cá, cua, tôm: xóc bát, đặt xu, mở!",
+    "claypot": "Bịt mắt giữa sân đình, nghe cả làng hò, vung gậy! Nhưng có kẻ hô láo."
   },
   "home": {
     "title": "Rủ bạn vào chơi, hoặc đấu với máy",
@@ -181,6 +183,12 @@
       "6": "6 lượt, nhanh",
       "10": "10 lượt",
       "15": "15 lượt, lâu"
+    },
+    "laps": {
+      "label": "Số vòng",
+      "1": "1 vòng",
+      "2": "2 vòng, niêu đu đưa",
+      "3": "3 vòng, khó dần"
     }
   },
   "rules": {
@@ -324,6 +332,17 @@
       "8": "Lượt chót tiền thắng nhân đôi, dùng thêm ngôi sao là nhân bốn, nên đang bét vẫn lật được.",
       "9": "Hết sạch xu thì được lì xì 50 xu để chơi tiếp, không ai phải ngồi ngoài.",
       "10": "Bỏ hai lượt liền thì máy đặt hộ, quay lại là chơi tiếp."
+    },
+    "claypot": {
+      "1": "Lần lượt từng người bị bịt mắt, xoay mấy vòng rồi phải tự mò tới giàn niêu mà đập. Ai cũng được bịt mắt đủ số vòng đã chọn, cuối ván ai nhiều điểm nhất thì thắng.",
+      "2": "Có năm niêu treo trên dây: một niêu vàng 10 điểm, hai niêu kẹo 6 điểm, một niêu bột và một niêu nước không được gì. Người đứng ngoài thấy trong niêu có gì, người bịt mắt thì không.",
+      "3": "Bịt mắt: giữ nút xoay để đổi hướng, giữ mũi tên để đi tới hoặc lùi, bấm ĐẬP để vung gậy. Chỉ được đập một lần, và có 23 giây; hết giờ thì gậy tự vung.",
+      "4": "Đứng ngoài: bấm Trái, Thẳng, Phải, Lùi, Dừng, ĐẬP để hô cho người bịt mắt nghe. Trái phải tính theo hướng người đó đang quay mặt.",
+      "5": "Phá đám: mỗi lượt có người được giao hô láo cho người kia đập trượt hoặc trúng bột, trúng nước. Vai này kín, đập xong mới lộ. Bàn dưới bốn người thì có lượt có, có lượt không.",
+      "6": "Người hô được 2 điểm nếu phe mình toại nguyện: cổ vũ thì cần đập trúng vàng hoặc kẹo, phá đám thì cần đập hỏng. Cả lượt không hô câu nào thì không có điểm.",
+      "7": "Trên máy tính: người bịt mắt dùng mũi tên hoặc WASD để xoay và đi, phím cách để đập. Người hô dùng mũi tên, X là Dừng, phím cách là ĐẬP.",
+      "8": "Từ vòng thứ hai niêu đu đưa trên dây, vòng thứ ba đưa mạnh hơn, nên phải canh đúng lúc mới vung.",
+      "9": "Bịt mắt mà đứng im 15 giây thì máy đi hộ, chạm nút là lấy lại."
     }
   },
   "friends": {
@@ -1537,5 +1556,60 @@
     "voiceOff": "Tắt đọc tiếng",
     "expand": "Mở to",
     "shrink": "Thu nhỏ"
+  },
+  "claypot": {
+    "you": "Bạn",
+    "board": "Sân đình đập niêu",
+    "scores": "Bảng điểm",
+    "turn": "Lượt {turn}/{total}",
+    "voice": "Đọc lời hô thành tiếng",
+    "expand": "Mở to kín màn hình",
+    "shrink": "Thu nhỏ lại",
+    "noWebgl": "Trình duyệt này không vẽ được hình 3D. Hãy bật tăng tốc phần cứng hoặc mở bằng Chrome.",
+    "callPad": "Hô cho người bịt mắt",
+    "steerPad": "Điều khiển khi bịt mắt",
+    "swing": "ĐẬP!",
+    "calls": {
+      "left": "Trái",
+      "right": "Phải",
+      "forward": "Thẳng",
+      "back": "Lùi",
+      "stop": "Dừng",
+      "hit": "ĐẬP!"
+    },
+    "steer": {
+      "left": "Xoay trái",
+      "right": "Xoay phải",
+      "forward": "Đi tới",
+      "back": "Đi lùi"
+    },
+    "role": {
+      "striker": "Tới lượt bạn bịt mắt!",
+      "strikerGoal": "Nhớ chỗ giàn niêu, rồi nghe cả sân hô mà đi. Coi chừng có người hô láo.",
+      "friend": "Bạn cổ vũ",
+      "friendGoal": "Hô cho {name} đập trúng niêu vàng hoặc niêu kẹo.",
+      "friendShort": "Cổ vũ: dẫn {name} tới vàng, kẹo",
+      "foe": "Bạn phá đám!",
+      "foeGoal": "Hô láo cho {name} đập trượt, hoặc trúng niêu bột, niêu nước. Đừng để lộ.",
+      "foeShort": "Phá đám: lừa {name} đập hỏng",
+      "watch": "{name} bịt mắt"
+    },
+    "dizzy": "Xoay, xoay, xoay…",
+    "spinning": "Đang xoay {name} mấy vòng",
+    "doubt": "{count, plural, =0 {Không ai hô láo} other {Có # người đang hô láo}}",
+    "doubtMaybe": "Có thể có người hô láo",
+    "outcome": {
+      "gold": "{name} đập trúng vàng! +10",
+      "candy": "{name} đập trúng kẹo! +6",
+      "flour": "{name} lãnh trọn niêu bột",
+      "water": "{name} ướt như chuột lột",
+      "miss": "{name} đập trượt"
+    },
+    "noFoes": "Lượt này không ai phá đám",
+    "foesWere": "Kẻ phá đám:",
+    "win": "{name} thắng hội!",
+    "draw": "Hoà cả làng!",
+    "keysStriker": "Mũi tên hoặc WASD để xoay và đi, phím cách để đập",
+    "keysCaller": "Mũi tên để hô Trái, Thẳng, Phải, Lùi; X là Dừng; phím cách là ĐẬP"
   }
 }

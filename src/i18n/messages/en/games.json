@@ -15,7 +15,8 @@
     "snake": "Snake Arena",
     "brawl": "Brawl",
     "loto": "Lô tô",
-    "baucua": "Bầu cua"
+    "baucua": "Bầu cua",
+    "claypot": "Đập niêu đất"
   },
   "taglines": {
     "caro": "Five in a row wins",
@@ -33,7 +34,8 @@
     "snake": "Eat to grow, cut rivals off and feast",
     "brawl": "Punch, kick, block and unleash specials to knock them out",
     "loto": "Hear the rhyme, find the number, fill a row and shout Kinh!",
-    "baucua": "Deer, gourd, rooster, fish, crab, shrimp: shake, place, reveal!"
+    "baucua": "Deer, gourd, rooster, fish, crab, shrimp: shake, place, reveal!",
+    "claypot": "Blindfolded in the village yard, follow the shouting and swing! Someone out there is lying."
   },
   "home": {
     "title": "Play with friends, or against the computer",
@@ -181,6 +183,12 @@
       "6": "6 rounds, quick",
       "10": "10 rounds",
       "15": "15 rounds, long"
+    },
+    "laps": {
+      "label": "Laps",
+      "1": "1 lap",
+      "2": "2 laps, pots sway",
+      "3": "3 laps, harder"
     }
   },
   "rules": {
@@ -324,6 +332,17 @@
       "8": "Wins count double in the last round, or four times with a star, so even last place can come back.",
       "9": "Run out of coins and you receive 50 lucky coins to keep playing. Nobody sits out.",
       "10": "Miss two rounds in a row and a bot plays for you. Come back any time to take over."
+    },
+    "claypot": {
+      "1": "Players take turns being blindfolded and spun around, then have to find the hanging clay pots and smash one. Everyone is blindfolded once per lap, and the most points at the end wins.",
+      "2": "Five pots hang on the rope: one gold pot worth 10, two candy pots worth 6, plus one flour pot and one water pot worth nothing. The crowd can see what is inside. The blindfolded player cannot.",
+      "3": "Blindfolded: hold the rotate buttons to turn, hold the arrows to walk forward or back, and press HIT to swing. You get one swing and 23 seconds; when time runs out the stick swings by itself.",
+      "4": "In the crowd: press Left, Ahead, Right, Back, Stop or HIT to shout to the blindfolded player. Left and right are from the way that player is facing.",
+      "5": "Tricksters: every turn some of the crowd are told to lie, so the player misses or hits flour or water. The role stays secret until the swing. With fewer than four players there may or may not be one.",
+      "6": "A caller earns 2 points when their side gets its wish: supporters need gold or candy, tricksters need a bad swing. Stay silent all turn and you earn nothing.",
+      "7": "On a computer the blindfolded player uses arrow keys or WASD to turn and walk, and Space to swing. Callers use the arrow keys, X for Stop and Space for HIT.",
+      "8": "From the second lap the pots sway on the rope, and in the third they swing wider, so time your hit.",
+      "9": "Stand still for 15 seconds while blindfolded and a bot walks for you. Touch any control to take over."
     }
   },
   "friends": {
@@ -1537,5 +1556,60 @@
     "voiceOff": "Stop reading aloud",
     "expand": "Expand",
     "shrink": "Shrink"
+  },
+  "claypot": {
+    "you": "You",
+    "board": "Village yard with clay pots",
+    "scores": "Scores",
+    "turn": "Turn {turn}/{total}",
+    "voice": "Read the shouts aloud",
+    "expand": "Fill the screen",
+    "shrink": "Exit full screen",
+    "noWebgl": "This browser cannot draw 3D. Turn on hardware acceleration or open the game in Chrome.",
+    "callPad": "Shout to the blindfolded player",
+    "steerPad": "Blindfolded controls",
+    "swing": "HIT!",
+    "calls": {
+      "left": "Left",
+      "right": "Right",
+      "forward": "Ahead",
+      "back": "Back",
+      "stop": "Stop",
+      "hit": "HIT!"
+    },
+    "steer": {
+      "left": "Turn left",
+      "right": "Turn right",
+      "forward": "Walk forward",
+      "back": "Walk back"
+    },
+    "role": {
+      "striker": "You are blindfolded next!",
+      "strikerGoal": "Remember where the pots hang, then follow the shouting. Careful, someone may be lying.",
+      "friend": "You are a supporter",
+      "friendGoal": "Guide {name} to the gold pot or a candy pot.",
+      "friendShort": "Supporter: guide {name} to gold or candy",
+      "foe": "You are a trickster!",
+      "foeGoal": "Lie so {name} misses, or hits flour or water. Do not get caught.",
+      "foeShort": "Trickster: make {name} miss",
+      "watch": "{name} is blindfolded"
+    },
+    "dizzy": "Round and round…",
+    "spinning": "Spinning {name} around",
+    "doubt": "{count, plural, =0 {Nobody is lying} one {# person is lying} other {# people are lying}}",
+    "doubtMaybe": "Someone may be lying",
+    "outcome": {
+      "gold": "{name}: gold! +10",
+      "candy": "{name}: candy! +6",
+      "flour": "{name}: a face full of flour",
+      "water": "{name}: soaking wet",
+      "miss": "{name}: missed!"
+    },
+    "noFoes": "Nobody was lying this time",
+    "foesWere": "Tricksters:",
+    "win": "{name} wins the festival!",
+    "draw": "Everybody ties!",
+    "keysStriker": "Arrow keys or WASD to turn and walk, Space to swing",
+    "keysCaller": "Arrow keys to shout Left, Ahead, Right, Back; X for Stop; Space for HIT"
   }
 }

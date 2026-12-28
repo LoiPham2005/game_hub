@@ -67,7 +67,8 @@ describe("every game", () => {
           const next = game.realtime.tick(state, rng);
           expect(JSON.stringify(state)).toBe(before);
           state = next;
-          expect(++steps).toBeLessThan(5000);
+          // Chỉ để bắt ván chạy mãi: đập niêu đất 8 người 2 vòng dài tối đa hơn 11.000 nhịp.
+          expect(++steps).toBeLessThan(12_000);
           continue;
         }
         const pending = game.phase?.(state).pending;
