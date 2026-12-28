@@ -13,7 +13,9 @@
     "artillery": "Bắn Tọa Độ",
     "colorcards": "Bài Màu",
     "snake": "Rắn Săn Mồi",
-    "brawl": "Đối Kháng"
+    "brawl": "Đối Kháng",
+    "loto": "Lô tô",
+    "baucua": "Bầu cua"
   },
   "taglines": {
     "caro": "Năm quân thẳng hàng là thắng",
@@ -29,7 +31,9 @@
     "artillery": "Canh góc, canh gió, bắn văng đối thủ",
     "colorcards": "Cộng dồn, chặn lượt, hô một lá là thắng",
     "snake": "Ăn mồi cho dài, chặn đầu cho rắn khác đâm vào",
-    "brawl": "Đấm, đá, đỡ, tung tuyệt chiêu, hạ gục đối thủ"
+    "brawl": "Đấm, đá, đỡ, tung tuyệt chiêu, hạ gục đối thủ",
+    "loto": "Nghe hô vè, dò số, đủ hàng thì hô Kinh!",
+    "baucua": "Nai, bầu, gà, cá, cua, tôm: xóc bát, đặt xu, mở!"
   },
   "home": {
     "title": "Rủ bạn vào chơi, hoặc đấu với máy",
@@ -155,6 +159,28 @@
       "temple": "Sân đình",
       "rooftop": "Sân thượng",
       "bamboo": "Rừng tre"
+    },
+    "speed": {
+      "label": "Tốc độ hô",
+      "slow": "Chậm",
+      "normal": "Vừa",
+      "fast": "Nhanh"
+    },
+    "goal": {
+      "label": "Kinh khi đủ",
+      "1": "1 hàng",
+      "2": "2 hàng, ván dài hơn"
+    },
+    "hint": {
+      "label": "Nhắc số bị sót",
+      "on": "Có",
+      "off": "Không, tự nghe tự dò"
+    },
+    "rounds": {
+      "label": "Số lượt",
+      "6": "6 lượt, nhanh",
+      "10": "10 lượt",
+      "15": "15 lượt, lâu"
     }
   },
   "rules": {
@@ -274,6 +300,30 @@
       "6": "Rồng phun cầu lửa từ xa. Hổ khoẻ nhưng chậm, lao tới vồ. Khỉ đánh gậy dài. Hạc nhanh, xoáy người đá bay lên.",
       "7": "Máy tính: A D để đi, W nhảy, S ngồi, J đấm, K đá, L tuyệt chiêu, phím cách để đỡ. Dùng phím mũi tên thì Z, X, C, V. Bấm hai lần một phía để lướt.",
       "8": "Điện thoại: tay trái kéo cần để đi, nhảy, ngồi; tay phải bấm bốn nút. Đẩy cần hai lần liền để lướt."
+    },
+    "loto": {
+      "1": "Mỗi người cầm một tờ dò có 9 hàng, mỗi hàng 5 số. Ai có một hàng ngang đủ cả 5 số và hô Kinh trước thì thắng.",
+      "2": "Đầu ván chọn một tờ trên chiếu, mỗi tờ chỉ một người được lấy. Hết 20 giây mà chưa chọn thì được phát một tờ bất kỳ.",
+      "3": "Dê hô câu đầu trước để cả bàn đoán, rồi mới lật số. Tên số luôn vần với câu đầu, ví dụ \"Sáng xuân vừa nở nhành mai\" là số hai.",
+      "4": "Tờ của bạn có số vừa hô thì chạm vào ô đó để đặt hạt, máy tính và điện thoại bấm như nhau. Quên thì dò bù lúc nào cũng được, bấm Đã gọi để xem lại mọi số.",
+      "5": "Đủ hàng thì nút Kinh! sáng lên, bấm thật nhanh. Đủ hàng mà chưa bấm thì chưa tính, người khác hô trước là mất.",
+      "6": "Chữ Chờ trên đầu ai nghĩa là người đó chỉ còn thiếu một số. Chạm vào một người để xem tờ của họ.",
+      "7": "Có người kinh thì cả bàn dò lại từng số rồi mới chốt. Những người còn lại xếp hạng theo số còn thiếu, thiếu ít hơn thì xếp trên.",
+      "8": "Tuỳ chọn: hô chậm, vừa hay nhanh; kinh một hàng hay hai hàng; bật Nhắc số thì ô bị bỏ sót tự sáng lên, hợp với ông bà và em nhỏ.",
+      "9": "Nút hình loa để dê đọc số thành tiếng, có trên máy đã cài giọng tiếng Việt.",
+      "10": "Rời máy thì tờ dò nằm yên chờ bạn. Thoát hẳn khỏi phòng thì máy dò hộ tới hết ván."
+    },
+    "baucua": {
+      "1": "Mỗi người bắt đầu với 200 xu. Hết số lượt đã chọn, ai nhiều xu nhất thì thắng. Xu chỉ là điểm trong ván này, không mua bán, không đổi ra tiền.",
+      "2": "Mỗi lượt có ba viên xúc xắc úp dưới bát, mỗi mặt là một trong sáu hình: nai, bầu, gà, cá, cua, tôm. Đoán hình nào sẽ ra rồi đặt xu vào ô đó.",
+      "3": "Chọn mức xu ở hàng dưới rồi chạm vào ô để đặt, chạm thêm để tăng, đặt nhiều ô cũng được. Chạm vào số xu của mình trên ô để rút về. Máy tính và điện thoại bấm như nhau.",
+      "4": "Đặt xong thì bấm Xong. Cả bàn xong thì mở bát ngay, không thì chờ hết 20 giây. Quên đặt thì được đặt hộ 10 xu vào một ô bất kỳ.",
+      "5": "Hình bạn đặt ra một viên thì ăn bằng số xu đã đặt, ra hai viên ăn gấp đôi, cả ba viên ăn gấp ba. Không ra thì mất số xu ở ô đó.",
+      "6": "Hé bát, mỗi ván 2 lần: chỉ mình bạn thấy một trong ba viên, biết chắc một hình sẽ ra. Cả bàn thấy bạn đã hé, nên coi chừng có người đặt theo.",
+      "7": "Ngôi sao, mỗi ván 2 lần: lượt đó thắng bao nhiêu nhân đôi bấy nhiêu, thua thì vẫn chỉ mất như thường.",
+      "8": "Lượt chót tiền thắng nhân đôi, dùng thêm ngôi sao là nhân bốn, nên đang bét vẫn lật được.",
+      "9": "Hết sạch xu thì được lì xì 50 xu để chơi tiếp, không ai phải ngồi ngoài.",
+      "10": "Bỏ hai lượt liền thì máy đặt hộ, quay lại là chơi tiếp."
     }
   },
   "friends": {
@@ -570,7 +620,9 @@
     "sameGuard": "Không che một người hai đêm liền",
     "saidEnough": "Hôm nay bạn nói nhanh đủ rồi, nhắn trong khung chat nhé",
     "sameSilence": "Không bắt một người câm hai ngày liền",
-    "silenced": "Hôm nay bạn bị câm, không nói được"
+    "silenced": "Hôm nay bạn bị câm, không nói được",
+    "sheetTaken": "Tờ này có người lấy rồi, chọn tờ khác nhé",
+    "tooLate": "Có người hô Kinh trước rồi"
   },
   "roomErrors": {
     "maintenance": "Game sắp được cập nhật nên chưa bắt đầu ván mới được",
@@ -1399,5 +1451,91 @@
         "skill": "Cước Xoáy"
       }
     }
+  },
+  "loto": {
+    "caller": "Sân khấu hô lô tô",
+    "table": "Chiếu lô tô",
+    "you": "Bạn",
+    "pickTitle": "Chọn cho mình một tờ hên nào!",
+    "pickWatch": "Mọi người đang chọn tờ dò",
+    "pickLabel": "Lấy tờ số {sheet}",
+    "sheetTakenLabel": "Tờ số {sheet}, {name} đã lấy",
+    "intro": "Lô tô lô tô! Ai trúng thì kinh, ai trật thì cười!",
+    "introVoice": "Lô tô, lô tô! Cờ ra con mấy, con mấy gì ra!",
+    "noneYet": "Chưa có số nào",
+    "allCalled": "Đã gọi {count}",
+    "tableTitle": "Các số đã gọi",
+    "close": "Đóng",
+    "mySheet": "Tờ của bạn · số {sheet}",
+    "sheetOf": "Tờ của {name} · số {sheet}",
+    "cell": "Số {number}",
+    "cellMarked": "Số {number}, đã đặt hạt",
+    "near": "Chờ",
+    "full": "Đủ!",
+    "playerLabel": "{name}, còn thiếu {count} số. Xem tờ của họ",
+    "remaining": "{goal, plural, =1 {Còn {count} số nữa là đủ hàng} other {Còn {count} số nữa là đủ hai hàng}}",
+    "waitingFor": "Đang chờ",
+    "shoutNow": "Đủ hàng rồi, hô đi!",
+    "bingo": "Kinh!",
+    "shouted": "{name}: KINH!",
+    "watching": "Đang xem {name}",
+    "rowsOf": "Tờ của {name}",
+    "backToMine": "Về tờ của tôi",
+    "checking": "{name} hô Kinh! Cả bàn dò lại từng số nào",
+    "checked": "{name} kinh đúng rồi!",
+    "missed": "Đủ hàng mà hô không kịp: {names}",
+    "empty": "Hết sạch số trong lồng mà không ai hô Kinh!",
+    "voiceOn": "Bật đọc số",
+    "voiceOff": "Tắt đọc số",
+    "expand": "Mở to",
+    "shrink": "Thu nhỏ",
+    "winningNumbers": "Hàng trúng"
+  },
+  "baucua": {
+    "bowl": "Đĩa và bát",
+    "table": "Bàn bầu cua",
+    "you": "Bạn",
+    "symbols": {
+      "deer": "Nai",
+      "gourd": "Bầu",
+      "rooster": "Gà",
+      "fish": "Cá",
+      "crab": "Cua",
+      "shrimp": "Tôm"
+    },
+    "round": "Lượt {round}/{rounds}",
+    "lastRoundShort": "Lượt chót ×2",
+    "lastRound": "Lượt chót, thắng nhân đôi!",
+    "shaking": "Xóc xóc xóc!",
+    "placeBets": "Đặt đi, đặt đi!",
+    "waiting": "Chờ {count} người nữa đặt",
+    "opening": "Mở bát!",
+    "secret": "Có {symbol}!",
+    "won": "Bạn thắng {count} xu!",
+    "lost": "Bạn mất {count} xu",
+    "even": "Hoà vốn",
+    "champion": "{name} giàu nhất với {count} xu!",
+    "storm": "Bão {symbol}!",
+    "leader": "Đang giàu nhất",
+    "hasPeeked": "Đã hé bát",
+    "hasStar": "Đã dùng ngôi sao",
+    "isDone": "Đã đặt xong",
+    "gift": "lì xì {count}",
+    "cell": "Đặt vào ô {symbol}, bạn đang đặt {count} xu",
+    "takeBack": "Rút {count} xu khỏi ô {symbol}",
+    "peek": "Hé bát",
+    "star": "Ngôi sao",
+    "chips": "Mức xu mỗi lần đặt",
+    "chip": "{count} xu",
+    "allIn": "Tất tay",
+    "allInShort": "Hết",
+    "done": "Xong",
+    "ready": "Đã đặt",
+    "bonus": "thắng ×{count}",
+    "history": "Các lượt trước",
+    "voiceOn": "Bật đọc tiếng",
+    "voiceOff": "Tắt đọc tiếng",
+    "expand": "Mở to",
+    "shrink": "Thu nhỏ"
   }
 }

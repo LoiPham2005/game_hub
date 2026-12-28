@@ -13,7 +13,9 @@
     "artillery": "Cannon Duel",
     "colorcards": "Color Clash",
     "snake": "Snake Arena",
-    "brawl": "Brawl"
+    "brawl": "Brawl",
+    "loto": "Lô tô",
+    "baucua": "Bầu cua"
   },
   "taglines": {
     "caro": "Five in a row wins",
@@ -29,7 +31,9 @@
     "artillery": "Read the wind, set the angle, blast them away",
     "colorcards": "Stack, skip, and shout on your last card",
     "snake": "Eat to grow, cut rivals off and feast",
-    "brawl": "Punch, kick, block and unleash specials to knock them out"
+    "brawl": "Punch, kick, block and unleash specials to knock them out",
+    "loto": "Hear the rhyme, find the number, fill a row and shout Kinh!",
+    "baucua": "Deer, gourd, rooster, fish, crab, shrimp: shake, place, reveal!"
   },
   "home": {
     "title": "Play with friends, or against the computer",
@@ -155,6 +159,28 @@
       "temple": "Temple yard",
       "rooftop": "Rooftop",
       "bamboo": "Bamboo forest"
+    },
+    "speed": {
+      "label": "Calling speed",
+      "slow": "Slow",
+      "normal": "Normal",
+      "fast": "Fast"
+    },
+    "goal": {
+      "label": "Rows to win",
+      "1": "1 row",
+      "2": "2 rows, longer game"
+    },
+    "hint": {
+      "label": "Number reminders",
+      "on": "On",
+      "off": "Off, listen for yourself"
+    },
+    "rounds": {
+      "label": "Rounds",
+      "6": "6 rounds, quick",
+      "10": "10 rounds",
+      "15": "15 rounds, long"
     }
   },
   "rules": {
@@ -274,6 +300,30 @@
       "6": "Dragon throws fireballs from afar. Tiger is strong but slow and pounces. Monkey strikes with a long staff. Crane is fast and spins upward.",
       "7": "Computer: A D to walk, W to jump, S to crouch, J punch, K kick, L special, Space to block. With arrow keys use Z, X, C, V. Double-tap a direction to dash.",
       "8": "Phone: drag the stick with your left thumb to walk, jump and crouch; use the four buttons with your right. Push the stick twice quickly to dash."
+    },
+    "loto": {
+      "1": "Everyone holds a sheet with 9 rows of 5 numbers. The first player to fill a whole row and shout Kinh wins.",
+      "2": "Pick a sheet from the mat at the start; each sheet goes to one player only. If you have not picked after 20 seconds you get a random one.",
+      "3": "The goat says a rhyme first so the table can guess, then reveals the number. The rhyme hints at the number, so \"Just me and you\" is two.",
+      "4": "If your sheet has the number, tap that square to drop a bead on it, on computer and phone alike. Missed one? Mark it any time later, and press Called to see every number so far.",
+      "5": "When a row is full the Kinh! button lights up. Press it fast: a full row does not count until you shout, and someone else may beat you to it.",
+      "6": "The Close tag above a player means they need just one more number. Tap a player to look at their sheet.",
+      "7": "After a shout the whole table checks the row number by number. Everyone else is ranked by how few numbers they still needed.",
+      "8": "Options: slow, normal or fast calls; one row or two rows to win; and Number reminders, which light up squares you missed, handy for grandparents and kids.",
+      "9": "The megaphone button makes the goat read numbers aloud on devices that have an English voice.",
+      "10": "Step away and your sheet simply waits for you. Leave the room for good and a bot marks it for you until the game ends."
+    },
+    "baucua": {
+      "1": "Everyone starts with 200 coins. When the chosen number of rounds is over, whoever has the most coins wins. Coins are only points inside this game; they cannot be bought or cashed out.",
+      "2": "Each round three dice hide under a bowl. Every face is one of six pictures: deer, gourd, rooster, fish, crab or shrimp. Guess what will show and put coins on that square.",
+      "3": "Pick a coin size at the bottom, then tap a square to place it. Tap again to add more, and use as many squares as you like. Tap your own amount on a square to take it back. It works the same on computer and phone.",
+      "4": "Press Done when you are set. The bowl opens as soon as everyone is done, or after 20 seconds. If you forget, 10 coins go on a random square for you.",
+      "5": "If your picture shows once you win what you placed, twice wins double, three times wins triple. If it does not show, you lose the coins on that square.",
+      "6": "Peek, 2 per game: only you see one of the three dice, so you know one picture for certain. Everyone sees that you peeked, so watch out for copycats.",
+      "7": "Star, 2 per game: whatever you win that round is doubled. Losses stay the same.",
+      "8": "Wins count double in the last round, or four times with a star, so even last place can come back.",
+      "9": "Run out of coins and you receive 50 lucky coins to keep playing. Nobody sits out.",
+      "10": "Miss two rounds in a row and a bot plays for you. Come back any time to take over."
     }
   },
   "friends": {
@@ -570,7 +620,9 @@
     "sameGuard": "You cannot protect the same player twice in a row",
     "saidEnough": "No quick phrases left today, use the chat",
     "sameSilence": "You cannot silence the same player two days in a row",
-    "silenced": "You are silenced today and cannot speak"
+    "silenced": "You are silenced today and cannot speak",
+    "sheetTaken": "Someone already took that sheet, pick another",
+    "tooLate": "Someone shouted Kinh first"
   },
   "roomErrors": {
     "maintenance": "The games are about to be updated, so a new round can’t start",
@@ -1399,5 +1451,91 @@
         "skill": "Whirl Kick"
       }
     }
+  },
+  "loto": {
+    "caller": "Caller stage",
+    "table": "Lô tô mat",
+    "you": "You",
+    "pickTitle": "Pick yourself a lucky sheet!",
+    "pickWatch": "Everyone is picking a sheet",
+    "pickLabel": "Take sheet {sheet}",
+    "sheetTakenLabel": "Sheet {sheet}, taken by {name}",
+    "intro": "Lô tô, lô tô! Win and shout, miss and laugh!",
+    "introVoice": "Lo to, lo to! Which number will it be?",
+    "noneYet": "No numbers yet",
+    "allCalled": "Called {count}",
+    "tableTitle": "Numbers called",
+    "close": "Close",
+    "mySheet": "Your sheet · no. {sheet}",
+    "sheetOf": "{name}’s sheet · no. {sheet}",
+    "cell": "Number {number}",
+    "cellMarked": "Number {number}, marked",
+    "near": "Close",
+    "full": "Full!",
+    "playerLabel": "{name}, {count} numbers to go. View their sheet",
+    "remaining": "{goal, plural, =1 {{count} more to fill a row} other {{count} more to fill two rows}}",
+    "waitingFor": "Waiting for",
+    "shoutNow": "Row full, shout now!",
+    "bingo": "Kinh!",
+    "shouted": "{name}: KINH!",
+    "watching": "Watching {name}",
+    "rowsOf": "{name}’s sheet",
+    "backToMine": "Back to my sheet",
+    "checking": "{name} shouted Kinh! Let’s check every number",
+    "checked": "{name}: it’s a real Kinh!",
+    "missed": "Had a full row but shouted too late: {names}",
+    "empty": "The cage is empty and nobody shouted Kinh!",
+    "voiceOn": "Read numbers aloud",
+    "voiceOff": "Stop reading aloud",
+    "expand": "Expand",
+    "shrink": "Shrink",
+    "winningNumbers": "Winning row"
+  },
+  "baucua": {
+    "bowl": "Plate and bowl",
+    "table": "Bầu cua board",
+    "you": "You",
+    "symbols": {
+      "deer": "Deer",
+      "gourd": "Gourd",
+      "rooster": "Rooster",
+      "fish": "Fish",
+      "crab": "Crab",
+      "shrimp": "Shrimp"
+    },
+    "round": "Round {round}/{rounds}",
+    "lastRoundShort": "Last round ×2",
+    "lastRound": "Last round, double wins!",
+    "shaking": "Shake, shake, shake!",
+    "placeBets": "Place your coins!",
+    "waiting": "Waiting for {count} more",
+    "opening": "Lift the bowl!",
+    "secret": "You saw {symbol}!",
+    "won": "You won {count} coins!",
+    "lost": "You lost {count} coins",
+    "even": "You broke even",
+    "champion": "Richest: {name} with {count} coins!",
+    "storm": "Triple {symbol}!",
+    "leader": "Richest so far",
+    "hasPeeked": "Peeked",
+    "hasStar": "Used a star",
+    "isDone": "Done placing",
+    "gift": "gift {count}",
+    "cell": "Place on {symbol}, you have {count} coins there",
+    "takeBack": "Take {count} coins back from {symbol}",
+    "peek": "Peek",
+    "star": "Star",
+    "chips": "Coins per tap",
+    "chip": "{count} coins",
+    "allIn": "All in",
+    "allInShort": "All",
+    "done": "Done",
+    "ready": "Placed",
+    "bonus": "wins ×{count}",
+    "history": "Earlier rounds",
+    "voiceOn": "Read aloud",
+    "voiceOff": "Stop reading aloud",
+    "expand": "Expand",
+    "shrink": "Shrink"
   }
 }

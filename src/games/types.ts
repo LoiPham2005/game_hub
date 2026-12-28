@@ -29,7 +29,9 @@ export type MoveErrorCode =
   | "sameGuard"
   | "sameSilence"
   | "silenced"
-  | "saidEnough";
+  | "saidEnough"
+  | "sheetTaken"
+  | "tooLate";
 
 /** Một chặng mà nhiều người cùng làm việc (đêm, bỏ phiếu). */
 export type GamePhase = {
@@ -42,6 +44,8 @@ export type GamePhase = {
   pending: number[];
   /** Không làm gì cũng được, đừng coi là vắng mặt. */
   optional: boolean;
+  /** Nước gửi từ chặng trước, tới trễ một nhịp, vẫn được nhận (vẫn qua `applyMove`). */
+  isOpen?: boolean;
 };
 
 export type ChatChannel = "all" | "wolves" | "dead";

@@ -250,6 +250,40 @@ test("khách chơi cờ tỷ phú với máy: đổ xúc xắc, quyết định,
   await expect(page.locator(".tc-caption")).toContainText(/Tí/, { timeout: 15_000 });
 });
 
+test("khách chơi lô tô với máy: chọn tờ, nghe hô, đặt hạt lên số vừa gọi", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto("/games/loto");
+  await page.getByText("Nhanh", { exact: false }).first().click();
+  await page.getByRole("button", { name: "Chơi với máy" }).click();
+
+  await page.locator(".lt-pick:enabled").first().click({ timeout: 15_000 });
+  await expect(page.locator(".lt-history i").first()).toBeVisible({ timeout: 25_000 });
+  // Số vừa gọi có thể không nằm trong tờ của mình, nên chờ tới số có.
+  const hot = page.locator('.lt-sheet button[data-glow="true"]').first();
+  await hot.click({ timeout: 50_000 });
+  await expect(page.locator(".lt-sheet .lt-chip").first()).toBeVisible();
+});
+
+test("khách chơi bầu cua với máy: hé bát, đặt xu, mở bát, trả thưởng", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/games/baucua");
+  await page.getByRole("button", { name: "Chơi với máy" }).click();
+
+  await page.getByRole("button", { name: /^Hé bát/ }).click({ timeout: 15_000 });
+  await expect(page.locator(".bc-secret")).toBeVisible();
+  const hinted = page.locator(".bc-cell[data-hint]");
+  await hinted.getByRole("button", { name: /^Đặt vào ô/ }).click();
+  await hinted.getByRole("button", { name: /^Đặt vào ô/ }).click();
+  await expect(hinted.getByRole("button", { name: /^Rút 40 xu/ })).toBeVisible();
+  await page.getByRole("button", { name: "Xong", exact: true }).click();
+
+  // Đã thấy trước một viên nên chắc chắn thắng ít nhất bằng số đã đặt.
+  await expect(page.locator(".bc-call")).toHaveText(/^Bạn thắng (40|80|120) xu!$/, {
+    timeout: 30_000,
+  });
+  await expect(page.locator(".bc-player[data-me] .bc-purse")).toHaveText(/^(240|280|320)$/);
+});
+
 test("vòng quay may mắn: điền tên, quay ra người trúng, bỏ người đó khỏi vòng", async ({
   page,
 }) => {

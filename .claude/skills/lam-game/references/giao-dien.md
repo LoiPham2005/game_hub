@@ -38,6 +38,8 @@ export function ExampleBoard({
 - `board-style.tsx`: `useBoardStyle` nhớ kiểu bàn người chơi thích, `StylePicker` là hàng ô màu để đổi.
 - `duel.tsx`: khung cờ hai người có biên bản và xem lại từng nước. State giữ `moves` là dựng lại được cả ván.
 - `colorcards/flight.tsx`: `flyIn` cho lá bài bay từ chỗ người đánh tới chỗ mới.
+- `use-full-stage.ts`: bàn mở kín màn hình, điện thoại tự mở khi vào ván. `use-reached.ts`: chặng đã chạy qua mốc X ms chưa.
+- `voice.ts`: đọc thành tiếng bằng giọng có sẵn của trình duyệt. `festive.ts`: canvas cánh hoa rơi, xác pháo, pháo giấy.
 - `win-confetti.tsx` (thư mục trên): pháo giấy khi thắng, thêm id vào `CONFETTI_GAMES` trong `game-room.tsx`.
 
 ## Chọn cách vẽ

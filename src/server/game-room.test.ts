@@ -6,6 +6,9 @@ import type { TienLenView } from "@/games/tienlen/game";
 import type { BomberView } from "@/games/bomber/game";
 import type { ArtilleryView } from "@/games/artillery/game";
 import type { ColorView } from "@/games/colorcards/game";
+import type { BauCuaView } from "@/games/baucua/game";
+import type { LotoView } from "@/games/loto/game";
+import type { LotoState } from "@/games/loto/logic";
 import type { BrawlView } from "@/games/brawl/game";
 import type { SnakeView } from "@/games/snake/game";
 import type { RacingView } from "@/games/racing/game";
@@ -487,6 +490,53 @@ describe("game room", () => {
     expect(seen.drawn).toBeNull();
     expect(seen.hand).toEqual(theirs.hand);
   });
+
+  it("hides the bầu cua dice under the bowl, and shows a peeked die to its owner only", async () => {
+    const { host, guest } = await startGame("baucua");
+    const viewOf = (player: Player) => player.snapshot.game!.view as BauCuaView;
+    await host.until((s) => (s.game!.view as BauCuaView).stage === "bet", 6_000);
+    host.move({ type: "peek" });
+    await guest.until((s) => (s.game!.view as BauCuaView).peeked[0] !== null);
+    await host.until((s) => (s.game!.view as BauCuaView).secret !== null);
+    const { secret } = viewOf(host);
+    expect(viewOf(host).dice).toBeNull();
+    expect(viewOf(guest)).toMatchObject({ dice: null, secret: null });
+
+    const bets = [0, 0, 0, 0, 0, 0].with(secret!, 50);
+    host.move({ type: "bet", bets, done: true });
+    // Nước mang ply cũ vẫn được nhận, vì cả bàn đặt cùng lúc.
+    guest.room.send("move", { ply: 0, move: { type: "bet", bets, done: true } });
+    const opened = await guest.until((s) => (s.game!.view as BauCuaView).dice !== null, 8_000);
+    const view = opened.game!.view as BauCuaView;
+    expect(view.dice).toContain(secret);
+    expect(view.gains[0]).toBeGreaterThanOrEqual(50);
+    expect(view.gains[1]).toBe(view.gains[0]);
+  }, 25_000);
+
+  it("never sends the loto bag, and still takes a mark for a number called earlier", async () => {
+    const { createState } = GAME_REGISTRY.loto;
+    // Ba số đầu đều nằm trong tờ số 0, để khỏi phải chờ may.
+    const rig = vi.spyOn(GAME_REGISTRY.loto, "createState").mockImplementation((input) => {
+      const state = createState(input) as LotoState;
+      const first = state.sheets[0]!.filter(Boolean).slice(0, 3);
+      return { ...state, bag: [...first, ...state.bag.filter((n) => !first.includes(n))] };
+    });
+    const { host, guest } = await startGame("loto");
+    rig.mockRestore();
+    expect(JSON.stringify([host.snapshot, guest.snapshot])).not.toContain('"bag"');
+    host.move({ type: "pick", sheet: 0 });
+    await guest.until((s) => (s.game!.view as LotoView).picks[0] === 0);
+    guest.move({ type: "pick", sheet: 0 });
+    await vi.waitFor(() => expect(guest.errors).toContain("sheetTaken"));
+    guest.move({ type: "pick", sheet: 1 });
+
+    const called = await host.until((s) => (s.game!.view as LotoView).called.length > 0, 15_000);
+    const [number] = (called.game!.view as LotoView).called;
+    guest.room.send("move", { ply: 0, move: { type: "claim" } });
+    await vi.waitFor(() => expect(guest.errors).toContain("invalidMove"));
+    host.room.send("move", { ply: 0, move: { type: "mark", number } });
+    await guest.until((s) => (s.game!.view as LotoView).marks[0]!.includes(number!));
+  }, 30_000);
 
   it("keeps the tycoon deck secret, and stops once every human is out", async () => {
     const { host, guest } = await startGame("tycoon");

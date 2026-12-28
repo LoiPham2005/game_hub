@@ -35,6 +35,8 @@ const WIDE_BOARDS: ReadonlySet<string> = new Set<GameId>([
   "caro",
   "billiards",
   "ludo",
+  "loto",
+  "baucua",
 ]);
 /** Các game khác tự có màn ăn mừng trên bàn. */
 const CONFETTI_GAMES: ReadonlySet<string> = new Set<GameId>([
@@ -56,6 +58,8 @@ const MOVE_ERRORS: ReadonlySet<string> = new Set<MoveErrorCode>([
   "sameSilence",
   "silenced",
   "saidEnough",
+  "sheetTaken",
+  "tooLate",
 ]);
 
 export function GameRoom({ roomId }: { roomId: string }) {

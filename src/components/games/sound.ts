@@ -46,7 +46,13 @@ type Effect =
   | "dice"
   | "slap"
   | "gallop"
-  | "neigh";
+  | "neigh"
+  | "drum"
+  | "gong"
+  | "rattle"
+  | "drop"
+  | "firecracker"
+  | "shaking";
 type Sound = Note | Effect;
 
 /** [tần số Hz, bắt đầu s, dài s] — tổng hợp bằng WebAudio, không cần tệp âm thanh. */
@@ -123,7 +129,78 @@ function knock(start: number, loudness: number, frequency = 240): Layer[] {
   ];
 }
 
+/** Một tiếng trống cái. */
+function drumbeat(start: number, loudness: number): Layer[] {
+  return [
+    {
+      source: "sine",
+      pitch: [
+        [start, 150],
+        [start + 0.18, 62],
+      ],
+      loudness: [
+        [start, loudness],
+        [start + 0.34, 0],
+      ],
+    },
+    {
+      source: "noise",
+      pitch: [[start, 900]],
+      loudness: [
+        [start, loudness * 0.5],
+        [start + 0.05, 0],
+      ],
+    },
+  ];
+}
+
 const EFFECTS: Record<Effect, Layer[]> = {
+  drum: [0, 0.36, 0.72, 0.9, 1.08, 1.44].flatMap((start, index) =>
+    drumbeat(start, index === 5 ? 0.75 : 0.5),
+  ),
+  gong: [92, 138, 207, 331].map((frequency, index) => ({
+    source: "sine" as const,
+    pitch: [
+      [0, frequency * 1.03],
+      [0.4, frequency],
+    ],
+    loudness: [
+      [0, 0.3 / (index + 1)],
+      [0.3, 0.2 / (index + 1)],
+      [2.2 - index * 0.35, 0],
+    ],
+  })),
+  // Bóng gỗ lộc cộc trong lồng.
+  rattle: Array.from({ length: 14 }, (_, index) => index).flatMap((index) =>
+    knock(
+      index * 0.085 + (index % 3) * 0.018,
+      0.1 + (index % 4) * 0.035,
+      420 + ((index * 97) % 260),
+    ),
+  ),
+  drop: [...knock(0, 0.45, 480), ...knock(0.13, 0.28, 520), ...knock(0.21, 0.15, 560)],
+  // Ba viên lắc trong bát sứ.
+  shaking: Array.from({ length: 26 }, (_, index) => index).flatMap((index) =>
+    knock(
+      index * 0.095 + (index % 2) * 0.02,
+      0.16 + (index % 3) * 0.06,
+      760 + ((index * 131) % 420),
+    ),
+  ),
+  firecracker: Array.from({ length: 22 }, (_, index) => {
+    const start = index * 0.075 + ((index * 7) % 5) * 0.012;
+    return {
+      source: "noise" as const,
+      pitch: [
+        [start, 5200],
+        [start + 0.07, 700],
+      ] as [number, number][],
+      loudness: [
+        [start, 0.2 + ((index * 5) % 7) * 0.04],
+        [start + 0.075, 0],
+      ] as [number, number][],
+    };
+  }),
   howl: [
     {
       source: "triangle",

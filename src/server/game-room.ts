@@ -438,7 +438,8 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> implements Draina
       z.object({ ply: z.number().int(), move: z.unknown() }),
       (seat, { ply, move }, client) => {
         if (seat === null || this.status !== "playing") return;
-        if (ply !== this.ply) return this.fail(client, "staleMove");
+        const isOpen = this.game.phase?.(this.gameState).isOpen ?? false;
+        if (ply !== this.ply && !isOpen) return this.fail(client, "staleMove");
         const player = this.seats[seat]!;
         const error = this.play(seat, move);
         if (error) return this.fail(client, error);

@@ -1,4 +1,5 @@
 import { artillery } from "./artillery/game";
+import { baucua } from "./baucua/game";
 import { billiards } from "./billiards/game";
 import { bomber } from "./bomber/game";
 import { brawl } from "./brawl/game";
@@ -6,6 +7,7 @@ import { caro } from "./caro/game";
 import type { GameId } from "./catalog";
 import { chess } from "./chess/game";
 import { colorcards } from "./colorcards/game";
+import { loto } from "./loto/game";
 import { ludo } from "./ludo/game";
 import { racing } from "./racing/game";
 import { snake } from "./snake/game";
@@ -38,4 +40,6 @@ export const GAME_REGISTRY: Record<GameId, AnyGame> = {
   colorcards: erase(colorcards),
   snake: erase(snake),
   brawl: erase(brawl),
+  loto: erase(loto),
+  baucua: erase(baucua),
 };

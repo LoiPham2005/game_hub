@@ -1,3 +1,4 @@
+import { SymbolArt } from "./boards/baucua/symbol-art";
 import type { CSSProperties, ReactNode } from "react";
 import type { GameId } from "@/games/catalog";
 import { cn } from "@/lib/cn";
@@ -31,6 +32,8 @@ export const GAME_LOOKS: Record<GameId, GameLook> = {
   colorcards: { color: "#5a3fc0", edge: "#38238a", ink: "#ffffff", Art: ColorCardsArt },
   snake: { color: "#6cbf3c", edge: "#3f7d22", ink: "#12240a", Art: SnakeArt },
   brawl: { color: "#d8342f", edge: "#8f1a1d", ink: "#ffffff", Art: BrawlArt },
+  loto: { color: "#e2571f", edge: "#9a2f0c", ink: "#ffffff", Art: LotoArt },
+  baucua: { color: "#0f7a6b", edge: "#07493f", ink: "#ffffff", Art: BauCuaArt },
 };
 
 export function gameStyle(gameId: GameId): CSSProperties {
@@ -842,6 +845,127 @@ function BrawlArt() {
         strokeWidth="4"
         strokeLinecap="round"
       />
+    </>
+  );
+}
+
+function LotoArt() {
+  const cell = 34;
+  const filled = ["01101", "10110", "11011"];
+  const beads = [2, 5, 9, 13, 14];
+  return (
+    <>
+      <path d="M0 0H400V300H0Z" fill="#f7a72b" />
+      {Array.from({ length: 12 }, (_, index) => (
+        <path
+          key={index}
+          d="M200 130 640 80V180Z"
+          fill="#f07d1c"
+          transform={`rotate(${index * 30} 200 130)`}
+        />
+      ))}
+      <path d="M0 0H62C70 90 44 190 0 250ZM400 0H338C330 90 356 190 400 250Z" fill="#b3191a" />
+      <path d="M22 0H36C42 90 26 170 10 236ZM378 0H364C358 90 374 170 390 236Z" fill="#dc3a2c" />
+      <g fill="none" stroke="#7a3f0c" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M112 100V150Q116 196 158 208H242Q284 196 288 150V100" />
+      </g>
+      <circle cx="200" cy="100" r="84" fill="#7d2308" opacity="0.4" />
+      {(
+        [
+          [158, 122, "#2f7fd0"],
+          [196, 140, "#e8443a"],
+          [238, 124, "#58a83c"],
+          [176, 90, "#ffd23c"],
+          [222, 84, "#b14fc0"],
+          [146, 80, "#1f9d8c"],
+          [254, 86, "#e0578f"],
+          [202, 50, "#f0f0f0"],
+        ] as const
+      ).map(([x, y, color]) => (
+        <g key={x}>
+          <circle cx={x} cy={y} r="21" fill={color} stroke="#3a1206" strokeWidth="3" />
+          <circle cx={x} cy={y} r="11" fill="#fffaf0" />
+        </g>
+      ))}
+      <g fill="none" stroke="#ffe08a" strokeWidth="4">
+        <circle cx="200" cy="100" r="84" strokeWidth="7" />
+        <ellipse cx="200" cy="100" rx="54" ry="84" />
+        <ellipse cx="200" cy="100" rx="18" ry="84" />
+        <path d="M118 80H282M118 122H282" />
+      </g>
+      <g transform="rotate(-5 200 240)">
+        <path d="M106 178H294V302H106Z" fill="#fffdf5" stroke="#8a1c18" strokeWidth="6" />
+        {filled.flatMap((row, y) =>
+          [...row].map((mark, x) => {
+            const index = y * 5 + x;
+            const [left, top] = [115 + x * cell, 187 + y * cell];
+            return (
+              <g key={index}>
+                <path
+                  d={`M${left} ${top}h${cell}v${cell}h-${cell}z`}
+                  fill={mark === "1" ? "#fffdf5" : "#d8433a"}
+                  stroke="#d8433a"
+                  strokeWidth="2"
+                />
+                {mark === "1" && beads.includes(index) && (
+                  <circle cx={left + 17} cy={top + 17} r="12" fill="#1d57b8" />
+                )}
+                {mark === "1" && !beads.includes(index) && (
+                  <path
+                    d={`M${left + 12} ${top + 11}h10l-6 14`}
+                    fill="none"
+                    stroke="#3a1206"
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                )}
+              </g>
+            );
+          }),
+        )}
+      </g>
+    </>
+  );
+}
+
+function BauCuaArt() {
+  return (
+    <>
+      <path d="M0 0H400V300H0Z" fill="#0f7a6b" />
+      <circle cx="200" cy="150" r="190" fill="#1ba08a" opacity="0.55" />
+      <g transform="rotate(-6 200 150)">
+        <path d="M58 26H342V276H58Z" fill="#7a1210" />
+        <path d="M64 32H336V270H64Z" fill="#c4281f" />
+        <path d="M70 38H330V264H70Z" fill="none" stroke="#ffd257" strokeWidth="3" />
+        {[3, 4, 5, 0].map((cell, index) => {
+          const x = 80 + (index % 2) * 124;
+          const y = 48 + Math.floor(index / 2) * 106;
+          return (
+            <g key={cell}>
+              <path
+                d={`M${x} ${y}h116v100h-116z`}
+                fill="#f9edcf"
+                stroke="#7a1210"
+                strokeWidth="3"
+              />
+              <svg x={x + 13} y={y + 6} width="90" height="88">
+                <SymbolArt cell={cell} />
+              </svg>
+            </g>
+          );
+        })}
+      </g>
+      <g transform="translate(334 254) scale(0.8)">
+        <circle r="46" fill="#e9a91c" stroke="#8a5208" strokeWidth="6" />
+        <circle r="33" fill="#ffd257" stroke="#b87a10" strokeWidth="3" />
+        <path d="M-12-12h24v24h-24z" fill="#7a3a0a" />
+      </g>
+      <g transform="translate(66 60)">
+        <circle r="34" fill="#e9a91c" stroke="#8a5208" strokeWidth="5" />
+        <circle r="24" fill="#ffd257" stroke="#b87a10" strokeWidth="3" />
+        <path d="M-9-9h18v18h-18z" fill="#7a3a0a" />
+      </g>
     </>
   );
 }

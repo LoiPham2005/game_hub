@@ -73,6 +73,8 @@ Khai báo `phase` và `endPhase`, `currentSeat: () => null`. Mẫu: `werewolf/ga
 - `applyMove` chỉ ghi nhận việc của một người. Chuyển chặng là việc của `endPhase`, phòng gọi khi hết giờ hoặc mọi
   người xong và đã qua `minMs`.
 - Đừng để lộ ai đã hành động nếu điều đó tiết lộ vai. `minMs` cũng là để chặng không kết thúc sớm làm lộ thông tin.
+- `isOpen: true` khi nhiều người cùng đi một lúc và nước gửi trễ vẫn có nghĩa: phòng nhận cả nước mang `ply` cũ, nên
+  `applyMove` phải tự từ chối nước không còn hợp lệ. Mẫu: `loto/game.ts`, `baucua/game.ts`.
 - `chatRule(state, seat)` quyết định ai nghe được ai; trả `null` là phải im.
 
 ## Game chạy liên tục

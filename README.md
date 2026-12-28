@@ -2,7 +2,7 @@
 
 Web chơi game nhiều người: **caro**, **cờ vua**, **cờ tướng**, **bida 8 bi** (2 người), **cờ cá ngựa**,
 **tiến lên miền Nam**, **đặt bom**, **cờ tỷ phú**, **bắn tọa độ** (2–4 người),
-**đua xe**, **bài màu** (2–6 người), **rắn săn mồi** (2–8 người), **đối kháng** (2 người) và **ma sói** (5–12 người).
+**đua xe**, **bài màu** (2–6 người), **rắn săn mồi**, **bầu cua** (2–8 người), **lô tô** (2–12 người), **đối kháng** (2 người) và **ma sói** (5–12 người).
 Chơi với người, với máy ba mức, hoặc trộn cả hai trong một phòng. Khách vào chơi không cần tài
 khoản; ván giữa các tài khoản đã đăng nhập thì tính điểm xếp hạng.
 
@@ -172,6 +172,15 @@ thúc theo đồng hồ, 45 giây cuối sân co lại.
 bằng thì sửa ở đó. `brawl/fighter.ts` tính một nhịp của một võ sĩ, server và `boards/brawl/predictor.ts` chạy chung; va
 chạm, đỡ, cầu lửa chỉ tính ở server (`logic.ts`). Võ sĩ là khung xương vẽ bằng canvas: `poses.ts` giữ dáng từng đòn theo
 góc khớp, `body.ts` và `heads.ts` vẽ thân với đầu, nên thêm võ sĩ là thêm một đầu, một bộ màu và hai dáng tuyệt chiêu.
+
+Lô tô: game theo chặng, mỗi số được gọi là một chặng. `phase().isOpen` cho phép đặt hạt cho số đã gọi dù số mới vừa ra
+(nước mang `ply` cũ vẫn nhận). Thứ tự số trong lồng (`bag`) không bao giờ rời server; tờ dò thì để ngửa. Chín mươi câu hô vè
+nằm ở `loto/calls.ts` cạnh bàn chơi, trình duyệt tự đọc bằng giọng có sẵn trong máy (`boards/voice.ts`), máy không có giọng
+đúng ngôn ngữ thì ẩn nút đọc.
+
+Bầu cua: xu chỉ là điểm trong một ván, không lưu, không mua bán, không đổi ra tiền; giữ nguyên như vậy khi sửa. Xúc xắc đã
+gieo từ lúc xóc nên `viewBauCua` phải giấu tới khi mở bát, trừ viên đã hé chỉ gửi cho người hé. Mốc thời gian mở bát ở
+`OPEN_TIMING`, server và bàn chơi dùng chung. Sáu con vẽ ở `boards/baucua/symbol-art.tsx`, dùng cho cả bàn, xúc xắc và ảnh bìa.
 
 **Vòng quay may mắn** (`/wheel`, `src/components/wheel/`) không phải game trong `GAME_CATALOG`: không phòng, không server.
 Danh sách lưu ở `localStorage`, link chia sẻ để danh sách sau dấu `#` nên không bao giờ gửi lên máy chủ.

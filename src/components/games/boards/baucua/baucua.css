@@ -1,0 +1,935 @@
+/* Bầu cua: chiếu bầu cua giấy điệp đặt trên bàn gỗ sơn xanh, đĩa bát men lam. */
+
+.bc-game {
+  display: grid;
+  justify-items: center;
+}
+.bc-stage {
+  --gold: #ffd257;
+  --ink: #33180c;
+  position: relative;
+  display: grid;
+  grid-template:
+    "scene table" minmax(0, 1fr) "players table" auto "players controls" auto / minmax(0, 0.72fr)
+    minmax(0, 1fr);
+  gap: 0.6rem;
+  overflow: clip;
+  width: min(100%, max(22rem, calc((100dvh - 10rem) * 16 / 10.6)));
+  aspect-ratio: 16 / 10.6;
+  padding: 0.7rem;
+  border-radius: var(--radius-lg);
+  background: radial-gradient(ellipse 70% 70% at 28% 34%, #1d9a83, #0c6a5e 55%, #084a45);
+  color: #fffaf0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.bc-stage[data-last] {
+  background: radial-gradient(ellipse 70% 70% at 28% 34%, #d8562c, #a3231f 55%, #701518);
+}
+@media (max-width: 640px) {
+  .bc-stage {
+    grid-template: "players" auto "scene" minmax(0, 1fr) "table" auto "controls" auto / minmax(
+        0,
+        1fr
+      );
+    height: max(38rem, calc(100dvh - 8rem));
+    aspect-ratio: auto;
+    padding: 0.5rem;
+    gap: 0.45rem;
+  }
+}
+/* Mở to kín màn hình: nằm trên thanh đầu trang, dưới thông báo. */
+.bc-full .bc-stage {
+  position: fixed;
+  z-index: 45;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+.bc-stage button {
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.bc-stage button:disabled {
+  cursor: default;
+}
+.bc-stage button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.bc-festive {
+  position: absolute;
+  z-index: 7;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.bc-coin {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+}
+
+/* --- Đĩa và bát ----------------------------------------------------------------------- */
+
+.bc-scene {
+  position: relative;
+  grid-area: scene;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  container: bc-scene / size;
+}
+.bc-branch {
+  position: absolute;
+  top: -1.2rem;
+  right: -1rem;
+  width: min(46%, 11rem);
+  opacity: 0.95;
+}
+.bc-round {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 50%;
+  padding: 0.2rem 0.9rem;
+  border-radius: 99px;
+  background: rgb(0 0 0 / 0.32);
+  font-family: var(--font-heading), var(--font-sans);
+  font-weight: 800;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.bc-stage[data-last] .bc-round {
+  background: var(--gold);
+  color: var(--ink);
+}
+.bc-dish {
+  --w: min(92cqw, calc((100cqh - 4.6rem) * 1.24), 25rem);
+  position: relative;
+  width: var(--w);
+  aspect-ratio: 300 / 236;
+  margin-top: 1rem;
+}
+.bc-plate {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.bc-lid {
+  position: absolute;
+  top: -9%;
+  left: 15%;
+  width: 70%;
+  transition:
+    transform 0.75s cubic-bezier(0.4, 0, 0.3, 1),
+    opacity 0.4s 0.35s;
+}
+.bc-lid svg {
+  display: block;
+  width: 100%;
+  filter: drop-shadow(0 5px 5px rgb(0 30 26 / 0.35));
+}
+.bc-lid[data-open] {
+  opacity: 0;
+  transform: translate(46%, -78%) rotate(38deg);
+}
+.bc-lid[data-peek] {
+  transform-origin: 90% 85%;
+  animation: bc-peek 0.9s ease-in-out;
+}
+@keyframes bc-peek {
+  35%,
+  60% {
+    transform: rotate(13deg);
+  }
+}
+.bc-dish[data-shaking] {
+  animation: bc-shake 0.17s linear infinite;
+}
+.bc-dish[data-shaking] .bc-lid {
+  animation: bc-rattle 0.13s linear infinite;
+}
+@keyframes bc-shake {
+  0%,
+  100% {
+    transform: translate(-5%, 1%) rotate(-3deg);
+  }
+  25% {
+    transform: translate(1%, -5%) rotate(1deg);
+  }
+  50% {
+    transform: translate(5%, 0) rotate(3deg);
+  }
+  75% {
+    transform: translate(-1%, -4%) rotate(-1deg);
+  }
+}
+@keyframes bc-rattle {
+  50% {
+    transform: translateY(-3%) rotate(2.5deg);
+  }
+}
+.bc-die {
+  --s: calc(var(--w) * 0.17);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--s);
+  height: var(--s);
+  margin: calc(var(--s) * -0.62) 0 0 calc(var(--s) * -0.5);
+  perspective: calc(var(--w) * 3);
+  transform: translate(calc(var(--w) * var(--x) / 100), calc(var(--w) * var(--y) / 100));
+}
+.bc-cube {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform: rotateX(-56deg) rotateY(var(--turn));
+  transform-style: preserve-3d;
+}
+.bc-cube span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: calc(var(--s) * 0.03) solid #e2cfa4;
+  border-radius: 14%;
+  background: #fffaf0;
+}
+.bc-cube svg {
+  width: 86%;
+  height: 86%;
+}
+.bc-cube .bc-face-top {
+  transform: rotateX(90deg) translateZ(calc(var(--s) * 0.49));
+}
+.bc-cube .bc-face-front {
+  background: #ecdcb8;
+  transform: translateZ(calc(var(--s) * 0.49));
+}
+.bc-cube .bc-face-left {
+  background: #dcc898;
+  transform: rotateY(-90deg) translateZ(calc(var(--s) * 0.49));
+}
+.bc-cube .bc-face-right {
+  background: #dcc898;
+  transform: rotateY(90deg) translateZ(calc(var(--s) * 0.49));
+}
+.bc-die[data-lit] {
+  z-index: 1;
+  animation: bc-die-pop 0.6s cubic-bezier(0.3, 0, 0.4, 1);
+}
+.bc-die[data-lit] .bc-face-top {
+  border-color: #e0241c;
+  background: #ffe88f;
+}
+@keyframes bc-die-pop {
+  40% {
+    margin-top: calc(var(--s) * -1.15);
+    scale: 1.35;
+  }
+}
+.bc-secret {
+  position: absolute;
+  z-index: 3;
+  right: -2%;
+  bottom: -4%;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.7rem 0.25rem 0.3rem;
+  border: 2px solid #7a3fc0;
+  border-radius: 99px;
+  background: #fffaf0;
+  box-shadow: 0 5px 12px rgb(0 20 18 / 0.4);
+  color: #4b1f86;
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+  animation: bc-pop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.bc-secret svg {
+  width: 2.2rem;
+  height: 2.2rem;
+}
+@keyframes bc-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+.bc-call {
+  z-index: 3;
+  min-height: 1.6em;
+  margin-top: 0.5rem;
+  font-family: var(--font-heading), var(--font-sans);
+  font-size: clamp(1.1rem, 6.4cqw, 1.5rem);
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+  text-shadow: 0 2px 0 rgb(0 0 0 / 0.35);
+  text-wrap: balance;
+  animation: bc-rise 0.3s ease-out both;
+}
+@keyframes bc-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.4em);
+  }
+}
+.bc-timer {
+  width: min(80%, 18rem);
+  height: 5px;
+  flex: none;
+  margin-top: 0.35rem;
+  border-radius: 9px;
+  background: var(--gold);
+  transform-origin: 0 50%;
+  animation: bc-drain linear both;
+}
+.bc-timer:not([data-on]) {
+  visibility: hidden;
+}
+@keyframes bc-drain {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* --- Người chơi ------------------------------------------------------------------------ */
+
+.bc-players {
+  z-index: 3;
+  grid-area: players;
+  align-self: end;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem;
+  list-style: none;
+}
+.bc-player {
+  position: relative;
+  display: grid;
+  grid-template: "face name" auto "face purse" auto / auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0.45rem;
+  padding: 0.25rem 0.5rem 0.25rem 0.3rem;
+  border-radius: 0.7rem;
+  background: rgb(0 0 0 / 0.26);
+  line-height: 1.15;
+}
+.bc-player[data-me] {
+  background: rgb(255 255 255 / 0.2);
+}
+.bc-player[data-away] {
+  opacity: 0.55;
+}
+.bc-face {
+  position: relative;
+  grid-area: face;
+}
+.bc-face > svg:first-child {
+  display: block;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 2.5px solid var(--seat);
+}
+.bc-crown {
+  position: absolute;
+  top: -0.55rem;
+  left: 50%;
+  width: 1.2rem;
+  height: 1.2rem;
+  color: #8a5208;
+  fill: var(--gold);
+  transform: translateX(-50%) rotate(-8deg);
+}
+.bc-name {
+  grid-area: name;
+  overflow: hidden;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bc-purse {
+  grid-area: purse;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--gold);
+  font-size: 0.95rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.bc-signs {
+  position: absolute;
+  right: 0.4rem;
+  bottom: 0.3rem;
+  display: flex;
+  gap: 0.15rem;
+}
+.bc-signs svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+.bc-signs .lucide-star {
+  color: var(--gold);
+  fill: var(--gold);
+}
+.bc-signs .lucide-check {
+  color: #8df0b0;
+  stroke-width: 4;
+}
+.bc-gain {
+  position: absolute;
+  z-index: 2;
+  top: -0.3rem;
+  right: 0.2rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 99px;
+  background: #4a5661;
+  color: #fff;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+  animation: bc-gain 0.5s cubic-bezier(0.2, 1.7, 0.4, 1) both;
+}
+.bc-gain[data-good] {
+  background: var(--gold);
+  color: #7a1210;
+  font-size: 1.1rem;
+}
+.bc-gain i {
+  margin-left: 0.3rem;
+  color: #ffb4a8;
+  font-size: 0.8em;
+  font-style: normal;
+}
+@keyframes bc-gain {
+  from {
+    opacity: 0;
+    transform: translateY(1.2rem) scale(0.5);
+  }
+}
+
+/* --- Bàn sáu ô ------------------------------------------------------------------------- */
+
+.bc-table {
+  z-index: 1;
+  grid-area: table;
+  display: grid;
+  grid-template: repeat(2, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  min-height: 0;
+  padding: 0.55rem;
+  border: 3px solid #7a1210;
+  border-radius: 0.6rem;
+  background:
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.09) 0 2px, transparent 2px 9px), #c4281f;
+  box-shadow:
+    inset 0 0 0 3px #c4281f,
+    inset 0 0 0 5px var(--gold),
+    0 10px 22px rgb(0 25 22 / 0.45);
+}
+.bc-cell {
+  position: relative;
+  min-height: 0;
+  border-radius: 0.35rem;
+  /* Giấy điệp: nền ngà lấm tấm vỏ sò. */
+  background:
+    radial-gradient(circle at 20% 30%, rgb(255 255 255 / 0.9) 0 1px, transparent 2px) 0 0 / 17px
+      19px,
+    radial-gradient(circle at 70% 60%, rgb(190 150 80 / 0.32) 0 1px, transparent 2px) 0 0 / 23px
+      21px,
+    #f9edcf;
+  box-shadow: inset 0 0 0 2px #7a1210;
+  color: var(--ink);
+  transition: background-color 0.25s;
+}
+.bc-cell > button:first-child {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0.3rem 0.3rem 1.6rem;
+  border-radius: inherit;
+  container-type: size;
+}
+.bc-cell > button:first-child > svg {
+  width: min(88cqw, calc(100cqh - 3.2rem));
+  height: min(88cqw, calc(100cqh - 3.2rem));
+  transition: transform 0.16s;
+}
+.bc-label {
+  font-family: var(--font-heading), var(--font-sans);
+  font-size: 1.1rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+@media (hover: hover) {
+  .bc-cell > button:first-child:not(:disabled):hover > svg {
+    transform: scale(1.07) rotate(-2deg);
+  }
+}
+.bc-cell > button:first-child:not(:disabled):active > svg {
+  transform: scale(0.93);
+}
+.bc-cell[data-hint] {
+  box-shadow:
+    inset 0 0 0 2px #7a1210,
+    inset 0 0 0 6px #a673e6;
+}
+.bc-cell[data-hits] {
+  z-index: 2;
+  background-color: #ffe27a;
+  box-shadow:
+    inset 0 0 0 4px #e0241c,
+    0 0 22px 4px #ffd257;
+}
+.bc-cell[data-hits] > button:first-child > svg {
+  animation: bc-cheer 0.45s ease-in-out infinite alternate;
+}
+@keyframes bc-cheer {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg) scale(1.08);
+  }
+}
+.bc-cell[data-lost] {
+  filter: brightness(0.62) saturate(0.7);
+}
+.bc-cell[data-lost] .bc-chip,
+.bc-cell[data-lost] .bc-mine {
+  opacity: 0;
+  transform: translateY(-1.6rem) scale(0.5);
+  transition: 0.6s 0.9s;
+}
+.bc-times {
+  position: absolute;
+  z-index: 2;
+  top: -0.35rem;
+  right: -0.25rem;
+  padding: 0 0.5rem;
+  border: 2px solid #fff;
+  border-radius: 99px;
+  background: #e0241c;
+  color: #fff;
+  font-family: var(--font-heading), var(--font-sans);
+  font-size: 1.35rem;
+  animation: bc-pop 0.35s cubic-bezier(0.2, 1.9, 0.4, 1) both;
+}
+.bc-bets {
+  position: absolute;
+  top: 0.35rem;
+  left: 0.35rem;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  gap: 0.15rem;
+  max-height: calc(100% - 2.4rem);
+  pointer-events: none;
+}
+.bc-chip {
+  min-width: 1.75rem;
+  padding: 0.05rem 0.35rem;
+  border: 2px solid #fff;
+  border-radius: 99px;
+  background: var(--seat);
+  box-shadow: 0 2px 3px rgb(60 25 0 / 0.45);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  text-align: center;
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.5);
+  animation: bc-pop 0.3s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.bc-stage .bc-mine {
+  position: absolute;
+  right: 0.3rem;
+  bottom: 0.3rem;
+  left: 0.3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-height: 1.75rem;
+  border: 2px solid #fff;
+  border-radius: 99px;
+  background: var(--seat);
+  box-shadow: 0 2px 5px rgb(60 25 0 / 0.5);
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  animation: bc-pop 0.25s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.bc-mine svg:last-child:not(.bc-coin) {
+  position: absolute;
+  right: 0.35rem;
+  width: 1rem;
+  height: 1rem;
+}
+
+/* --- Tiền và phép ----------------------------------------------------------------------- */
+
+.bc-controls {
+  z-index: 3;
+  grid-area: controls;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: 0.45rem;
+  min-height: 6.2rem;
+}
+.bc-controls[data-idle] {
+  min-height: 2rem;
+}
+.bc-powers,
+.bc-chips {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.bc-stage .bc-powers > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.6rem;
+  padding: 0 0.35rem 0 0.7rem;
+  border-radius: 99px;
+  background: #5b2f9e;
+  font-size: 0.92rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.bc-stage .bc-powers > button + button {
+  background: #b36b05;
+}
+.bc-powers > button svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.bc-powers > button b {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.32);
+}
+.bc-powers > button:disabled:not([data-used]) {
+  opacity: 0.5;
+}
+.bc-powers > button[data-used] {
+  box-shadow: 0 0 0 3px #fff;
+}
+.bc-chips button[role="radio"] {
+  --tone: #2f7fd0;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#fff 0 16deg, var(--tone) 16deg 60deg);
+  box-shadow: 0 3px 6px rgb(0 20 18 / 0.45);
+  transition: transform 0.15s;
+}
+.bc-chips button[data-value="20"] {
+  --tone: #2b9a58;
+}
+.bc-chips button[data-value="50"] {
+  --tone: #d6431f;
+}
+.bc-chips button[data-value="100"] {
+  --tone: #7a3fc0;
+}
+.bc-chips button[data-value="all"] {
+  --tone: #26262e;
+}
+.bc-chips button[role="radio"] span {
+  display: grid;
+  place-items: center;
+  width: 72%;
+  height: 72%;
+  border-radius: 50%;
+  background: var(--tone);
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.bc-chips button[data-value="all"] span {
+  font-size: 0.72rem;
+}
+.bc-chips button[aria-checked="true"] {
+  box-shadow:
+    0 0 0 3px var(--gold),
+    0 6px 10px rgb(0 20 18 / 0.5);
+  transform: translateY(-4px) scale(1.06);
+}
+.bc-chips button:disabled {
+  filter: saturate(0.5) brightness(0.8);
+}
+.bc-stage .bc-done {
+  flex: 1;
+  min-width: 5rem;
+  min-height: 3rem;
+  margin-left: auto;
+  padding: 0 0.8rem;
+  border-radius: 99px;
+  background: var(--gold);
+  box-shadow: 0 4px 0 #b87a10;
+  color: #5a1a08;
+  font-family: var(--font-heading), var(--font-sans);
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1.05;
+}
+.bc-done:disabled:not([data-done]) {
+  opacity: 0.55;
+}
+.bc-done[data-done] {
+  background: #8df0b0 !important;
+  box-shadow: none !important;
+}
+.bc-done small {
+  display: block;
+  font-size: 0.75rem;
+}
+/* Lượt nào không vừa thì rớt xuống dòng dưới và bị cắt. */
+.bc-history {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  height: 1.7rem;
+  gap: 0.35rem;
+  justify-content: flex-end;
+  overflow: hidden;
+  min-width: 0;
+  list-style: none;
+}
+.bc-history li {
+  display: flex;
+  flex: none;
+  padding: 0.15rem 0.25rem;
+  border-radius: 0.4rem;
+  background: rgb(255 250 240 / 0.88);
+}
+.bc-history li:not(:first-child) {
+  opacity: 0.65;
+}
+.bc-history svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+.bc-tools {
+  position: absolute;
+  z-index: 9;
+  top: 0.6rem;
+  left: 0.6rem;
+  display: grid;
+  gap: 0.35rem;
+}
+.bc-tools button {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.35);
+}
+.bc-tools svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+/* --- Màn dọc và màn thấp ------------------------------------------------------------------ */
+
+@media (max-width: 640px) {
+  .bc-players {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-self: start;
+  }
+  .bc-player {
+    grid-template: "face purse" auto "name name" auto / auto minmax(0, 1fr);
+    column-gap: 0.2rem;
+    padding: 0.2rem 0.3rem;
+  }
+  .bc-dish {
+    --w: min(80cqw, calc((100cqh - 3.9rem) * 1.24), 25rem);
+  }
+  .bc-round {
+    left: 0;
+    font-size: 0.9rem;
+    transform: none;
+  }
+  .bc-branch {
+    width: 34%;
+  }
+  /* Nằm trên hàng tên để khỏi che số xu. */
+  .bc-gain,
+  .bc-gain[data-good] {
+    top: auto;
+    right: 0.1rem;
+    bottom: -0.15rem;
+    font-size: 0.9rem;
+  }
+  .bc-secret {
+    right: -14%;
+    font-size: 0.82rem;
+  }
+  .bc-face > svg:first-child {
+    width: 1.65rem;
+    height: 1.65rem;
+  }
+  .bc-purse {
+    font-size: 0.85rem;
+  }
+  .bc-purse .bc-coin {
+    display: none;
+  }
+  .bc-name {
+    font-size: 0.74rem;
+  }
+  .bc-signs {
+    bottom: 0.15rem;
+    right: 0.25rem;
+  }
+  .bc-signs svg {
+    width: 0.9rem;
+    height: 0.9rem;
+  }
+  .bc-table {
+    height: min(18.5rem, 39dvh);
+    padding: 0.45rem;
+  }
+  .bc-cell > button:first-child {
+    padding-bottom: 0.2rem;
+  }
+  .bc-cell > button:first-child > svg {
+    width: min(80cqw, calc(100cqh - 1.5rem));
+    height: min(80cqw, calc(100cqh - 1.5rem));
+  }
+  .bc-label {
+    font-size: 0.95rem;
+  }
+  .bc-stage .bc-mine {
+    min-height: 1.55rem;
+    font-size: 0.95rem;
+  }
+  .bc-tools {
+    top: auto;
+    bottom: calc(min(18.5rem, 39dvh) + 7.8rem);
+  }
+}
+@media (max-height: 480px) and (min-width: 641px) {
+  .bc-round {
+    top: 5.4rem;
+    left: 0;
+    width: 4.4rem;
+    padding: 0.2rem 0.3rem;
+    border-radius: 0.8rem;
+    font-size: 0.85rem;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+    transform: none;
+  }
+  .bc-branch {
+    width: 32%;
+  }
+  .bc-signs {
+    top: -0.35rem;
+    right: 0.1rem;
+    bottom: auto;
+  }
+  .bc-signs svg {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+  .bc-gain,
+  .bc-gain[data-good] {
+    top: auto;
+    bottom: 100%;
+    font-size: 0.85rem;
+  }
+  .bc-stage {
+    gap: 0.35rem;
+    padding: 0.4rem;
+  }
+  .bc-players {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .bc-player {
+    grid-template: "face purse" auto / auto minmax(0, 1fr);
+    column-gap: 0.25rem;
+  }
+  .bc-face > svg:first-child {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+  .bc-name {
+    display: none;
+  }
+  .bc-purse {
+    font-size: 0.85rem;
+  }
+  .bc-purse .bc-coin {
+    display: none;
+  }
+  .bc-controls {
+    min-height: 0;
+  }
+  .bc-cell > button:first-child {
+    padding-bottom: 0.2rem;
+  }
+  .bc-cell > button:first-child > svg {
+    width: min(80cqw, calc(100cqh - 1.4rem));
+    height: min(80cqw, calc(100cqh - 1.4rem));
+  }
+  .bc-label {
+    font-size: 0.9rem;
+  }
+  .bc-stage .bc-mine {
+    min-height: 1.5rem;
+    font-size: 0.9rem;
+  }
+  .bc-chips button[role="radio"] {
+    width: 2.6rem;
+    height: 2.6rem;
+  }
+  .bc-stage .bc-done {
+    min-height: 2.6rem;
+  }
+  .bc-stage .bc-powers > button {
+    min-height: 2.4rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bc-stage *,
+  .bc-stage *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
+  .bc-timer {
+    display: none;
+  }
+}
