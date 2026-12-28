@@ -1,5 +1,5 @@
 import type { Hit, RacingView } from "@/games/racing/logic";
-import { TICK_MS, type ItemKind } from "@/games/racing/physics";
+import type { ItemKind } from "@/games/racing/physics";
 import { LAPS } from "@/games/racing/tracks";
 
 /** Chuyện vừa xảy ra giữa hai khung hình, để phát hiệu ứng và tiếng đúng một lần. */
@@ -30,26 +30,4 @@ export function eventsBetween(before: RacingView, after: RacingView): RacingEven
     }
   });
   return events;
-}
-
-/** Đồng hồ của server, suy ra từ lúc các khung hình tới nơi. */
-export class ServerClock {
-  /** Lúc nhịp 0 diễn ra, theo đồng hồ của máy này. */
-  private origin: number | null = null;
-
-  reset(): void {
-    this.origin = null;
-  }
-
-  sync(tick: number, now: number): void {
-    const origin = now - tick * TICK_MS;
-    // Khung tới sớm hơn dự tính thì theo ngay; tới trễ là do mạng nên chỉ nhích dần.
-    this.origin =
-      this.origin === null ? origin : Math.min(origin, this.origin + (origin - this.origin) / 20);
-  }
-
-  /** Nhịp hiện tại, có phần lẻ. */
-  at(now: number): number {
-    return this.origin === null ? 0 : (now - this.origin) / TICK_MS;
-  }
 }

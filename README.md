@@ -2,7 +2,7 @@
 
 Web chơi game nhiều người: **caro**, **cờ vua**, **cờ tướng**, **bida 8 bi** (2 người), **cờ cá ngựa**,
 **tiến lên miền Nam**, **đặt bom**, **cờ tỷ phú**, **bắn tọa độ** (2–4 người),
-**đua xe**, **bài màu** (2–6 người), **rắn săn mồi**, **bầu cua** (2–8 người), **lô tô** (2–12 người), **đập niêu đất** (2–8 người), **đối kháng** (2 người) và **ma sói** (5–12 người).
+**đua xe**, **bài màu** (2–6 người), **rắn săn mồi**, **bầu cua** (2–8 người), **lô tô** (2–12 người), **đập niêu đất** (2–8 người), **đá bóng** (2–8 người), **cầu lông** (2–4 người), **đối kháng** (2 người) và **ma sói** (5–12 người).
 Chơi với người, với máy ba mức, hoặc trộn cả hai trong một phòng. Khách vào chơi không cần tài
 khoản; ván giữa các tài khoản đã đăng nhập thì tính điểm xếp hạng.
 
@@ -175,8 +175,7 @@ góc khớp, `body.ts` và `heads.ts` vẽ thân với đầu, nên thêm võ s�
 
 Lô tô: game theo chặng, mỗi số được gọi là một chặng. `phase().isOpen` cho phép đặt hạt cho số đã gọi dù số mới vừa ra
 (nước mang `ply` cũ vẫn nhận). Thứ tự số trong lồng (`bag`) không bao giờ rời server; tờ dò thì để ngửa. Chín mươi câu hô vè
-nằm ở `loto/calls.ts` cạnh bàn chơi, trình duyệt tự đọc bằng giọng có sẵn trong máy (`boards/voice.ts`), máy không có giọng
-đúng ngôn ngữ thì ẩn nút đọc.
+nằm ở `loto/calls.ts` cạnh bàn chơi, chỉ hiện thành chữ.
 
 Bầu cua: xu chỉ là điểm trong một ván, không lưu, không mua bán, không đổi ra tiền; giữ nguyên như vậy khi sửa. Xúc xắc đã
 gieo từ lúc xóc nên `viewBauCua` phải giấu tới khi mở bát, trừ viên đã hé chỉ gửi cho người hé. Mốc thời gian mở bát ở
@@ -185,7 +184,22 @@ gieo từ lúc xóc nên `viewBauCua` phải giấu tới khi mở bát, trừ v
 Đập niêu đất: game `realtime` có bí mật, nên khai báo `hasSecrets: true` để phòng gửi mỗi ghế một khung hình riêng theo
 `viewFor(seat)`. Người bịt mắt chỉ nhận toạ độ tính từ chỗ vừa xoay xong (`toBlind` trong `claypot/yard.ts`), không có vị trí
 niêu; ai phá đám thì chỉ mình người đó biết tới lúc đập xong. Người đứng hô được phép im lâu nhờ `isResting`. Cảnh 3D ở
-`boards/claypot/scene/`; phần dùng chung với Đua xe (dựng khối, hạt hiệu ứng, bầu trời, dọn bộ nhớ) ở `boards/three/`.
+`boards/claypot/scene/`; phần dùng chung giữa các game 3D (dựng khối, hạt hiệu ứng, bầu trời, vận động
+viên có khớp, khán giả, cờ, dọn bộ nhớ) ở `boards/three/`.
+
+Đá bóng: game `realtime`, hai đội năm người, ghế nào không có người thì máy đá. Mỗi ghế giữ một cầu thủ (`seats[].runner`) và
+đổi người khi chuyền. `football/body.ts` và `ball.ts` tính một nhịp chạy, một nhịp bóng; server và `boards/football/tracker.ts`
+chạy chung. Sức sút, chuyền ở `kicks.ts`, thủ môn ở `keeper.ts`, máy đá ở `brain.ts`. Chiếu lại bàn thắng là khung hình
+trình duyệt tự ghi (`replay.ts`), không xin lại server. Hoà là `places` toàn 1 và không ai được tính thắng.
+
+Cầu lông: game `realtime`, đánh đơn hoặc đôi, thiếu người thì máy đánh cặp (`players[].seat` là `null`). `badminton/shuttle.ts`
+tính đường cầu có lực cản lớn, `loft` và `strike` giải ngược để cầu rơi đúng chỗ ngắm. Bấm nút là mở `SWING_WINDOW` nhịp chờ
+cầu vào tầm; đúng lúc và đứng gần thì `quality` cao, đánh nhanh và sát vạch hơn (`strokes.ts`). Đổi tốc độ hay tầm với thì
+chạy lại cho máy đấu nhau: pha cầu trung bình nên khoảng 5–12 chạm, mức khó phải thắng mức dễ.
+
+Âm thanh: không có giọng đọc, không có tệp thu sẵn; mọi tiếng dựng bằng WebAudio trong `components/games/sound.ts`. Tiếng
+khán đài (`cheer` reo, `aww` ồ tiếc, `ooh` trầm trồ, `applause` vỗ tay, `murmur` rì rầm nền) ở `crowd-voices.ts`, dựng một
+lần lúc vào bàn (`prepareCrowd`). Bên mình được điểm thì `cheer`, mất điểm hay hỏng ăn thì `aww`.
 
 **Vòng quay may mắn** (`/wheel`, `src/components/wheel/`) không phải game trong `GAME_CATALOG`: không phòng, không server.
 Danh sách lưu ở `localStorage`, link chia sẻ để danh sách sau dấu `#` nên không bao giờ gửi lên máy chủ.

@@ -94,7 +94,8 @@ Khai báo `realtime`, `turnSeconds: 0`, `currentSeat: () => null`. Mẫu: `bombe
 - `hurry(state)`: người thật bị loại hết thì kết thúc nhanh.
 - 15 giây không có lệnh nào từ một người thì máy cầm hộ. Vì vậy trình duyệt **đừng gửi lệnh rỗng mãi** khi người chơi
   đã bỏ máy đó, nếu không phòng sẽ tưởng họ vẫn đang chơi.
-- Ghế nào lúc này được phép ngồi im thì trả `true` ở `isResting(state, seat)`, đồng hồ 15 giây không tính ghế đó.
+- Ghế nào lúc này được phép ngồi im thì trả `true` ở `isResting(state, seat)`, đồng hồ 15 giây của ghế đó đứng lại, không
+  đếm lại từ đầu. Phía trình duyệt gọi `input.rest()` cho khớp, đừng `touch()`, nhất là game có pha ngắn như cầu lông.
 - Rớt mạng thì máy cầm hộ ngay. Thử tình huống này.
 - Đếm ngược bằng nhịp âm (`tick < 0`), khỏi cần đồng hồ riêng.
 

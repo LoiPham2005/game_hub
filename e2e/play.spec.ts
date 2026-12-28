@@ -159,6 +159,44 @@ test("khách đập niêu đất với máy: bịt mắt đi mò, vung gậy, r�
   }).toPass({ timeout: 40_000, intervals: [150] });
 });
 
+test("khách đá bóng với máy: đếm ngược, đồng hồ chạy, mở to màn hình", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/games/football");
+  await page.getByRole("button", { name: "Chơi với máy" }).click();
+
+  const stage = page.getByRole("group", { name: "Sân bóng đá" });
+  await expect(stage.locator("canvas").first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator(".fb-score")).toContainText("Sao Đỏ");
+  await expect(stage).toHaveAttribute("data-stage", "play", { timeout: 15_000 });
+  const clock = await page.locator(".fb-clock").textContent();
+  await page.keyboard.down("KeyD");
+  await expect(page.locator(".fb-clock")).not.toHaveText(clock!);
+  await page.keyboard.up("KeyD");
+
+  await page.getByRole("button", { name: "Mở to kín màn hình" }).click();
+  const { width } = page.viewportSize()!;
+  await expect.poll(async () => (await stage.boundingBox())!.width).toBe(width);
+});
+
+test("khách đánh cầu lông với máy: giao cầu, đánh qua lại, có điểm", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto("/games/badminton");
+  await page.getByRole("button", { name: "Chơi với máy" }).click();
+
+  const stage = page.getByRole("group", { name: "Sân cầu lông" });
+  await expect(stage.locator("canvas")).toBeVisible({ timeout: 20_000 });
+  await expect(stage).toHaveAttribute("data-stage", "serve", { timeout: 15_000 });
+  await expect(page.locator(".bd-hint")).toContainText("giao cầu");
+  await expect(async () => {
+    await page.keyboard.press("KeyK");
+    await expect(stage).toHaveAttribute("data-stage", "rally", { timeout: 300 });
+  }).toPass({ timeout: 12_000 });
+  // Không đỡ nữa: cầu rơi thì phải có người được điểm.
+  await expect(page.locator(".bd-point, .bd-hawk")).toBeVisible({ timeout: 40_000 });
+  const points = await page.locator(".bd-team b").allTextContents();
+  expect(points.map(Number).reduce((sum, value) => sum + value)).toBeGreaterThan(0);
+});
+
 test("khách chơi rắn săn mồi với máy: đếm ngược, rê chuột để lái, dài ra", async ({ page }) => {
   test.setTimeout(60_000);
   await page.goto("/games/snake");

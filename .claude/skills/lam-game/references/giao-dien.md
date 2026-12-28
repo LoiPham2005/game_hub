@@ -39,7 +39,15 @@ export function ExampleBoard({
 - `duel.tsx`: khung cờ hai người có biên bản và xem lại từng nước. State giữ `moves` là dựng lại được cả ván.
 - `colorcards/flight.tsx`: `flyIn` cho lá bài bay từ chỗ người đánh tới chỗ mới.
 - `use-full-stage.ts`: bàn mở kín màn hình, điện thoại tự mở khi vào ván. `use-reached.ts`: chặng đã chạy qua mốc X ms chưa.
-- `voice.ts`: đọc thành tiếng bằng giọng có sẵn của trình duyệt. `festive.ts`: canvas cánh hoa rơi, xác pháo, pháo giấy.
+- `mute-button.tsx`: nút tắt mở tiếng đặt trong bàn, vì mở kín màn hình thì không thấy nút của phòng. Không làm giọng đọc.
+- Tiếng khán đài `playSound("cheer" | "aww" | "ooh" | "applause")`: gọi `prepareCrowd()` lúc vào bàn; nền rì rầm dùng
+  `createCrowdSound()`. Được điểm thì reo, mất điểm thì ồ tiếc.
+- `festive.ts`: canvas cánh hoa rơi, xác pháo, pháo giấy.
+- `stick-input.ts` + `touch-stick.tsx`: cần gạt và nút cho game điều khiển nhân vật, gộp bàn phím lẫn cảm ứng. Kế thừa
+  `StickInput`, xem `football/controls.ts`. `isPresent` tự thôi gửi lệnh khi người chơi bỏ máy.
+- `server-clock.ts`: đồng hồ của server suy từ các khung hình, cho game chạy liên tục.
+- `three/`: `athlete.ts` (người có khớp, đổi dáng bằng `Pose`), `crowd.ts` (khán giả vẫy tay), `flag.ts`, `effects.ts`, `sky.ts`,
+  `shapes.ts`, `kit.ts`. Người, khán đài, trời, hạt hiệu ứng đều có sẵn, đừng dựng lại.
 - `win-confetti.tsx` (thư mục trên): pháo giấy khi thắng, thêm id vào `CONFETTI_GAMES` trong `game-room.tsx`.
 
 ## Chọn cách vẽ
@@ -49,7 +57,7 @@ export function ExampleBoard({
 | Nút HTML + SVG   | Bàn cờ, bài, ô; ít vật chuyển động                  | `caro-board`, `tienlen-table` |
 | SVG lớn + CSS    | Bàn nhiều hình trang trí                            | `ludo-board`, `tycoon`        |
 | Canvas 2D        | Nhiều vật chạy liên tục nhìn từ trên hoặc ngang     | `bomber`                      |
-| three.js (WebGL) | Cần chiều sâu thật: đua, bay, bắn góc nhìn sau lưng | `racing`, `claypot`           |
+| three.js (WebGL) | Cần chiều sâu thật: đua, bay, bắn góc nhìn sau lưng | `football`, `badminton`       |
 
 Chọn cách đơn giản nhất mà vẫn đẹp. Với canvas và 3D, tách `engine.ts` (vòng vẽ, không dính React) khỏi component
 (khung, chữ, nút). Component chỉ render lại khi phần chữ thật sự đổi; số nhảy liên tục thì ghi thẳng vào DOM qua ref.

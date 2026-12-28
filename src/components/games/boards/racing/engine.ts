@@ -23,7 +23,8 @@ import { Ghost, Predictor, type Place } from "./predictor";
 import { Kart, LEVEL_COLORS, type Pose } from "./scene/kart";
 import { createRenderer } from "../three/kit";
 import { World } from "./scene/world";
-import { ServerClock, eventsBetween, type RacingEvent } from "./timeline";
+import { ServerClock } from "../server-clock";
+import { eventsBetween, type RacingEvent } from "./timeline";
 
 type News = { type: "hit"; seat: number; hit: Hit } | { type: "finish"; seat: number };
 /** Một dòng tin ngắn hiện ở góc màn chơi. */
@@ -69,7 +70,7 @@ export class RacingEngine {
   private readonly karts: Kart[];
   private readonly ghosts: Ghost[];
   private readonly predictor: Predictor | null;
-  private readonly clock = new ServerClock();
+  private readonly clock = new ServerClock(TICK_MS);
   private readonly unsubscribe: () => void;
   private readonly watcher: ResizeObserver;
   private readonly sound: EngineSound;

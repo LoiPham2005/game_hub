@@ -9,7 +9,7 @@ import {
 import { isAttack } from "@/games/brawl/moves";
 import { playSound } from "../../sound";
 import { Effects } from "../bomber/effects";
-import { ServerClock } from "../racing/timeline";
+import { ServerClock } from "../server-clock";
 import type { LiveFeed } from "../types";
 import type { BrawlInput } from "./controls";
 import { Predictor, between } from "./predictor";
@@ -41,7 +41,7 @@ const CONFETTI = ["#ffd23e", "#ff5d6c", "#5ad1ff", "#7ee081", "#ffffff"];
 export class BrawlEngine {
   private readonly world: Effects;
   private readonly air: Effects;
-  private readonly clock = new ServerClock();
+  private readonly clock = new ServerClock(TICK_MS);
   private readonly predictor = new Predictor();
   private readonly renderer: Renderer;
   private readonly watcher: ResizeObserver;

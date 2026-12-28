@@ -7,7 +7,9 @@ import type { BomberView } from "@/games/bomber/game";
 import type { ArtilleryView } from "@/games/artillery/game";
 import type { ColorView } from "@/games/colorcards/game";
 import type { BauCuaView } from "@/games/baucua/game";
+import type { BadmintonView } from "@/games/badminton/game";
 import type { ClaypotView } from "@/games/claypot/game";
+import type { FootballView } from "@/games/football/game";
 import type { LotoView } from "@/games/loto/game";
 import type { LotoState } from "@/games/loto/logic";
 import type { BrawlView } from "@/games/brawl/game";
@@ -464,6 +466,54 @@ describe("game room", () => {
     players[striker]!.room.connection.close();
     await vi.waitFor(() => expect(latest(caller).pose).not.toEqual(pose), { timeout: 8_000 });
   }, 25_000);
+
+  it("runs a football match live, hides command queues, and a bot plays for whoever drops", async () => {
+    const { host, guest } = await startGame("football");
+    const frames: FootballView[] = [];
+    host.room.onMessage("frame", (view: FootballView) => frames.push(view));
+    const latest = () => frames.at(-1)!;
+    const reach = (check: () => boolean, timeout: number) =>
+      vi.waitFor(() => expect(frames.length > 0 && check()).toBe(true), { timeout, interval: 20 });
+    const still = { x: 0, z: 0, sprint: false, pass: false, shoot: false };
+
+    await reach(() => latest().stage === "play", 9_000);
+    const mine = () => latest().runners[latest().seats[0]!.runner]!;
+    const start = mine().z;
+    for (let seq = 1; seq <= 8; seq++) host.move({ ...still, seq, z: 1 });
+    await reach(() => latest().seats[0]!.ack === 8, 2_000);
+    expect(mine().z).toBeGreaterThan(start);
+    expect(latest().seats[0]).not.toHaveProperty("queue");
+    host.move({ ...still, seq: 9, x: 7 });
+    await vi.waitFor(() => expect(host.errors).toContain("invalidMove"));
+
+    const before = latest().seats[1]!.ack;
+    guest.room.connection.close();
+    await reach(() => latest().seats[1]!.ack > before + 5, 6_000);
+  }, 25_000);
+
+  it("runs a badminton match live: serve on command, and a bot plays for whoever drops", async () => {
+    const { host, guest } = await startGame("badminton");
+    const players = [host, guest];
+    const frames: BadmintonView[] = [];
+    host.room.onMessage("frame", (view: BadmintonView) => frames.push(view));
+    const latest = () => frames.at(-1)!;
+    const reach = (check: () => boolean, timeout: number) =>
+      vi.waitFor(() => expect(frames.length > 0 && check()).toBe(true), { timeout, interval: 20 });
+
+    await reach(() => latest().stage === "serve", 7_000);
+    const { server } = latest();
+    const receiver = 1 - server;
+    players[server]!.move({ seq: 1, x: 0, z: 0, shot: "clear" });
+    await reach(() => latest().stage === "rally", 2_000);
+    expect(latest().turn).toBe(receiver);
+    expect(latest().seats[server]).toEqual({ ack: 1 });
+    players[server]!.move({ seq: 2, x: 0, z: 0, shot: "spin" });
+    await vi.waitFor(() => expect(players[server]!.errors).toContain("invalidMove"));
+
+    guest.room.connection.close();
+    const before = latest().seats[1]!.ack;
+    await reach(() => latest().seats[1]!.ack > before + 5, 12_000);
+  }, 30_000);
 
   it("runs a brawl live: pick, fight on command, and a bot fights for whoever drops", async () => {
     const { host, guest } = await startGame("brawl");

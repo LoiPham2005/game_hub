@@ -1,15 +1,6 @@
 "use client";
 
-import {
-  Eye,
-  Grid3x3,
-  Maximize2,
-  Megaphone,
-  MegaphoneOff,
-  Minimize2,
-  Undo2,
-  X,
-} from "lucide-react";
+import { Eye, Grid3x3, Maximize2, Minimize2, Undo2, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Avatar } from "@/components/avatar";
@@ -17,7 +8,7 @@ import type { LotoMove, LotoView } from "@/games/loto/game";
 import { CALL_TIMING, CHECK_LEAD_MS, CHECK_STEP_MS, canClaim, sheetOf } from "@/games/loto/logic";
 import { HIGHEST, distance, rowNumbers, waitingFor } from "@/games/loto/sheet";
 import { cn } from "@/lib/cn";
-import { playSound } from "../../sound";
+import { playSound, prepareCrowd } from "../../sound";
 import { BoardBanner } from "../board-banner";
 import { Branch } from "../branch";
 import { seatColor, seatName, type BoardProps } from "../types";
@@ -29,14 +20,13 @@ import { Festive } from "../festive";
 import { Bulbs, Host } from "./scenery";
 import { MiniSheet, SheetCard, toneOf } from "./sheet-card";
 import { elapsedOf, useReached } from "../use-reached";
-import { useVoice } from "../voice";
+import { MuteButton } from "../mute-button";
 import "./loto.css";
 
 const NOTHING_WRONG = { number: 0, times: 0 };
 export function LotoBoard({ view, snapshot, you, onMove }: BoardProps<LotoView, LotoMove>) {
   const t = useTranslations("games.loto");
   const locale = useLocale();
-  const voice = useVoice(locale);
   const game = snapshot.game!;
   const { stage, phaseId, claim, goal } = view;
   const count = view.picks.length;
@@ -100,6 +90,7 @@ export function LotoBoard({ view, snapshot, you, onMove }: BoardProps<LotoView, 
   const shownSheet = sheetOf(view, shown);
   const canDab = isMine && isPlaying && !claim && stage === "call";
 
+  useEffect(prepareCrowd, []);
   useEffect(() => {
     const drum = new Cage(cageCanvas.current!);
     const petals = new Festive(festiveCanvas.current!);
@@ -123,31 +114,24 @@ export function LotoBoard({ view, snapshot, you, onMove }: BoardProps<LotoView, 
 
   // --- Tiếng và lời hô -----------------------------------------------------------------
 
-  const rate = view.speed === "fast" ? 1.25 : view.speed === "slow" ? 0.95 : 1.1;
   useCue(`${stage}-${phaseId}`, () => {
     if (stage === "intro") {
       playSound("drum");
-      voice.say(t("introVoice"), { rate });
     }
     if (stage === "call" && call) {
       playSound("rattle", 0.8);
-      if (view.speed !== "fast") voice.say(call.tease, { rate });
     }
   });
   useCue(isHidden || stage !== "call" ? "" : `${phaseId}`, () => {
     if (stage !== "call" || !call) return;
     playSound("drop");
-    voice.say(view.speed === "fast" ? call.words : `${call.lead} ${call.words}`, {
-      rate,
-      isNext: true,
-    });
   });
   useCue(claim ? "claimed" : "", () => {
     if (!claim) return;
     setPeek(null);
     setIsTableOpen(false);
     playSound("gong");
-    voice.say(t("bingo"));
+    playSound("cheer", 0.8);
   });
   const nearCount = isDealt
     ? view.picks.filter((_, seat) => waitingFor(sheetOf(view, seat)!, marksOf(seat), goal).length)
@@ -177,6 +161,7 @@ export function LotoBoard({ view, snapshot, you, onMove }: BoardProps<LotoView, 
     const end = start + total * CHECK_STEP_MS;
     at(end, () => {
       playSound("firecracker");
+      playSound("applause");
       festive.current?.confetti();
     });
     for (let i = 0; i < 16; i++) {
@@ -516,17 +501,7 @@ export function LotoBoard({ view, snapshot, you, onMove }: BoardProps<LotoView, 
           </BoardBanner>
         )}
         <div className="lt-tools" hidden={isTableOpen}>
-          {voice.hasVoice && (
-            <button
-              type="button"
-              onClick={voice.toggle}
-              aria-pressed={voice.isOn}
-              aria-label={t(voice.isOn ? "voiceOff" : "voiceOn")}
-              title={t(voice.isOn ? "voiceOff" : "voiceOn")}
-            >
-              {voice.isOn ? <Megaphone aria-hidden="true" /> : <MegaphoneOff aria-hidden="true" />}
-            </button>
-          )}
+          <MuteButton />
           {isPlaying && (
             <button
               type="button"

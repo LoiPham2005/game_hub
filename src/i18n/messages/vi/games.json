@@ -16,7 +16,9 @@
     "brawl": "Đối Kháng",
     "loto": "Lô tô",
     "baucua": "Bầu cua",
-    "claypot": "Đập niêu đất"
+    "claypot": "Đập niêu đất",
+    "football": "Đá bóng",
+    "badminton": "Cầu lông"
   },
   "taglines": {
     "caro": "Năm quân thẳng hàng là thắng",
@@ -35,7 +37,9 @@
     "brawl": "Đấm, đá, đỡ, tung tuyệt chiêu, hạ gục đối thủ",
     "loto": "Nghe hô vè, dò số, đủ hàng thì hô Kinh!",
     "baucua": "Nai, bầu, gà, cá, cua, tôm: xóc bát, đặt xu, mở!",
-    "claypot": "Bịt mắt giữa sân đình, nghe cả làng hò, vung gậy! Nhưng có kẻ hô láo."
+    "claypot": "Bịt mắt giữa sân đình, nghe cả làng hò, vung gậy! Nhưng có kẻ hô láo.",
+    "football": "Sân 5 người, có thủ môn, có cú sút lửa và khán đài hò hét. Kéo bạn bè vào đá chung!",
+    "badminton": "Đập sấm sét, bỏ nhỏ sát lưới, mắt diều hâu soi vạch. Đánh đơn hoặc đánh đôi!"
   },
   "home": {
     "title": "Rủ bạn vào chơi, hoặc đấu với máy",
@@ -189,6 +193,30 @@
       "1": "1 vòng",
       "2": "2 vòng, niêu đu đưa",
       "3": "3 vòng, khó dần"
+    },
+    "pitch": {
+      "label": "Sân bóng",
+      "stadium": "Sân vận động",
+      "street": "Sân phủi đêm",
+      "beach": "Bãi biển"
+    },
+    "minutes": {
+      "label": "Thời gian đá",
+      "2": "2 phút",
+      "3": "3 phút",
+      "5": "5 phút"
+    },
+    "venue": {
+      "label": "Sân đấu",
+      "arena": "Nhà thi đấu",
+      "park": "Công viên",
+      "rooftop": "Sân thượng"
+    },
+    "points": {
+      "label": "Đánh tới",
+      "5": "5 điểm",
+      "11": "11 điểm",
+      "15": "15 điểm"
     }
   },
   "rules": {
@@ -318,8 +346,7 @@
       "6": "Chữ Chờ trên đầu ai nghĩa là người đó chỉ còn thiếu một số. Chạm vào một người để xem tờ của họ.",
       "7": "Có người kinh thì cả bàn dò lại từng số rồi mới chốt. Những người còn lại xếp hạng theo số còn thiếu, thiếu ít hơn thì xếp trên.",
       "8": "Tuỳ chọn: hô chậm, vừa hay nhanh; kinh một hàng hay hai hàng; bật Nhắc số thì ô bị bỏ sót tự sáng lên, hợp với ông bà và em nhỏ.",
-      "9": "Nút hình loa để dê đọc số thành tiếng, có trên máy đã cài giọng tiếng Việt.",
-      "10": "Rời máy thì tờ dò nằm yên chờ bạn. Thoát hẳn khỏi phòng thì máy dò hộ tới hết ván."
+      "9": "Rời máy thì tờ dò nằm yên chờ bạn. Thoát hẳn khỏi phòng thì máy dò hộ tới hết ván."
     },
     "baucua": {
       "1": "Mỗi người bắt đầu với 200 xu. Hết số lượt đã chọn, ai nhiều xu nhất thì thắng. Xu chỉ là điểm trong ván này, không mua bán, không đổi ra tiền.",
@@ -343,6 +370,28 @@
       "7": "Trên máy tính: người bịt mắt dùng mũi tên hoặc WASD để xoay và đi, phím cách để đập. Người hô dùng mũi tên, X là Dừng, phím cách là ĐẬP.",
       "8": "Từ vòng thứ hai niêu đu đưa trên dây, vòng thứ ba đưa mạnh hơn, nên phải canh đúng lúc mới vung.",
       "9": "Bịt mắt mà đứng im 15 giây thì máy đi hộ, chạm nút là lấy lại."
+    },
+    "football": {
+      "1": "Hai đội Sao Đỏ và Rồng Xanh, mỗi đội 4 cầu thủ và 1 thủ môn. Người chơi được chia đều hai đội, chỗ nào thiếu thì máy đá hộ. Hết giờ, đội nhiều bàn hơn thắng.",
+      "2": "Mỗi người điều khiển một cầu thủ, là người có tên màu vàng trên đầu. Chuyền cho đồng đội thì bạn chuyển sang điều khiển luôn người nhận bóng.",
+      "3": "Có bóng: bấm Chuyền để chuyền sệt cho đồng đội phía trước mặt, giữ lâu hơn để chuyền bổng. Giữ Sút để lấy lực rồi thả tay; đẩy cần lên hay xuống lúc sút để chọn góc. Giữ quá lâu bóng dễ vọt xà.",
+      "4": "Không có bóng: áp sát để cướp, bấm Xoạc để cướp nhanh nhưng trượt thì mất đà, bấm Đổi người để chuyển sang đồng đội gần bóng hơn.",
+      "5": "Bóng đang bay tới mà bấm Sút hoặc Chuyền trước thì cầu thủ vô lê hoặc đánh đầu ngay.",
+      "6": "Giữ Tăng tốc để chạy nước rút, hết sức thì phải chờ hồi. Vừa chạy ngang vừa sút thì bóng đi cong.",
+      "7": "Thanh lửa dưới tên đội đầy dần khi chuyền, cướp và cản phá; đội đang thua đầy nhanh hơn. Đầy rồi thì cú sút mạnh kế tiếp là cú sút lửa, thủ môn khó mà đỡ nổi.",
+      "8": "Quanh sân có biển chắn nên bóng bật lại, không có ném biên hay phạt góc. Hoà khi hết giờ thì đá thêm một phút, ai ghi bàn trước thắng luôn.",
+      "9": "Trên máy tính: WASD hoặc mũi tên để chạy, J là chuyền, K hoặc phím cách là sút, Shift là tăng tốc. Bỏ tay 15 giây thì máy đá hộ, chạm vào là lấy lại."
+    },
+    "badminton": {
+      "1": "Hai người thì đánh đơn, ba hoặc bốn người thì đánh đôi; thiếu người thì máy đánh cặp với bạn. Đội nào đủ điểm trước thì thắng, nhưng phải hơn ít nhất 2 điểm.",
+      "2": "Để cầu rơi xuống sân mình là mất điểm. Đánh cầu ra ngoài vạch hoặc vướng lưới cũng mất điểm. Đánh đơn không tính hai làn tối hai bên.",
+      "3": "Vòng vàng trên sân là chỗ nên đứng đón cầu. Vòng ngoài co lại gần chạm vòng trong thì bấm nút đánh: đúng lúc là cú “Chuẩn!”, bấm sớm quá thì vụt hụt.",
+      "4": "Đập: cầu cao thì đập cắm xuống, cầu ngang người thì tạt nhanh, cầu thấp thì chỉ hất lên được. Cầu bay thật cao còn nhảy lên đập được.",
+      "5": "Cao sâu: đẩy đối thủ về cuối sân để có thời gian chạy về chỗ. Bỏ nhỏ: thả cầu sát lưới, hiểm nhất khi đối thủ đang đứng xa.",
+      "6": "Đẩy cần sang trái hoặc phải lúc bấm nút để chọn bên muốn đánh tới. Buông cần thì người của bạn tự chạy tới chỗ cầu, nhưng tự lái thì nhanh hơn.",
+      "7": "Đánh chuẩn, đập và mất điểm đều làm đầy thanh nội lực dưới tên. Đầy rồi thì cú đập kế tiếp là đập sấm sét, rất khó đỡ.",
+      "8": "Thắng pha nào giao cầu pha đó. Ba nút là ba kiểu giao: nhanh, cao và ngắn; cầm cầu quá 6 giây thì tự giao.",
+      "9": "Trên máy tính: WASD hoặc mũi tên để chạy, J hoặc phím cách là đập, K là cao sâu, L là bỏ nhỏ. Bỏ tay 15 giây thì máy đánh hộ, chạm vào là lấy lại."
     }
   },
   "friends": {
@@ -1480,7 +1529,6 @@
     "pickLabel": "Lấy tờ số {sheet}",
     "sheetTakenLabel": "Tờ số {sheet}, {name} đã lấy",
     "intro": "Lô tô lô tô! Ai trúng thì kinh, ai trật thì cười!",
-    "introVoice": "Lô tô, lô tô! Cờ ra con mấy, con mấy gì ra!",
     "noneYet": "Chưa có số nào",
     "allCalled": "Đã gọi {count}",
     "tableTitle": "Các số đã gọi",
@@ -1504,8 +1552,6 @@
     "checked": "{name} kinh đúng rồi!",
     "missed": "Đủ hàng mà hô không kịp: {names}",
     "empty": "Hết sạch số trong lồng mà không ai hô Kinh!",
-    "voiceOn": "Bật đọc số",
-    "voiceOff": "Tắt đọc số",
     "expand": "Mở to",
     "shrink": "Thu nhỏ",
     "winningNumbers": "Hàng trúng"
@@ -1552,8 +1598,6 @@
     "ready": "Đã đặt",
     "bonus": "thắng ×{count}",
     "history": "Các lượt trước",
-    "voiceOn": "Bật đọc tiếng",
-    "voiceOff": "Tắt đọc tiếng",
     "expand": "Mở to",
     "shrink": "Thu nhỏ"
   },
@@ -1562,7 +1606,6 @@
     "board": "Sân đình đập niêu",
     "scores": "Bảng điểm",
     "turn": "Lượt {turn}/{total}",
-    "voice": "Đọc lời hô thành tiếng",
     "expand": "Mở to kín màn hình",
     "shrink": "Thu nhỏ lại",
     "noWebgl": "Trình duyệt này không vẽ được hình 3D. Hãy bật tăng tốc phần cứng hoặc mở bằng Chrome.",
@@ -1611,5 +1654,105 @@
     "draw": "Hoà cả làng!",
     "keysStriker": "Mũi tên hoặc WASD để xoay và đi, phím cách để đập",
     "keysCaller": "Mũi tên để hô Trái, Thẳng, Phải, Lùi; X là Dừng; phím cách là ĐẬP"
+  },
+  "football": {
+    "you": "Bạn",
+    "board": "Sân bóng đá",
+    "teams": {
+      "0": "Sao Đỏ",
+      "1": "Rồng Xanh"
+    },
+    "playFor": {
+      "0": "Bạn đá cho Sao Đỏ",
+      "1": "Bạn đá cho Rồng Xanh"
+    },
+    "watching": "Bạn đang xem trận này",
+    "shirt": "Số {number}",
+    "fever": "Đầy lửa thì được sút lửa",
+    "golden": "Hiệp phụ: ai ghi bàn trước thắng!",
+    "expand": "Mở to kín màn hình",
+    "shrink": "Thu nhỏ lại",
+    "noWebgl": "Trình duyệt này không vẽ được hình 3D. Hãy bật tăng tốc phần cứng hoặc mở bằng Chrome.",
+    "stick": "Cần chạy",
+    "sprint": "Tăng tốc",
+    "pass": "Chuyền",
+    "shoot": "Sút",
+    "switch": "Đổi người",
+    "slide": "Xoạc",
+    "replay": "CHIẾU LẠI",
+    "goal": "VÀO!!!",
+    "ownGoal": "Phản lưới!",
+    "ownShort": "(phản lưới)",
+    "assist": "{name} kiến tạo",
+    "moments": {
+      "fire": "🔥 {name} sút lửa!",
+      "save": "🧤 Thủ môn cản phá!",
+      "burn": "🔥 Thủ môn bị hất văng!",
+      "post": "Cột dọc từ chối!",
+      "header": "{name} bay người!",
+      "golden": "Hiệp phụ! Bàn thắng vàng!"
+    },
+    "draw": "Hai đội hoà nhau",
+    "teamWins": "{team} thắng!",
+    "possession": "Cầm bóng",
+    "shots": "Cú sút",
+    "keys": "WASD hoặc mũi tên: chạy · J: chuyền, đổi người · K hoặc phím cách: sút, xoạc · Shift: tăng tốc"
+  },
+  "badminton": {
+    "you": "Bạn",
+    "partner": "Máy đánh cặp",
+    "board": "Sân cầu lông",
+    "watching": "Bạn đang xem trận này",
+    "goal": "Ai được {points} điểm trước thì thắng",
+    "target": "Đánh tới {points}",
+    "matchPoint": "Điểm quyết định!",
+    "fever": "Đầy nội lực thì cú đập kế tiếp là đập sấm sét",
+    "expand": "Mở to kín màn hình",
+    "shrink": "Thu nhỏ lại",
+    "noWebgl": "Trình duyệt này không vẽ được hình 3D. Hãy bật tăng tốc phần cứng hoặc mở bằng Chrome.",
+    "stick": "Cần chạy",
+    "shots": {
+      "smash": "Đập",
+      "clear": "Cao sâu",
+      "drop": "Bỏ nhỏ"
+    },
+    "serves": {
+      "smash": "Giao nhanh",
+      "clear": "Giao cao",
+      "drop": "Giao ngắn"
+    },
+    "yourServe": "Bạn giao cầu: bấm một nút đánh",
+    "theirServe": "{name} giao cầu",
+    "perfect": "Chuẩn!",
+    "whiff": "Hụt rồi!",
+    "touches": "chạm",
+    "moments": {
+      "smash": "{name} đập {speed} km/h!",
+      "thunder": "⚡ {name} đập sấm sét {speed} km/h!",
+      "tape": "Cầu chạm mép lưới!"
+    },
+    "headlines": {
+      "in": "Trong sân!",
+      "out": "Ra ngoài!",
+      "net": "Vướng lưới!",
+      "smash": "Đập ăn điểm!",
+      "drop": "Bỏ nhỏ tuyệt đẹp!",
+      "ace": "Giao cầu ăn điểm!"
+    },
+    "calls": {
+      "in": "Trong sân!",
+      "out": "Ngoài sân!",
+      "net": "Vướng lưới!"
+    },
+    "pointFor": "Điểm cho {name} · {hits} chạm",
+    "hawk": "Mắt diều hâu",
+    "margin": "cách vạch {cm} cm",
+    "wins": "{name} thắng!",
+    "draw": "Hai bên hoà nhau",
+    "longest": "Pha cầu dài nhất",
+    "hits": "{hits} chạm",
+    "fastest": "Cú đập nhanh nhất",
+    "smashes": "Số cú đập",
+    "keys": "WASD hoặc mũi tên: chạy, chọn bên · J hoặc phím cách: đập · K: cao sâu · L: bỏ nhỏ"
   }
 }

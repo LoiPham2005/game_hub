@@ -7,6 +7,8 @@ import { caro } from "./caro/game";
 import type { GameId } from "./catalog";
 import { chess } from "./chess/game";
 import { claypot } from "./claypot/game";
+import { badminton } from "./badminton/game";
+import { football } from "./football/game";
 import { colorcards } from "./colorcards/game";
 import { loto } from "./loto/game";
 import { ludo } from "./ludo/game";
@@ -44,4 +46,6 @@ export const GAME_REGISTRY: Record<GameId, AnyGame> = {
   loto: erase(loto),
   baucua: erase(baucua),
   claypot: erase(claypot),
+  football: erase(football),
+  badminton: erase(badminton),
 };

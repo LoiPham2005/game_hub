@@ -19,6 +19,8 @@ export const GAME_IDS = [
   "loto",
   "baucua",
   "claypot",
+  "football",
+  "badminton",
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
@@ -172,6 +174,32 @@ export const GAME_CATALOG: Record<GameId, GameInfo> = {
     ownSeats: true,
     minutes: 4,
     options: [{ key: "laps", values: [1, 2, 3], defaultValue: 2 }],
+  },
+  football: {
+    id: "football",
+    minPlayers: 2,
+    maxPlayers: 8,
+    defaultPlayers: 2,
+    party: true,
+    ownSeats: true,
+    minutes: 5,
+    options: [
+      { key: "pitch", values: ["stadium", "street", "beach"], defaultValue: "stadium" },
+      { key: "minutes", values: [2, 3, 5], defaultValue: 3 },
+    ],
+  },
+  badminton: {
+    id: "badminton",
+    minPlayers: 2,
+    maxPlayers: 4,
+    defaultPlayers: 2,
+    party: true,
+    ownSeats: true,
+    minutes: 5,
+    options: [
+      { key: "venue", values: ["arena", "park", "rooftop"], defaultValue: "arena" },
+      { key: "points", values: [5, 11, 15], defaultValue: 11 },
+    ],
   },
 };
 

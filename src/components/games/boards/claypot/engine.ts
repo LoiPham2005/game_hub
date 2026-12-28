@@ -7,7 +7,7 @@ import {
 } from "three";
 import { READY_TICKS, SWING_TICKS, TICK_MS, isGood, type ClaypotView } from "@/games/claypot/logic";
 import { YARD, REACH, START_Z, potAt, wrapAngle, type PotKind } from "@/games/claypot/yard";
-import { playSound } from "../../sound";
+import { playSound, prepareCrowd } from "../../sound";
 import { Effects } from "../three/effects";
 import { createRenderer, disposeTree } from "../three/kit";
 import type { LiveFeed } from "../types";
@@ -68,6 +68,7 @@ export class ClaypotEngine {
   private stopped = false;
 
   constructor(private readonly options: EngineOptions) {
+    prepareCrowd();
     const { stage, live, colors } = options;
     const isPhone = matchMedia("(pointer: coarse)").matches;
     this.renderer = createRenderer();
@@ -194,6 +195,7 @@ export class ClaypotEngine {
       this.effects.puff(at, { color: "#d9a780", spread: 2.2, vy: 1, size: 0.5, life: 0.9 }, 12);
       this.shake = 0.6;
       playSound("thud");
+      playSound("aww", 0.8);
       return;
     }
     const at: [number, number, number] = [potAt(view.pots[pot]!, view.tick), POT_Y, 0];
@@ -207,14 +209,17 @@ export class ClaypotEngine {
       this.effects.spark(at, { color: "#ffd86b", spread: 6, vy: 4, size: 0.32, life: 0.8 }, 30);
       playSound(kind === "gold" ? "cash" : "coin");
       playSound("firecracker", 0.55);
+      playSound("cheer", 0.8);
     } else if (kind === "flour") {
       const cloud = { color: "#fffaf2", spread: 2.6, vy: 0.6, size: 1.1, growth: 1.5, alpha: 0.8 };
       this.effects.puff(at, { ...cloud, life: 2.4, gravity: 0.5 }, 46);
       playSound("splat");
+      playSound("ooh", 0.7);
     } else {
       const drops = { color: "#69b9ff", spread: 3.4, vy: 2.5, size: 0.24, growth: 0, alpha: 0.95 };
       this.effects.puff(at, { ...drops, life: 1.3, gravity: 9 }, 80);
       playSound("splash");
+      playSound("ooh", 0.7);
     }
   }
 

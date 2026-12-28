@@ -1,0 +1,30 @@
+/* Cần gạt cảm ứng dùng chung cho các game điều khiển nhân vật. */
+
+.touch-stick {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  width: 48%;
+  height: 58%;
+  touch-action: none;
+}
+.touch-stick > span {
+  position: absolute;
+  bottom: max(1.6rem, calc(env(safe-area-inset-bottom) + 1rem));
+  left: max(1.4rem, calc(env(safe-area-inset-left) + 0.8rem));
+  display: grid;
+  place-items: center;
+  width: 7.2rem;
+  height: 7.2rem;
+  border: 2px solid rgb(255 255 255 / 0.5);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.14);
+}
+.touch-stick > span > span {
+  width: 3.2rem;
+  height: 3.2rem;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.85);
+  box-shadow: 0 3px 10px rgb(0 0 0 / 0.35);
+}

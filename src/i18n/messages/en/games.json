@@ -16,7 +16,9 @@
     "brawl": "Brawl",
     "loto": "Lô tô",
     "baucua": "Bầu cua",
-    "claypot": "Đập niêu đất"
+    "claypot": "Đập niêu đất",
+    "football": "Football",
+    "badminton": "Badminton"
   },
   "taglines": {
     "caro": "Five in a row wins",
@@ -35,7 +37,9 @@
     "brawl": "Punch, kick, block and unleash specials to knock them out",
     "loto": "Hear the rhyme, find the number, fill a row and shout Kinh!",
     "baucua": "Deer, gourd, rooster, fish, crab, shrimp: shake, place, reveal!",
-    "claypot": "Blindfolded in the village yard, follow the shouting and swing! Someone out there is lying."
+    "claypot": "Blindfolded in the village yard, follow the shouting and swing! Someone out there is lying.",
+    "football": "Five-a-side with keepers, fire shots and a roaring crowd. Get your friends on the pitch!",
+    "badminton": "Thunder smashes, tight net shots and hawk-eye line calls. Singles or doubles!"
   },
   "home": {
     "title": "Play with friends, or against the computer",
@@ -189,6 +193,30 @@
       "1": "1 lap",
       "2": "2 laps, pots sway",
       "3": "3 laps, harder"
+    },
+    "pitch": {
+      "label": "Pitch",
+      "stadium": "Stadium",
+      "street": "Street court at night",
+      "beach": "Beach"
+    },
+    "minutes": {
+      "label": "Match length",
+      "2": "2 minutes",
+      "3": "3 minutes",
+      "5": "5 minutes"
+    },
+    "venue": {
+      "label": "Venue",
+      "arena": "Sports hall",
+      "park": "Park",
+      "rooftop": "Rooftop"
+    },
+    "points": {
+      "label": "Play to",
+      "5": "5 points",
+      "11": "11 points",
+      "15": "15 points"
     }
   },
   "rules": {
@@ -318,8 +346,7 @@
       "6": "The Close tag above a player means they need just one more number. Tap a player to look at their sheet.",
       "7": "After a shout the whole table checks the row number by number. Everyone else is ranked by how few numbers they still needed.",
       "8": "Options: slow, normal or fast calls; one row or two rows to win; and Number reminders, which light up squares you missed, handy for grandparents and kids.",
-      "9": "The megaphone button makes the goat read numbers aloud on devices that have an English voice.",
-      "10": "Step away and your sheet simply waits for you. Leave the room for good and a bot marks it for you until the game ends."
+      "9": "Step away and your sheet simply waits for you. Leave the room for good and a bot marks it for you until the game ends."
     },
     "baucua": {
       "1": "Everyone starts with 200 coins. When the chosen number of rounds is over, whoever has the most coins wins. Coins are only points inside this game; they cannot be bought or cashed out.",
@@ -343,6 +370,28 @@
       "7": "On a computer the blindfolded player uses arrow keys or WASD to turn and walk, and Space to swing. Callers use the arrow keys, X for Stop and Space for HIT.",
       "8": "From the second lap the pots sway on the rope, and in the third they swing wider, so time your hit.",
       "9": "Stand still for 15 seconds while blindfolded and a bot walks for you. Touch any control to take over."
+    },
+    "football": {
+      "1": "Two teams, Red Stars and Blue Dragons, each with 4 players and a keeper. People are split evenly and the computer fills the gaps. Most goals at full time wins.",
+      "2": "You control one footballer, the one with the yellow name tag. Pass to a teammate and you take control of whoever receives the ball.",
+      "3": "With the ball: tap Pass for a ground pass to the teammate in front of you, hold it for a lob. Hold Shoot to build power and let go; push the stick up or down to pick a corner. Hold too long and it flies over the bar.",
+      "4": "Without the ball: get close to win it, use Slide to win it faster at the risk of losing your balance, or Switch to jump to a teammate nearer the ball.",
+      "5": "Press Shoot or Pass before the ball reaches you to volley or head it first time.",
+      "6": "Hold Sprint to run flat out; once you are tired you need to recover. Shooting while running across goal bends the ball.",
+      "7": "The fire bar under your team name fills up as you pass, tackle and save, and fills faster when you are behind. When it is full your next strong shot is a fire shot that keepers can barely stop.",
+      "8": "Boards around the pitch keep the ball in play, so there are no throw-ins or corners. If it is level at full time you play one more minute and the first goal wins.",
+      "9": "On a computer: WASD or arrows to run, J to pass, K or Space to shoot, Shift to sprint. After 15 idle seconds the computer plays for you until you touch the controls again."
+    },
+    "badminton": {
+      "1": "Two people play singles, three or four play doubles, and the computer partners anyone left over. First side to the target wins, but you must lead by at least 2 points.",
+      "2": "You lose the point if the shuttle lands on your side, or if you hit it out or into the net. In singles the two darker side lanes are out.",
+      "3": "The yellow ring on the court is where to meet the shuttle. Press a shot button as the outer ring closes on the inner one: good timing is “Perfect!”, too early and you miss.",
+      "4": "Smash: a high shuttle is hammered down, one at body height is driven flat, and a low one can only be lifted. Very high shuttles get a jump smash.",
+      "5": "Clear: push your rival to the back and buy time to recover. Drop: let it fall just over the net, deadliest when your rival is far away.",
+      "6": "Hold the stick left or right as you press to choose a side. Let go of the stick and your player runs to the shuttle alone, but steering yourself is faster.",
+      "7": "Perfect hits, smashes and lost points fill the power bar under your name. When it is full your next smash is a thunder smash that is very hard to return.",
+      "8": "Whoever wins the point serves next. The three buttons are three serves: fast, high and short. Hold the shuttle for more than 6 seconds and it is served for you.",
+      "9": "On a computer: WASD or arrows to run, J or Space to smash, K to clear, L to drop. After 15 idle seconds the computer plays for you until you touch the controls again."
     }
   },
   "friends": {
@@ -1480,7 +1529,6 @@
     "pickLabel": "Take sheet {sheet}",
     "sheetTakenLabel": "Sheet {sheet}, taken by {name}",
     "intro": "Lô tô, lô tô! Win and shout, miss and laugh!",
-    "introVoice": "Lo to, lo to! Which number will it be?",
     "noneYet": "No numbers yet",
     "allCalled": "Called {count}",
     "tableTitle": "Numbers called",
@@ -1504,8 +1552,6 @@
     "checked": "{name}: it’s a real Kinh!",
     "missed": "Had a full row but shouted too late: {names}",
     "empty": "The cage is empty and nobody shouted Kinh!",
-    "voiceOn": "Read numbers aloud",
-    "voiceOff": "Stop reading aloud",
     "expand": "Expand",
     "shrink": "Shrink",
     "winningNumbers": "Winning row"
@@ -1552,8 +1598,6 @@
     "ready": "Placed",
     "bonus": "wins ×{count}",
     "history": "Earlier rounds",
-    "voiceOn": "Read aloud",
-    "voiceOff": "Stop reading aloud",
     "expand": "Expand",
     "shrink": "Shrink"
   },
@@ -1562,7 +1606,6 @@
     "board": "Village yard with clay pots",
     "scores": "Scores",
     "turn": "Turn {turn}/{total}",
-    "voice": "Read the shouts aloud",
     "expand": "Fill the screen",
     "shrink": "Exit full screen",
     "noWebgl": "This browser cannot draw 3D. Turn on hardware acceleration or open the game in Chrome.",
@@ -1611,5 +1654,105 @@
     "draw": "Everybody ties!",
     "keysStriker": "Arrow keys or WASD to turn and walk, Space to swing",
     "keysCaller": "Arrow keys to shout Left, Ahead, Right, Back; X for Stop; Space for HIT"
+  },
+  "football": {
+    "you": "You",
+    "board": "Football pitch",
+    "teams": {
+      "0": "Red Stars",
+      "1": "Blue Dragons"
+    },
+    "playFor": {
+      "0": "You play for Red Stars",
+      "1": "You play for Blue Dragons"
+    },
+    "watching": "You are watching this match",
+    "shirt": "No. {number}",
+    "fever": "A full bar gives you a fire shot",
+    "golden": "Extra time: next goal wins!",
+    "expand": "Fill the screen",
+    "shrink": "Shrink",
+    "noWebgl": "This browser cannot draw 3D graphics. Turn on hardware acceleration or open it in Chrome.",
+    "stick": "Movement stick",
+    "sprint": "Sprint",
+    "pass": "Pass",
+    "shoot": "Shoot",
+    "switch": "Switch",
+    "slide": "Slide",
+    "replay": "REPLAY",
+    "goal": "GOAL!!!",
+    "ownGoal": "Own goal!",
+    "ownShort": "(own goal)",
+    "assist": "assist {name}",
+    "moments": {
+      "fire": "🔥 {name} hits a fire shot!",
+      "save": "🧤 What a save!",
+      "burn": "🔥 The keeper is blown away!",
+      "post": "Off the post!",
+      "header": "{name} takes flight!",
+      "golden": "Extra time! Golden goal!"
+    },
+    "draw": "It ends in a draw",
+    "teamWins": "{team} win!",
+    "possession": "Possession",
+    "shots": "Shots",
+    "keys": "WASD or arrows: run · J: pass, switch · K or Space: shoot, slide · Shift: sprint"
+  },
+  "badminton": {
+    "you": "You",
+    "partner": "Computer partner",
+    "board": "Badminton court",
+    "watching": "You are watching this match",
+    "goal": "First to {points} points wins",
+    "target": "Play to {points}",
+    "matchPoint": "Match point!",
+    "fever": "A full bar turns your next smash into a thunder smash",
+    "expand": "Fill the screen",
+    "shrink": "Shrink",
+    "noWebgl": "This browser cannot draw 3D graphics. Turn on hardware acceleration or open it in Chrome.",
+    "stick": "Movement stick",
+    "shots": {
+      "smash": "Smash",
+      "clear": "Clear",
+      "drop": "Drop"
+    },
+    "serves": {
+      "smash": "Fast serve",
+      "clear": "High serve",
+      "drop": "Short serve"
+    },
+    "yourServe": "Your serve: press any shot button",
+    "theirServe": "{name} to serve",
+    "perfect": "Perfect!",
+    "whiff": "Missed!",
+    "touches": "hits",
+    "moments": {
+      "smash": "{name} smash {speed} km/h!",
+      "thunder": "⚡ {name} thunder smash {speed} km/h!",
+      "tape": "Off the tape!"
+    },
+    "headlines": {
+      "in": "In!",
+      "out": "Out!",
+      "net": "Into the net!",
+      "smash": "Smash winner!",
+      "drop": "Lovely touch!",
+      "ace": "Service winner!"
+    },
+    "calls": {
+      "in": "In!",
+      "out": "Out!",
+      "net": "Net!"
+    },
+    "pointFor": "Point for {name} · {hits} hits",
+    "hawk": "Hawk-eye",
+    "margin": "{cm} cm from the line",
+    "wins": "{name} win!",
+    "draw": "It ends in a draw",
+    "longest": "Longest rally",
+    "hits": "{hits} hits",
+    "fastest": "Fastest smash",
+    "smashes": "Smashes",
+    "keys": "WASD or arrows: run, pick a side · J or Space: smash · K: clear · L: drop"
   }
 }

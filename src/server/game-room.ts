@@ -799,7 +799,10 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> implements Draina
     let changed = false;
     this.seats.forEach((seat, index) => {
       if (!seat || seat.isBot || seat.away || this.isOut(index)) return;
-      if (realtime.isResting?.(this.gameState, index)) seat.lastMoveAt = now;
+      // Lúc không ai phải bấm gì thì đồng hồ đứng lại, chứ không đếm lại từ đầu: game có những pha ngắn
+      // như cầu lông mà đếm lại thì người bỏ đi không bao giờ bị phát hiện.
+      if (realtime.isResting?.(this.gameState, index))
+        seat.lastMoveAt = Math.min(now, seat.lastMoveAt + realtime.tickMs);
       if (now - seat.lastMoveAt < IDLE_UNTIL_AWAY_MS) return;
       seat.away = true;
       changed = true;
@@ -896,7 +899,7 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> implements Draina
    */
   private countRound(players: SeatState[], { places, reason }: RoomResult): void {
     const counted = GAME_CATALOG[this.gameId].party
-      ? reason === "finished"
+      ? reason === "finished" && places.some((place) => place !== 1)
       : places.filter((place) => place === 1).length === 1;
     players.forEach(({ playerId }, index) => {
       const { wins, streak } = this.scoreOf(playerId);

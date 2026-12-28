@@ -4,7 +4,7 @@ import { TICK_MS, shrinkStart, type EffectKind, type SnakeEvent } from "@/games/
 import { readFood } from "@/games/snake/wire";
 import { playSound } from "../../sound";
 import { Effects } from "../bomber/effects";
-import { ServerClock } from "../racing/timeline";
+import { ServerClock } from "../server-clock";
 import type { LiveFeed } from "../types";
 import type { SnakeInput } from "./controls";
 import { Crawler, headOf } from "./crawler";
@@ -45,7 +45,7 @@ const MAP_EVERY_MS = 100;
 export class SnakeEngine {
   private readonly world: Effects;
   private readonly air: Effects;
-  private readonly clock = new ServerClock();
+  private readonly clock = new ServerClock(TICK_MS);
   private readonly renderer: Renderer;
   private readonly crawlers: Crawler[];
   private readonly watcher: ResizeObserver;

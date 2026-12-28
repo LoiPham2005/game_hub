@@ -1,17 +1,7 @@
 "use client";
 
-import {
-  Check,
-  Crown,
-  Eye,
-  Maximize2,
-  Megaphone,
-  MegaphoneOff,
-  Minimize2,
-  Star,
-  X,
-} from "lucide-react";
-import { useTranslations, useLocale } from "next-intl";
+import { Check, Crown, Eye, Maximize2, Minimize2, Star, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Avatar } from "@/components/avatar";
 import type { BauCuaMove, BauCuaView } from "@/games/baucua/game";
@@ -26,7 +16,7 @@ import {
   sumOf,
 } from "@/games/baucua/logic";
 import { cn } from "@/lib/cn";
-import { playSound } from "../../sound";
+import { playSound, prepareCrowd } from "../../sound";
 import { BoardBanner } from "../board-banner";
 import { Branch } from "../branch";
 import { Festive } from "../festive";
@@ -34,7 +24,7 @@ import { seatColor, seatName, type BoardProps } from "../types";
 import { useCue } from "../use-cue";
 import { useFullStage } from "../use-full-stage";
 import { useReached } from "../use-reached";
-import { useVoice } from "../voice";
+import { MuteButton } from "../mute-button";
 import { BowlLid, Die, Plate } from "./bowl";
 import { SymbolArt } from "./symbol-art";
 import "./baucua.css";
@@ -56,7 +46,6 @@ function Coin({ className }: { className?: string }) {
 
 export function BauCuaBoard({ view, snapshot, you, onMove }: BoardProps<BauCuaView, BauCuaMove>) {
   const t = useTranslations("games.baucua");
-  const voice = useVoice(useLocale());
   const game = snapshot.game!;
   const { stage, phaseId, dice } = view;
   const count = view.coins.length;
@@ -103,6 +92,7 @@ export function BauCuaBoard({ view, snapshot, you, onMove }: BoardProps<BauCuaVi
   const hasLeader = view.round > 1 || stage === "over";
   const storm = dice && dice.every((die) => die === dice[0]) ? dice[0]! : null;
 
+  useEffect(prepareCrowd, []);
   useEffect(() => {
     const petals = new Festive(festiveCanvas.current!);
     festive.current = petals;
@@ -125,11 +115,9 @@ export function BauCuaBoard({ view, snapshot, you, onMove }: BoardProps<BauCuaVi
   useCue(`${stage}-${phaseId}`, () => {
     if (stage === "shake") {
       playSound("shaking");
-      if (isLast) voice.say(t("lastRound"));
     }
     if (stage === "bet") {
       playSound("thud", 0.5);
-      if (!isLast) voice.say(t("placeBets"));
     }
     if (stage === "open") playSound("drum", 0.7);
   });
@@ -141,12 +129,12 @@ export function BauCuaBoard({ view, snapshot, you, onMove }: BoardProps<BauCuaVi
     const die = dice![read - 1]!;
     playSound("bell", 0.7);
     burst(die, 14);
-    voice.say(symbol(die), { rate: 1.15, isNext: read > 1 });
   });
   useCue(isOpening && isPaid ? phaseId : "", () => {
     if (!isOpening) return;
     if (storm !== null) {
       playSound("firecracker");
+      playSound("cheer", 0.8);
       burst(storm, 70);
     }
     if (isLast) {
@@ -155,6 +143,7 @@ export function BauCuaBoard({ view, snapshot, you, onMove }: BoardProps<BauCuaVi
     }
     if (me === null) return;
     playSound(view.gains[me]! > 0 ? "cash" : "pocket");
+    if (view.gains[me]! < 0) playSound("aww", 0.35);
   });
   const peekCount = view.peeked.filter((die) => die !== null).length;
   useCue(peekCount, () => {
@@ -429,17 +418,7 @@ export function BauCuaBoard({ view, snapshot, you, onMove }: BoardProps<BauCuaVi
           </BoardBanner>
         )}
         <div className="bc-tools">
-          {voice.hasVoice && (
-            <button
-              type="button"
-              onClick={voice.toggle}
-              aria-pressed={voice.isOn}
-              aria-label={t(voice.isOn ? "voiceOff" : "voiceOn")}
-              title={t(voice.isOn ? "voiceOff" : "voiceOn")}
-            >
-              {voice.isOn ? <Megaphone aria-hidden="true" /> : <MegaphoneOff aria-hidden="true" />}
-            </button>
-          )}
+          <MuteButton />
           {isPlaying && (
             <button
               type="button"

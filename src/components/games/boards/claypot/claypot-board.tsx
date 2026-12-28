@@ -10,10 +10,8 @@ import {
   Minimize2,
   RotateCcw,
   RotateCw,
-  Volume2,
-  VolumeX,
 } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import {
   useCallback,
   useEffect,
@@ -38,14 +36,12 @@ import { drawFace } from "../avatar-face";
 import { seatColor, seatName, type BoardProps } from "../types";
 import { useCue } from "../use-cue";
 import { useFullStage } from "../use-full-stage";
-import { useVoice } from "../voice";
+import { MuteButton } from "../mute-button";
 import { ClaypotEngine, type MapParts } from "./engine";
 import { WALK_MS, hudOf, type Hud } from "./hud";
 import { Steering, listenCalls, type SteerAction } from "./steering";
 import "./claypot.css";
 
-/** Cả bàn hô cùng lúc thì giọng đọc chỉ kịp đọc bấy nhiêu. */
-const SAY_GAP_MS = 750;
 const POT_ICONS: Record<PotKind | "miss", string> = {
   gold: "🪙",
   candy: "🍬",
@@ -71,7 +67,6 @@ export function ClaypotBoard({
   onMove,
 }: BoardProps<ClaypotView, ClaypotMove>) {
   const t = useTranslations("games.claypot");
-  const locale = useLocale();
   const stageRef = useRef<HTMLDivElement>(null);
   const faces = useRef<HTMLDivElement>(null);
   const anchors = useRef<(HTMLElement | null)[]>([]);
@@ -79,7 +74,6 @@ export function ClaypotBoard({
   const send = useRef(onMove);
   const [hud, setHud] = useState<Hud>(() => hudOf(view));
   const [isBroken, setIsBroken] = useState(false);
-  const { hasVoice, isOn, toggle, say } = useVoice(locale);
 
   const isPlaying = snapshot.status === "playing";
   const [wantsFull, setWantsFull] = useFullStage(isPlaying, you !== null);
@@ -137,13 +131,9 @@ export function ClaypotBoard({
     (last, call) => (call && call.id > (last?.id ?? 0) ? call : last),
     null,
   );
-  const saidAt = useRef(0);
   useCue(latest?.id ?? 0, () => {
     if (!latest) return;
     playSound("hey", isBlind || latest.seat === you ? 0.8 : 0.35);
-    if (!isBlind || performance.now() - saidAt.current < SAY_GAP_MS) return;
-    saidAt.current = performance.now();
-    say(t(`calls.${latest.word}`), { rate: 1.25 });
   });
   useCue(`${hud.turn}-${stage}`, () => {
     if (stage === "ready") playSound("gong", 0.5);
@@ -225,17 +215,7 @@ export function ClaypotBoard({
         </ol>
 
         <div className="cp-tools">
-          {hasVoice && you !== null && (
-            <button
-              type="button"
-              aria-pressed={isOn}
-              aria-label={t("voice")}
-              title={t("voice")}
-              onClick={toggle}
-            >
-              {isOn ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
-            </button>
-          )}
+          <MuteButton />
           <button
             type="button"
             hidden={!isPlaying || isBroken}

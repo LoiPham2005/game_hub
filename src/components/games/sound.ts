@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { crowdVoice, type CrowdVoice } from "./crowd-voices";
 
 type Note =
   "place" | "roll" | "kick" | "turn" | "win" | "lose" | "ball" | "rail" | "pocket" | "pop";
@@ -54,8 +55,15 @@ type Effect =
   | "firecracker"
   | "shaking"
   | "footstep"
-  | "hey";
-type Sound = Note | Effect;
+  | "hey"
+  | "racketHit"
+  | "smashHit"
+  | "bootKick"
+  | "referee"
+  | "fullTime"
+  | "netHit";
+type Crowd = Exclude<CrowdVoice, "murmur">;
+type Sound = Note | Effect | Crowd;
 
 /** [tần số Hz, bắt đầu s, dài s] — tổng hợp bằng WebAudio, không cần tệp âm thanh. */
 const NOTES: Record<Note, [number, number, number][]> = {
@@ -156,7 +164,104 @@ function drumbeat(start: number, loudness: number): Layer[] {
   ];
 }
 
+/** Còi trọng tài: hai âm sát nhau nghe rung như còi bi. */
+function refereeBlast(start: number, length: number): Layer[] {
+  return [2350, 2480].map((frequency) => ({
+    source: "square" as const,
+    pitch: [[start, frequency]] as [number, number][],
+    vibrato: [34, 90] as [number, number],
+    loudness: [
+      [start, 0],
+      [start + 0.02, 0.045],
+      [start + length, 0.04],
+      [start + length + 0.06, 0],
+    ] as [number, number][],
+  }));
+}
+
 const EFFECTS: Record<Effect, Layer[]> = {
+  racketHit: [
+    {
+      source: "triangle",
+      pitch: [
+        [0, 1250],
+        [0.05, 620],
+      ],
+      loudness: [
+        [0, 0.5],
+        [0.07, 0],
+      ],
+    },
+    {
+      source: "noise",
+      pitch: [[0, 2600]],
+      loudness: [
+        [0, 0.42],
+        [0.035, 0],
+      ],
+    },
+  ],
+  smashHit: [
+    {
+      source: "square",
+      pitch: [
+        [0, 900],
+        [0.07, 170],
+      ],
+      loudness: [
+        [0, 0.36],
+        [0.1, 0],
+      ],
+    },
+    {
+      source: "noise",
+      pitch: [
+        [0, 3400],
+        [0.12, 900],
+      ],
+      loudness: [
+        [0, 0.8],
+        [0.03, 0.4],
+        [0.16, 0],
+      ],
+    },
+  ],
+  bootKick: [
+    {
+      source: "sine",
+      pitch: [
+        [0, 190],
+        [0.09, 58],
+      ],
+      loudness: [
+        [0, 0.6],
+        [0.13, 0],
+      ],
+    },
+    {
+      source: "noise",
+      pitch: [[0, 1300]],
+      loudness: [
+        [0, 0.34],
+        [0.045, 0],
+      ],
+    },
+  ],
+  referee: refereeBlast(0, 0.42),
+  fullTime: [...refereeBlast(0, 0.28), ...refereeBlast(0.45, 0.28), ...refereeBlast(0.9, 0.95)],
+  netHit: [
+    {
+      source: "noise",
+      pitch: [
+        [0, 4200],
+        [0.28, 1500],
+      ],
+      loudness: [
+        [0, 0.3],
+        [0.32, 0],
+      ],
+    },
+  ],
   drum: [0, 0.36, 0.72, 0.9, 1.08, 1.44].flatMap((start, index) =>
     drumbeat(start, index === 5 ? 0.75 : 0.5),
   ),
@@ -1001,6 +1106,29 @@ function playLayer(audio: AudioContext, layer: Layer, volume: number): void {
   source.stop(end);
 }
 
+const CROWD_LEVEL: Record<Crowd, number> = { cheer: 0.75, aww: 0.6, ooh: 0.5, applause: 0.5 };
+/** Dựng tiếng hơi lâu thì thôi, reo muộn quá nghe lạc. */
+const CROWD_LATE_MS = 700;
+
+/** Dựng sẵn tiếng khán đài lúc vào bàn, để tới lúc cần là phát ngay. */
+export function prepareCrowd(): void {
+  for (const kind of Object.keys(CROWD_LEVEL) as Crowd[]) void crowdVoice(kind).catch(() => {});
+}
+
+async function playCrowd(audio: AudioContext, kind: Crowd, volume: number): Promise<void> {
+  const asked = performance.now();
+  const buffer = await crowdVoice(kind).catch(() => null);
+  if (!buffer || performance.now() - asked > CROWD_LATE_MS) return;
+  const source = audio.createBufferSource();
+  const gain = audio.createGain();
+  source.buffer = buffer;
+  // Lệch cao độ một chút để hai lần reo không giống hệt nhau.
+  source.playbackRate.value = 0.94 + Math.random() * 0.12;
+  gain.gain.value = volume * CROWD_LEVEL[kind];
+  source.connect(gain).connect(audio.destination);
+  source.start();
+}
+
 /** `volume`: 0 tới 1. */
 export function playSound(sound: Sound, volume = 1): void {
   if (isMuted()) return;
@@ -1009,6 +1137,10 @@ export function playSound(sound: Sound, volume = 1): void {
   if (context.state === "suspended") void context.resume();
   if (context.state !== "running") return;
 
+  if (sound in CROWD_LEVEL) {
+    void playCrowd(context, sound as Crowd, volume);
+    return;
+  }
   if (sound in EFFECTS) {
     for (const layer of EFFECTS[sound as Effect]) playLayer(context, layer, volume);
     return;
@@ -1092,6 +1224,53 @@ export function createEngineSound(): EngineSound {
       if (!nodes) return;
       for (const source of nodes.sources) source.stop();
       nodes.master.disconnect();
+      nodes = null;
+    },
+  };
+}
+
+/** Tiếng rì rầm của khán đài, to và sáng dần khi sắp có chuyện. */
+export type CrowdSound = { set: (thrill: number) => void; stop: () => void };
+
+export function createCrowdSound(): CrowdSound {
+  let nodes: { gain: GainNode; tone: BiquadFilterNode; source: AudioBufferSourceNode } | null =
+    null;
+  let murmur: AudioBuffer | null = null;
+  let isStopped = false;
+  prepareCrowd();
+  void crowdVoice("murmur").then(
+    (buffer) => (murmur = buffer),
+    () => {},
+  );
+
+  const start = (audio: AudioContext, buffer: AudioBuffer) => {
+    const gain = audio.createGain();
+    gain.gain.value = 0;
+    const tone = audio.createBiquadFilter();
+    tone.type = "lowpass";
+    tone.frequency.value = 900;
+    const source = audio.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    source.connect(tone).connect(gain).connect(audio.destination);
+    source.start();
+    return { gain, tone, source };
+  };
+
+  return {
+    set(thrill) {
+      context ??= new AudioContext();
+      if (isStopped || !murmur || context.state !== "running") return;
+      nodes ??= start(context, murmur);
+      const now = context.currentTime;
+      nodes.tone.frequency.setTargetAtTime(900 + thrill * 3_200, now, 0.25);
+      nodes.source.playbackRate.setTargetAtTime(1 + thrill * 0.14, now, 0.4);
+      nodes.gain.gain.setTargetAtTime(isMuted() ? 0 : 0.1 + thrill * 0.3, now, 0.25);
+    },
+    stop() {
+      isStopped = true;
+      nodes?.source.stop();
+      nodes?.gain.disconnect();
       nodes = null;
     },
   };

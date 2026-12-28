@@ -38,6 +38,8 @@ const WIDE_BOARDS: ReadonlySet<string> = new Set<GameId>([
   "loto",
   "baucua",
   "claypot",
+  "football",
+  "badminton",
 ]);
 /** Các game khác tự có màn ăn mừng trên bàn. */
 const CONFETTI_GAMES: ReadonlySet<string> = new Set<GameId>([
@@ -362,7 +364,7 @@ function Result({ snapshot }: { snapshot: RoomSnapshot }) {
           {t("rating", { delta: format.number(delta, { signDisplay: "exceptZero" }) })}
         </p>
       )}
-      {isParty && (
+      {isParty && !isDraw && (
         <p className="mt-1 text-muted">
           {t("winners", { names: names.filter((_, index) => places[index] === 1).join(", ") })}
         </p>

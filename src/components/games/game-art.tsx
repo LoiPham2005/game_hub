@@ -35,6 +35,8 @@ export const GAME_LOOKS: Record<GameId, GameLook> = {
   loto: { color: "#e2571f", edge: "#9a2f0c", ink: "#ffffff", Art: LotoArt },
   baucua: { color: "#0f7a6b", edge: "#07493f", ink: "#ffffff", Art: BauCuaArt },
   claypot: { color: "#c4477a", edge: "#7d2450", ink: "#ffffff", Art: ClaypotArt },
+  badminton: { color: "#12805c", edge: "#0a4a35", ink: "#ffffff", Art: BadmintonArt },
+  football: { color: "#2f9a45", edge: "#15592a", ink: "#ffffff", Art: FootballArt },
 };
 
 export function gameStyle(gameId: GameId): CSSProperties {
@@ -64,6 +66,155 @@ export function GameThumb({ gameId, className }: { gameId: GameId; className?: s
       gameId={gameId}
       className={cn("size-12 flex-none rounded-token-sm ring-1 ring-line", className)}
     />
+  );
+}
+
+/** Bật nhảy đập cầu cắm qua lưới. */
+function BadmintonArt() {
+  const columns = Array.from({ length: 34 }, (_, index) => index);
+  return (
+    <g>
+      <path d="M0 0H400V300H0Z" fill="#162b5c" />
+      <path d="M40 0L-60 230H170ZM360 0L230 230H470Z" fill="#cfe0ff" fillOpacity="0.12" />
+      {Array.from({ length: 57 }, (_, index) => (
+        <circle
+          key={index}
+          cx={(index % 19) * 22.4 + (Math.floor(index / 19) % 2) * 11}
+          cy={112 + Math.floor(index / 19) * 21}
+          r="9"
+          fill={["#e8463c", "#f6c342", "#2f7bff", "#f4f1ea", "#5cc48a"][(index * 7) % 5]}
+          fillOpacity="0.5"
+        />
+      ))}
+      <path d="M0 176H400V300H0Z" fill="#12805c" />
+      <path
+        d="M-20 208H420M60 176L-30 300M340 176L430 300M200 176V300"
+        fill="none"
+        stroke="#ffffff"
+        strokeWidth="4"
+      />
+      <g stroke="#dfe8f5" strokeOpacity="0.55" strokeWidth="1.6">
+        {columns.map((index) => (
+          <path key={index} d={`M${index * 12.4} 164V232`} />
+        ))}
+        <path d="M0 176H400M0 188H400M0 200H400M0 212H400M0 224H400" />
+      </g>
+      <path d="M0 160H400" stroke="#ffffff" strokeWidth="9" />
+      <g strokeLinecap="round" strokeLinejoin="round" fill="none">
+        <path d="M118 176L92 214L56 206" stroke="#e9b48a" strokeWidth="17" />
+        <path d="M134 176L160 210L142 244" stroke="#e9b48a" strokeWidth="17" />
+        <path d="M58 205L48 204M144 240L141 250" stroke="#ffd23c" strokeWidth="20" />
+        <path d="M112 162L142 162" stroke="#2a2f3f" strokeWidth="36" />
+        <path d="M130 104L126 150" stroke="#e62e2a" strokeWidth="42" />
+        <path d="M116 104L82 86L70 54" stroke="#e9b48a" strokeWidth="14" />
+        <path d="M146 100L178 74L194 40" stroke="#e9b48a" strokeWidth="14" />
+        <path d="M194 40L214 12" stroke="#20242f" strokeWidth="6" />
+      </g>
+      <circle cx="138" cy="64" r="21" fill="#e9b48a" />
+      <path
+        d="M117 62A21 21 0 0 1 158 56Q138 46 117 62Z"
+        fill="#1d1519"
+        stroke="#1d1519"
+        strokeWidth="5"
+      />
+      <path d="M118 62L158 57" stroke="#ffffff" strokeWidth="5" />
+      <g transform="translate(236 -6) rotate(38)">
+        <ellipse
+          rx="25"
+          ry="33"
+          fill="#ffffff"
+          fillOpacity="0.25"
+          stroke="#ffd23c"
+          strokeWidth="6"
+        />
+        <path
+          d="M-14 -24V24M-5 -31V31M5 -31V31M14 -24V24M-23 -10H23M-24 0H24M-23 10H23"
+          stroke="#ffffff"
+          strokeWidth="1.6"
+        />
+      </g>
+      <path d="M250 22L318 92L330 78Z" fill="#ffe14a" fillOpacity="0.75" />
+      <path d="M262 26L322 88L327 82Z" fill="#ffffff" />
+      <g transform="translate(340 104) rotate(-45)">
+        <path d="M-24 -40H24L9 6H-9Z" fill="#ffffff" stroke="#17202f" strokeWidth="4" />
+        <path d="M-9 -38L-4 4M9 -38L4 4M0 -38V4" stroke="#aab6c6" strokeWidth="2.5" />
+        <path d="M-10 4H10V11H-10Z" fill="#1f9d61" />
+        <path d="M-11 11H11A11 14 0 0 1 -11 11Z" fill="#f6ead2" stroke="#17202f" strokeWidth="4" />
+      </g>
+    </g>
+  );
+}
+
+/** Cú sút lửa bay vào góc cao, thủ môn với không tới. */
+function FootballArt() {
+  const net = Array.from({ length: 13 }, (_, index) => index);
+  return (
+    <g>
+      <path d="M0 0H400V300H0Z" fill="#0f2f63" />
+      <g fill="#ffe9a8" fillOpacity="0.85">
+        <path d="M22 20h52v22H22ZM326 20h52v22h-52Z" />
+      </g>
+      <path d="M48 42L-30 210H170ZM352 42L230 210H430Z" fill="#ffe9a8" fillOpacity="0.1" />
+      {Array.from({ length: 54 }, (_, index) => (
+        <circle
+          key={index}
+          cx={(index % 18) * 23.6 + (Math.floor(index / 18) % 2) * 12}
+          cy={74 + Math.floor(index / 18) * 21}
+          r="9.5"
+          fill={["#e8463c", "#f6c342", "#2f7bff", "#f4f1ea", "#e8463c"][(index * 7) % 5]}
+          fillOpacity="0.72"
+        />
+      ))}
+      <path d="M0 132H400V300H0Z" fill="#2f9a45" />
+      <path d="M0 164H400V198H0ZM0 236H400V276H0Z" fill="#3bad52" />
+      <g stroke="#ffffff" strokeOpacity="0.5" strokeWidth="2">
+        {net.map((index) => (
+          <path key={index} d={`M${128 + index * 19} 62V214M128 ${62 + index * 12.6}H356`} />
+        ))}
+      </g>
+      <path d="M124 220V56H360V220" fill="none" stroke="#ffffff" strokeWidth="10" />
+      <path d="M0 220H400" stroke="#ffffff" strokeWidth="6" />
+      <g transform="translate(214 150) rotate(-34)" strokeLinecap="round" strokeWidth="19">
+        <path d="M-30 6L-74 22M-30 14L-66 46" stroke="#23303a" />
+        <path d="M-30 9H22" stroke="#f4c21f" strokeWidth="34" />
+        <path d="M22 2L66 -14M22 14L64 8" stroke="#f4c21f" strokeWidth="15" />
+        <circle cx="72" cy="-16" r="10" fill="#ffffff" />
+        <circle cx="70" cy="9" r="10" fill="#ffffff" />
+        <circle cx="40" cy="6" r="18" fill="#f0c096" />
+        <path
+          d="M24 -2A18 18 0 0 1 56 -4Q42 -8 24 -2Z"
+          fill="#23171a"
+          stroke="#23171a"
+          strokeWidth="5"
+        />
+      </g>
+      <path
+        d="M30 292Q150 250 292 118"
+        fill="none"
+        stroke="#ff5a1f"
+        strokeWidth="34"
+        strokeLinecap="round"
+      />
+      <path
+        d="M96 264Q190 220 296 114"
+        fill="none"
+        stroke="#ffb02e"
+        strokeWidth="21"
+        strokeLinecap="round"
+      />
+      <path
+        d="M170 224Q236 180 298 112"
+        fill="none"
+        stroke="#fff0a0"
+        strokeWidth="10"
+        strokeLinecap="round"
+      />
+      <circle cx="308" cy="101" r="35" fill="#ffffff" stroke="#17202f" strokeWidth="5" />
+      <path
+        d="M308 86L322 96L317 112H299L294 96ZM308 66L300 73L308 86L316 73ZM340 90L329 87L322 96L331 107ZM328 128L329 117L317 112L313 124ZM288 128L287 117L299 112L303 124ZM276 90L287 87L294 96L285 107Z"
+        fill="#17202f"
+      />
+    </g>
   );
 }
 

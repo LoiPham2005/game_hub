@@ -1,0 +1,652 @@
+/* Đá bóng. Cảnh vẽ bằng WebGL; ở đây là khung, bảng tỉ số, băng chữ và nút bấm. */
+
+.fb-game {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+}
+.fb-stage {
+  --glass: rgb(10 16 32 / 0.72);
+  --red: #ef3b32;
+  --blue: #2f7bff;
+  position: relative;
+  container: pitch / size;
+  overflow: hidden;
+  width: min(100%, max(22rem, calc((100dvh - 10rem) * 16 / 9)));
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-lg);
+  background: #14331d;
+  color: #ffffff;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.fb-stage > canvas:first-child {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.fb-stage [data-team="0"] {
+  --team: var(--red);
+}
+.fb-stage [data-team="1"] {
+  --team: var(--blue);
+}
+@media (max-width: 640px) {
+  .fb-stage {
+    aspect-ratio: 4 / 5.6;
+  }
+}
+.fb-full .fb-stage {
+  position: fixed;
+  z-index: 45;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  aspect-ratio: auto;
+  border-radius: 0;
+  touch-action: none;
+}
+.fb-broken {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  background: #14331d;
+  text-align: center;
+}
+.fb-keys {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+@media (pointer: coarse) {
+  .fb-keys {
+    display: none;
+  }
+}
+
+/* Bảng tỉ số kiểu truyền hình. */
+.fb-score {
+  position: absolute;
+  top: max(0.7rem, env(safe-area-inset-top));
+  left: max(0.7rem, env(safe-area-inset-left));
+  z-index: 3;
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: var(--glass);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.35);
+  font-weight: 800;
+  line-height: 1;
+}
+.fb-team {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0 0.75rem 0.7rem;
+  border-left: 5px solid var(--team);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.fb-team[data-team="1"] {
+  flex-direction: row-reverse;
+  padding: 0.55rem 0.7rem 0.75rem 0;
+  border-right: 5px solid var(--team);
+  border-left: 0;
+}
+.fb-team b {
+  min-width: 2.1rem;
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  animation: fb-bump 0.6s;
+}
+.fb-fever {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 5px;
+  background: rgb(255 255 255 / 0.16);
+}
+.fb-fever::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #ffb02e, #ff5a1f);
+  content: "";
+  transform: scaleX(var(--fever));
+  transform-origin: left;
+  transition: transform 0.3s;
+}
+.fb-team[data-team="1"] .fb-fever::after {
+  transform-origin: right;
+}
+.fb-fever[data-ready="true"]::after {
+  background: linear-gradient(90deg, #fff27a, #ff5a1f, #fff27a);
+  background-size: 200% 100%;
+  animation: fb-flame 0.7s linear infinite;
+}
+.fb-clock {
+  order: 3;
+  display: grid;
+  place-items: center;
+  min-width: 4.1rem;
+  background: #ffffff;
+  color: #10182c;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+.fb-clock[data-low="true"] {
+  background: #ffd83d;
+  animation: fb-bump 1s infinite;
+}
+.fb-score[data-golden="true"] .fb-clock {
+  background: linear-gradient(#ffe88a, #ffc21f);
+}
+.fb-golden {
+  position: absolute;
+  top: calc(max(0.7rem, env(safe-area-inset-top)) + 3.2rem);
+  left: max(0.7rem, env(safe-area-inset-left));
+  z-index: 3;
+  padding: 0.3rem 0.7rem;
+  border-radius: 99px;
+  background: linear-gradient(#ffe88a, #ffc21f);
+  color: #4a2c00;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.fb-tools {
+  position: absolute;
+  top: max(0.7rem, env(safe-area-inset-top));
+  right: max(0.7rem, env(safe-area-inset-right));
+  z-index: 5;
+  display: flex;
+  gap: 0.4rem;
+}
+.fb-tools button {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 0.6rem;
+  background: var(--glass);
+  color: #ffffff;
+}
+.fb-tools button[hidden] {
+  display: none;
+}
+.fb-tools svg {
+  width: 1.2rem;
+}
+.fb-radar {
+  position: absolute;
+  bottom: 0.7rem;
+  left: 50%;
+  z-index: 2;
+  width: clamp(8rem, 17cqw, 12.5rem);
+  aspect-ratio: 44 / 27;
+  border-radius: 0.5rem;
+  background: rgb(8 30 16 / 0.5);
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: opacity 0.3s;
+}
+.fb-radar[data-off="true"] {
+  opacity: 0;
+}
+
+/* Bảng tên bay trên đầu từng người do người chơi giữ. */
+.fb-anchor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.fb-anchor[hidden] {
+  display: none;
+}
+.fb-tag {
+  position: absolute;
+  bottom: 0.2rem;
+  left: 0;
+  max-width: 7rem;
+  overflow: hidden;
+  padding: 0.12rem 0.45rem;
+  border-radius: 0.35rem;
+  background: rgb(10 16 32 / 0.6);
+  box-shadow: inset 0 -2px var(--seat);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.fb-anchor[data-self="true"] {
+  z-index: 2;
+}
+.fb-anchor[data-self="true"] .fb-tag {
+  bottom: 0.95rem;
+  background: #fff04a;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+  color: #1a1a08;
+  font-weight: 800;
+}
+.fb-anchor[data-self="true"]::after {
+  position: absolute;
+  bottom: 0.42rem;
+  left: -0.42rem;
+  border: 0.42rem solid transparent;
+  border-top-color: #fff04a;
+  border-bottom: 0;
+  content: "";
+}
+.fb-stamina,
+.fb-charge {
+  position: absolute;
+  bottom: -0.15rem;
+  left: -1.7rem;
+  width: 3.4rem;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: rgb(0 0 0 / 0.5);
+}
+.fb-stamina::after,
+.fb-charge::after {
+  position: absolute;
+  inset: 0;
+  background: #6ef08a;
+  content: "";
+  transform: scaleX(var(--stamina, 1));
+  transform-origin: left;
+}
+.fb-anchor[data-tired="true"] .fb-stamina::after {
+  background: #ff5b4a;
+}
+.fb-charge {
+  bottom: 2.5rem;
+  left: -2.6rem;
+  width: 5.2rem;
+  height: 9px;
+  border: 1px solid #ffffff;
+  opacity: 0;
+}
+.fb-charge::after {
+  background: linear-gradient(90deg, #6ef08a, #ffd83d 60%, #ff5a1f);
+  transform: none;
+  clip-path: inset(0 calc(100% - var(--charge, 0) * 100%) 0 0);
+}
+.fb-anchor[data-charging="true"] .fb-charge {
+  opacity: 1;
+}
+.fb-anchor[data-over="true"] .fb-charge::after {
+  background: #ff2d1f;
+}
+
+/* Mở màn, đếm ngược, băng chữ. */
+.fb-intro {
+  position: absolute;
+  inset: auto 0 8%;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem 1rem;
+  width: min(94%, 38rem);
+  margin-inline: auto;
+  animation: fb-rise 0.6s backwards;
+}
+.fb-intro > div {
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.7rem;
+  background: linear-gradient(120deg, var(--team), rgb(10 16 32 / 0.85));
+}
+.fb-intro > div[data-team="1"] {
+  background: linear-gradient(240deg, var(--team), rgb(10 16 32 / 0.85));
+}
+.fb-intro b {
+  font-size: 1.25rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+.fb-intro ul {
+  display: grid;
+  gap: 0.2rem;
+  margin-top: 0.4rem;
+}
+.fb-intro li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  font-size: 0.9rem;
+}
+.fb-intro li[data-you="true"] {
+  color: #fff04a;
+  font-weight: 800;
+}
+.fb-intro > p {
+  grid-column: 1 / -1;
+  font-weight: 700;
+  text-align: center;
+  text-shadow: 0 2px 6px rgb(0 0 0 / 0.7);
+}
+.fb-count {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  font-size: clamp(5rem, 24cqh, 11rem);
+  font-weight: 900;
+  pointer-events: none;
+  text-shadow: 0 6px 24px rgb(0 0 0 / 0.5);
+  animation: fb-count 0.95s both;
+}
+.fb-replay {
+  position: absolute;
+  top: max(0.9rem, env(safe-area-inset-top));
+  left: 50%;
+  z-index: 4;
+  padding: 0.35rem 0.8rem;
+  border-radius: 0.35rem;
+  background: #ffffff;
+  color: #10182c;
+  font-size: 0.85rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  transform: translateX(-50%);
+  animation: fb-blink 1.2s infinite;
+}
+.fb-goal {
+  position: absolute;
+  inset: auto 0 9%;
+  z-index: 4;
+  padding: 0.6rem 1rem 0.8rem;
+  background: linear-gradient(90deg, transparent, var(--team) 18% 82%, transparent);
+  pointer-events: none;
+  text-align: center;
+  animation: fb-goal 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) backwards;
+}
+.fb-goal strong {
+  display: block;
+  font-size: clamp(3rem, 17cqh, 7.5rem);
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1.05;
+  text-shadow: 0 5px 0 rgb(0 0 0 / 0.28);
+}
+.fb-goal p {
+  font-size: clamp(1rem, 3.4cqh, 1.4rem);
+  font-weight: 700;
+}
+.fb-goal span {
+  margin-left: 0.6rem;
+  opacity: 0.85;
+}
+.fb-goal[data-small="true"] {
+  inset: auto 0 6%;
+  transition: none;
+}
+.fb-goal[data-small="true"] strong {
+  display: none;
+}
+.fb-moment {
+  position: absolute;
+  top: max(0.9rem, env(safe-area-inset-top));
+  left: 63%;
+  z-index: 3;
+  padding: 0.4rem 1rem;
+  border-radius: 99px;
+  background: var(--glass);
+  font-size: clamp(0.9rem, 3cqh, 1.2rem);
+  font-weight: 800;
+  pointer-events: none;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  animation: fb-moment 2s both;
+}
+.fb-moment[data-type="fire"],
+.fb-moment[data-type="burn"] {
+  background: linear-gradient(90deg, #ff3d1f, #ff9a1f);
+}
+.fb-moment[data-type="golden"] {
+  background: linear-gradient(#ffe88a, #ffc21f);
+  color: #4a2c00;
+}
+.fb-over {
+  position: absolute;
+  inset: auto 0 5%;
+  z-index: 4;
+  width: min(92%, 27rem);
+  margin-inline: auto;
+  padding: 0.9rem 1.2rem;
+  border-radius: 0.9rem;
+  background: var(--glass);
+  text-align: center;
+  animation: fb-rise 0.7s 0.4s backwards;
+}
+.fb-over-title {
+  font-size: 1.3rem;
+  font-weight: 900;
+}
+.fb-over-score {
+  font-size: 2.6rem;
+  font-weight: 900;
+  line-height: 1.15;
+}
+.fb-over-score span {
+  padding: 0 0.6rem;
+  border-radius: 0.4rem;
+  background: var(--team);
+}
+.fb-scorers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.15rem 0.9rem;
+  margin-top: 0.5rem;
+  font-size: 0.82rem;
+}
+.fb-scorers li {
+  box-shadow: 0 2px var(--team);
+}
+.fb-over table {
+  width: 100%;
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+}
+.fb-over td {
+  width: 25%;
+  font-weight: 800;
+}
+.fb-over th {
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+/* Cần chạy và nút bấm: chỉ hiện trên máy cảm ứng. */
+.fb-touch {
+  display: none;
+}
+@media (pointer: coarse) {
+  .fb-touch {
+    display: contents;
+  }
+  .fb-radar {
+    bottom: auto;
+    top: calc(max(0.7rem, env(safe-area-inset-top)) + 3.4rem);
+    right: max(0.7rem, env(safe-area-inset-right));
+    left: auto;
+    width: 8rem;
+    transform: none;
+  }
+}
+.fb-stage:not([data-stage="play"]) .fb-touch > * {
+  opacity: 0;
+  pointer-events: none;
+}
+.fb-touch button {
+  --side: max(1rem, calc(env(safe-area-inset-right) + 0.6rem));
+  --low: max(1.3rem, calc(env(safe-area-inset-bottom) + 0.8rem));
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  border: 2px solid rgb(255 255 255 / 0.7);
+  border-radius: 50%;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.1;
+  touch-action: none;
+}
+.fb-touch button:active {
+  filter: brightness(1.25);
+  transform: scale(0.94);
+}
+.fb-touch [data-button="shoot"] {
+  right: var(--side);
+  bottom: calc(var(--low) + 1.4rem);
+  width: 5.4rem;
+  height: 5.4rem;
+  background: rgb(239 59 50 / 0.82);
+  font-size: 0.95rem;
+}
+.fb-touch [data-button="pass"] {
+  right: calc(var(--side) + 5.9rem);
+  bottom: var(--low);
+  width: 4.5rem;
+  height: 4.5rem;
+  background: rgb(47 123 255 / 0.82);
+}
+.fb-touch [data-button="sprint"] {
+  right: calc(var(--side) + 4.4rem);
+  bottom: calc(var(--low) + 5.6rem);
+  width: 3.9rem;
+  height: 3.9rem;
+  background: rgb(31 157 97 / 0.85);
+}
+
+@container pitch (max-width: 480px) {
+  .fb-team {
+    gap: 0.3rem;
+    padding-left: 0.5rem;
+    font-size: 0.68rem;
+  }
+  .fb-team[data-team="1"] {
+    padding-right: 0.5rem;
+  }
+  .fb-team b {
+    min-width: 1.6rem;
+    font-size: 1.25rem;
+  }
+  .fb-clock {
+    min-width: 3.1rem;
+    font-size: 0.95rem;
+  }
+  .fb-radar {
+    width: 3.9rem;
+    aspect-ratio: 27 / 44;
+  }
+  .fb-moment {
+    top: 15%;
+    left: 50%;
+  }
+  .fb-replay {
+    top: calc(max(0.7rem, env(safe-area-inset-top)) + 3.4rem);
+  }
+}
+/* Màn ngang thấp của điện thoại. */
+@container pitch (max-height: 420px) {
+  .fb-intro {
+    bottom: 4%;
+  }
+  .fb-over {
+    bottom: 2%;
+    padding: 0.4rem 1rem;
+  }
+  .fb-over-score {
+    font-size: 1.8rem;
+  }
+}
+
+@keyframes fb-bump {
+  0% {
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(1.25);
+  }
+}
+@keyframes fb-flame {
+  to {
+    background-position: 200% 0;
+  }
+}
+@keyframes fb-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+@keyframes fb-count {
+  0% {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+@keyframes fb-blink {
+  50% {
+    opacity: 0.55;
+  }
+}
+@keyframes fb-goal {
+  from {
+    opacity: 0;
+    transform: scaleX(0.2) skewX(-20deg);
+  }
+}
+@keyframes fb-moment {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0.8rem);
+  }
+  12%,
+  75% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -0.4rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fb-stage * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .fb-moment,
+  .fb-count {
+    animation: none !important;
+  }
+}
