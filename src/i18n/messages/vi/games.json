@@ -19,7 +19,8 @@
     "claypot": "Đập niêu đất",
     "football": "Đá bóng",
     "badminton": "Cầu lông",
-    "shootout": "Đấu súng"
+    "shootout": "Đấu súng",
+    "tanks": "Đại chiến xe tăng"
   },
   "taglines": {
     "caro": "Năm quân thẳng hàng là thắng",
@@ -41,7 +42,8 @@
     "claypot": "Bịt mắt giữa sân đình, nghe cả làng hò, vung gậy! Nhưng có kẻ hô láo.",
     "football": "Sân 5 người, có thủ môn, có cú sút lửa và khán đài hò hét. Kéo bạn bè vào đá chung!",
     "badminton": "Đập sấm sét, bỏ nhỏ sát lưới, mắt diều hâu soi vạch. Đánh đơn hoặc đánh đôi!",
-    "shootout": "Năm loại súng, thùng xăng nổ tung, lăn né và truy nã kẻ dẫn đầu. Bắn nhau 3D tới 8 người!"
+    "shootout": "Năm loại súng, thùng xăng nổ tung, lăn né và truy nã kẻ dẫn đầu. Bắn nhau 3D tới 8 người!",
+    "tanks": "Bắn vỡ tường gạch, nấp bụi, gọi máy bay ném bom. Đấu lẻ, đấu đội hoặc cả nhóm cùng giữ căn cứ trước từng đợt xe địch!"
   },
   "home": {
     "title": "Rủ bạn vào chơi, hoặc đấu với máy",
@@ -129,7 +131,10 @@
       "moon": "Cung trăng",
       "harbor": "Bến cảng",
       "oldtown": "Phố cổ",
-      "rooftop": "Sân thượng đêm"
+      "rooftop": "Sân thượng đêm",
+      "meadow": "Bờ sông",
+      "desert": "Sa mạc",
+      "snow": "Hồ băng"
     },
     "cardMode": {
       "label": "Kiểu chơi",
@@ -226,7 +231,8 @@
     "mode": {
       "label": "Kiểu đấu",
       "solo": "Mỗi người một phe",
-      "team": "Hai đội"
+      "team": "Hai đội",
+      "defend": "Giữ căn cứ: cả phòng cùng phe"
     }
   },
   "rules": {
@@ -413,6 +419,17 @@
       "7": "Hộp cứu thương hồi máu, áo giáp đỡ bớt đạn, quả cầu tím làm súng của bạn mạnh hơn trong 10 giây. Không bị bắn 5 giây thì máu tự hồi.",
       "8": "Mỗi lần hạ được 1 điểm và hồi một ít máu. Người dẫn đầu bị truy nã (dấu ★), hạ được thì gấp đôi điểm. 30 giây cuối mọi điểm nhân đôi.",
       "9": "Đấu hai đội thì ghế 1, 3, 5, 7 là đội Đỏ, ghế 2, 4, 6, 8 là đội Xanh; không bắn trúng đồng đội."
+    },
+    "tanks": {
+      "1": "Chọn một trong ba xe rồi ra sân. Trinh Sát chạy nhanh, bấm chiêu để lao húc. Xung Kích cân bằng, thả được mìn. Hạng Nặng trâu và bắn đau, có quả đạn to nổ lan.",
+      "2": "Mỗi người một phe: hạ xe khác được 1 điểm, hết giờ ai nhiều điểm nhất thì thắng. Nổ xe thì vài giây sau ra sân lại, có khiên che 2 giây cho tới khi bạn bắn.",
+      "3": "Hai đội: ghế 1, 3, 5, 7 là đội Đỏ ở phía dưới, ghế 2, 4, 6, 8 là đội Xanh ở phía trên. Phá được căn cứ địch là thắng luôn; hết giờ thì so điểm hai đội.",
+      "4": "Giữ căn cứ: cả phòng cùng một phe chống từng đợt xe địch từ trên tràn xuống. Mất căn cứ là thua cả đội, qua hết các đợt thì cùng thắng. Chọn 2, 3 hoặc 5 phút thì có 4, 6 hoặc 9 đợt, đợt cuối có xe trùm. Chọn mức càng khó thì xe máy cùng phe càng vụng, bạn phải gánh nhiều hơn.",
+      "5": "Tường gạch bắn là vỡ, khoảng nửa phút sau mọc lại. Tường thép không vỡ, đạn trúng vào thì nảy ra một lần. Nước chặn xe nhưng đạn bay qua được.",
+      "6": "Nấp trong bụi rậm thì địch không thấy bạn, trừ khi họ lại sát hoặc bạn vừa bắn. Trên băng xe trượt dài. Bắn thùng đỏ là nó nổ lan ra chung quanh.",
+      "7": "Đạn hai bên chạm nhau thì cùng nổ, nên bắn chặn được đạn địch. Đạn đi xuyên qua đồng đội mà không làm đau họ.",
+      "8": "Quà trên sân: sao nâng bậc súng (bậc 2 bắn hai viên, bậc 3 mạnh hơn và nảy hai lần), hộp xanh lá vá xe, khiên, tăng tốc, máy bay ném bom và tường gạch cho căn cứ. Nổ xe thì tụt một bậc súng.",
+      "9": "Đấu lẻ và đấu đội: 30 giây cuối mọi điểm nhân đôi. Không bị bắn 5 giây thì xe tự vá dần."
     }
   },
   "friends": {
@@ -510,6 +527,8 @@
     "winner": "{name} thắng",
     "forfeit": "Đối thủ bỏ cuộc",
     "rating": "{delta} điểm",
+    "coopWon": "Cả đội cùng thắng!",
+    "coopLost": "Cả đội thua mất rồi",
     "teamLost": "Phe bạn thua",
     "ended": "Ván đã xong",
     "winners": "Người thắng: {names}"
@@ -739,6 +758,7 @@
     "title": "Ván đã chơi",
     "empty": "Bạn chưa chơi ván nào.",
     "won": "Thắng",
+    "lost": "Thua",
     "draw": "Hoà",
     "place": "Hạng {place}",
     "rated": "Tính điểm",
@@ -1856,5 +1876,116 @@
     "deaths": "Gục",
     "best": "Chuỗi",
     "keys": "WASD: chạy · chuột: ngắm, trái bắn, phải ngắm kỹ · Shift: chạy nhanh · phím cách: nhảy · C: lăn · R: nạp đạn · G: lựu đạn · Q: đổi súng · E: lấy súng · Tab: bảng điểm"
+  },
+  "tanks": {
+    "you": "Bạn",
+    "board": "Sân đấu xe tăng",
+    "watching": "Bạn đang xem trận này",
+    "expand": "Mở to kín màn hình",
+    "shrink": "Thu nhỏ lại",
+    "noWebgl": "Trình duyệt này không vẽ được hình 3D. Hãy bật tăng tốc phần cứng hoặc mở bằng Chrome.",
+    "stick": "Cần chạy",
+    "aimStick": "Cần ngắm và bắn: kéo để bắn, chạm nhẹ để tự ngắm",
+    "modes": {
+      "solo": "Mỗi người một phe",
+      "team": "Hai đội",
+      "defend": "Giữ căn cứ"
+    },
+    "goals": {
+      "solo": "Hạ được nhiều xe nhất thì thắng",
+      "team": {
+        "0": "Bạn ở đội Đỏ. Phá căn cứ phía trên!",
+        "1": "Bạn ở đội Xanh. Phá căn cứ phía dưới!"
+      },
+      "defend": "Đừng để xe địch phá căn cứ!"
+    },
+    "pick": {
+      "title": "Chọn xe của bạn",
+      "waiting": "Đang chờ người khác chọn",
+      "seconds": "Còn {seconds} giây",
+      "speed": "Tốc độ",
+      "armor": "Giáp",
+      "power": "Sức bắn"
+    },
+    "tanks": {
+      "scout": {
+        "name": "Trinh Sát",
+        "skill": "Lao húc",
+        "about": "Chạy nhanh, lao tới húc văng xe địch"
+      },
+      "ranger": {
+        "name": "Xung Kích",
+        "skill": "Thả mìn",
+        "about": "Cân bằng, thả mìn bẫy đường"
+      },
+      "heavy": {
+        "name": "Hạng Nặng",
+        "skill": "Đại pháo",
+        "about": "Trâu nhất, có quả đạn to nổ lan"
+      }
+    },
+    "foes": {
+      "grunt": "Xe địch",
+      "runner": "Xe cảm tử",
+      "brute": "Xe bọc thép",
+      "boss": "Xe trùm"
+    },
+    "double": "Điểm ×2",
+    "doubleNow": "30 giây cuối: điểm nhân đôi!",
+    "wave": "Đợt {wave}/{waves}",
+    "left": "Còn {count} xe",
+    "waveNow": "Đợt {wave} tới rồi!",
+    "bossNow": "Đợt {wave}: xe trùm xuất hiện!",
+    "cleared": "Sạch bóng địch! Căn cứ được vá lại",
+    "rest": "Đợt sau tới trong {seconds}",
+    "base": "Căn cứ",
+    "bases": {
+      "0": "Căn cứ Đỏ",
+      "1": "Căn cứ Xanh"
+    },
+    "downed": "Hạ",
+    "streak": "Chuỗi {count}!",
+    "chains": {
+      "2": "Hạ đôi!",
+      "3": "Hạ ba!",
+      "4": "Hạ bốn!",
+      "5": "Không ai cản nổi!"
+    },
+    "feats": {
+      "first": "Phát súng mở màn",
+      "revenge": "Trả thù",
+      "stopper": "Chặn chuỗi"
+    },
+    "gifts": {
+      "star": "Lên bậc súng!",
+      "repair": "Vá xe",
+      "shield": "Khiên",
+      "turbo": "Tăng tốc",
+      "strike": "Máy bay ném bom!",
+      "wall": "Dựng lại tường"
+    },
+    "hiding": "Đang nấp kín",
+    "shield": "Khiên {seconds}",
+    "turbo": "Tăng tốc {seconds}",
+    "downedBy": "<b>{name}</b> hạ xe bạn",
+    "backIn": "Ra sân lại sau {seconds}",
+    "buttons": {
+      "skill": "Dùng chiêu"
+    },
+    "youWin": "Bạn thắng!",
+    "wins": "{name} thắng!",
+    "draw": "Hai đội hoà nhau",
+    "teamWins": {
+      "0": "Đội Đỏ thắng!",
+      "1": "Đội Xanh thắng!"
+    },
+    "defended": "Giữ được căn cứ rồi!",
+    "overrun": "Căn cứ đã thất thủ",
+    "reached": "Trụ được tới đợt {wave}/{waves}",
+    "score": "Điểm",
+    "kills": "Hạ",
+    "deaths": "Nổ xe",
+    "best": "Chuỗi",
+    "keys": "WASD: chạy · chuột: ngắm, trái bắn, phải dùng chiêu · không dùng chuột thì phím cách bắn (tự ngắm), Shift dùng chiêu · Tab: bảng điểm"
   }
 }

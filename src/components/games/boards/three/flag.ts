@@ -1,15 +1,15 @@
 import { DoubleSide, Mesh, PlaneGeometry, ShaderMaterial, type Texture } from "three";
 import { canvasTexture } from "./kit";
 
-export type FlagKind = "vn" | "red" | "blue";
+export type FlagKind = "vn" | "red" | "blue" | "gold";
 
-/** Cờ đỏ sao vàng, hoặc cờ cổ động của đội đỏ, đội xanh. */
+/** Cờ đỏ sao vàng, cờ vàng sao trắng của căn cứ, hoặc cờ cổ động của đội đỏ, đội xanh. */
 export function flagTexture(kind: FlagKind): Texture {
   return canvasTexture(192, 128, (ctx) => {
-    ctx.fillStyle = kind === "blue" ? "#1f6fe0" : "#da251d";
+    ctx.fillStyle = { vn: "#da251d", red: "#da251d", blue: "#1f6fe0", gold: "#f5a81c" }[kind];
     ctx.fillRect(0, 0, 192, 128);
-    if (kind === "vn") {
-      ctx.fillStyle = "#ffff00";
+    if (kind === "vn" || kind === "gold") {
+      ctx.fillStyle = kind === "vn" ? "#ffff00" : "#ffffff";
       ctx.beginPath();
       for (let i = 0; i < 10; i++) {
         const angle = -Math.PI / 2 + (i * Math.PI) / 5;

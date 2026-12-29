@@ -2,7 +2,7 @@
 
 Web chơi game nhiều người: **caro**, **cờ vua**, **cờ tướng**, **bida 8 bi** (2 người), **cờ cá ngựa**,
 **tiến lên miền Nam**, **đặt bom**, **cờ tỷ phú**, **bắn tọa độ** (2–4 người),
-**đua xe**, **bài màu** (2–6 người), **rắn săn mồi**, **bầu cua** (2–8 người), **lô tô** (2–12 người), **đập niêu đất** (2–8 người), **đá bóng** (2–8 người), **cầu lông** (2–4 người), **đấu súng** (2–8 người), **đối kháng** (2 người) và **ma sói** (5–12 người).
+**đua xe**, **bài màu** (2–6 người), **rắn săn mồi**, **bầu cua** (2–8 người), **lô tô** (2–12 người), **đập niêu đất** (2–8 người), **đá bóng** (2–8 người), **cầu lông** (2–4 người), **đấu súng** (2–8 người), **xe tăng** (2–8 người), **đối kháng** (2 người) và **ma sói** (5–12 người).
 Chơi với người, với máy ba mức, hoặc trộn cả hai trong một phòng. Khách vào chơi không cần tài
 khoản; ván giữa các tài khoản đã đăng nhập thì tính điểm xếp hạng.
 
@@ -202,6 +202,13 @@ chạy lại cho máy đấu nhau: pha cầu trung bình nên khoảng 5–12 ch
 thấy) và server lùi `history` về đúng lúc đó để xét trúng. Số liệu súng ở `guns.ts`, sân và chỗ nhặt đồ ở `maps.ts`, máy chơi ở
 `brain.ts`, tìm đường ở `navigation.ts`, gói khung hình cho nhẹ ở `wire.ts`. Sửa súng hay sân thì cho máy đấu nhau lại: ba phút
 sáu người nên khoảng 70–100 lần hạ, mức khó phải thắng mức dễ.
+
+Xe tăng: game `realtime` nhìn từ trên xuống, đấu lẻ, hai đội hoặc giữ căn cứ. `tanks/tank.ts` tính một nhịp chạy và bắn, server
+và `boards/tanks/tracker.ts` chạy chung. Sân vẽ bằng chữ trong `field.ts`, đạn và nảy ở `shells.ts`, đợt xe địch ở `waves.ts`,
+máy chơi và xe địch ở `brain.ts`. Giữ căn cứ là chế độ cả phòng cùng phe: khai `coopWhen` trong `GAME_CATALOG`, trả `places`
+toàn 1 (cùng thắng) hoặc toàn 2 (cùng thua), phòng tự lo phần kết quả, tỉ số và người bỏ cuộc; ván này không tính Elo. Ở chế độ
+đó máy là đồng đội nên mức khó bị đảo: mức Dễ cho đồng đội giỏi. Sửa số liệu thì cho máy đấu nhau lại: một người mức vừa cùng
+ba máy, ván 3 phút nên thắng khoảng 10/12 ở mức Vừa và 3/12 ở mức Khó.
 
 Âm thanh: không có giọng đọc, không có tệp thu sẵn; mọi tiếng dựng bằng WebAudio trong `components/games/sound.ts`. Tiếng
 khán đài (`cheer` reo, `aww` ồ tiếc, `ooh` trầm trồ, `applause` vỗ tay, `murmur` rì rầm nền) ở `crowd-voices.ts`, dựng một

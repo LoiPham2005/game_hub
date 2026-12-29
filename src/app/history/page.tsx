@@ -34,12 +34,14 @@ export default async function HistoryPage({
         <ul className="panel divide-y divide-line !py-2">
           {items.map((match) => {
             const you = match.players.find((player) => player.isYou);
-            const isDraw = match.players.every((player) => player.place === 1);
+            const isDraw = !match.isCoop && match.players.every((player) => player.place === 1);
             const outcome = isDraw
               ? t("history.draw")
               : you?.place === 1
                 ? t("history.won")
-                : t("history.place", { place: you?.place ?? 0 });
+                : match.isCoop
+                  ? t("history.lost")
+                  : t("history.place", { place: you?.place ?? 0 });
             return (
               <li key={match.id} className="flex items-center gap-4 py-4">
                 {isGameId(match.gameId) && <GameThumb gameId={match.gameId} />}

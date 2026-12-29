@@ -1,7 +1,7 @@
 import { randomInt } from "node:crypto";
 import { CloseCode, Room, type Client } from "@colyseus/core";
 import { z } from "zod";
-import { GAME_CATALOG, type GameId } from "@/games/catalog";
+import { GAME_CATALOG, isCoop, type GameId } from "@/games/catalog";
 import {
   CHAT_MAX_LENGTH,
   CLIENT_MESSAGES,
@@ -332,7 +332,9 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> implements Draina
 
     seat.forfeited = true;
     const remaining = this.seats.filter((s) => s && !s.forfeited);
-    if (remaining.length === 1 || remaining.every((s) => s!.isBot || s!.left)) {
+    // Cùng phe thì bạn bỏ về vẫn chơi tiếp được, máy lái thay.
+    const isAlone = remaining.length === 1 && !this.isCoop;
+    if (isAlone || remaining.every((s) => s!.isBot || s!.left)) {
       const places = this.seats.flatMap((s) => (s ? [s.forfeited ? remaining.length + 1 : 1] : []));
       void this.finish(places, "forfeit");
       return;
@@ -664,6 +666,7 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> implements Draina
 
   /** Người bỏ cuộc luôn xếp sau người ở lại, dù máy đánh thay có về trước. */
   private demoteForfeited(places: number[]): number[] {
+    if (this.isCoop) return places.map((place, seat) => (this.seats[seat]!.forfeited ? 2 : place));
     const key = (seat: number) => places[seat]! + (this.seats[seat]!.forfeited ? 100 : 0);
     const keys = places.map((_, seat) => key(seat));
     return keys.map((own) => 1 + keys.filter((other) => other < own).length);
@@ -893,13 +896,18 @@ export class GameRoom extends Room<{ metadata: RoomMetadata }> implements Draina
     }
   }
 
+  /** Cả phòng cùng một phe. */
+  private get isCoop(): boolean {
+    return isCoop(this.gameId, this.options);
+  }
+
   /**
    * Chỉ người nhất một mình mới được tính thắng: hoà, hoặc nhiều máy cùng ở lại, thì không ai.
    * Game theo phe thì cả phe thắng.
    */
   private countRound(players: SeatState[], { places, reason }: RoomResult): void {
     const counted = GAME_CATALOG[this.gameId].party
-      ? reason === "finished" && places.some((place) => place !== 1)
+      ? reason === "finished" && (this.isCoop || places.some((place) => place !== 1))
       : places.filter((place) => place === 1).length === 1;
     players.forEach(({ playerId }, index) => {
       const { wins, streak } = this.scoreOf(playerId);

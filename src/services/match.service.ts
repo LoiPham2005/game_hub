@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
-import type { GameId } from "@/games/catalog";
+import { isCoop, isGameId, type GameId } from "@/games/catalog";
 import { avatarOf } from "@/lib/avatars";
 import { eloDeltas } from "@/lib/elo";
 import { prisma } from "@/lib/prisma";
@@ -30,7 +30,13 @@ export class MatchService {
   constructor(private readonly db: PrismaClient = prisma) {}
 
   /** Tính điểm khi mọi ghế là tài khoản khác nhau — có máy hoặc khách thì chỉ lưu lịch sử. */
-  static isRated(players: FinishedMatch["players"]): boolean {
+  static isRated({
+    gameId,
+    options,
+    players,
+  }: Pick<FinishedMatch, "gameId" | "options" | "players">): boolean {
+    // Cả phòng cùng phe thì không ai hơn ai.
+    if (isCoop(gameId, options)) return false;
     const ids = players.map((player) => player.userId);
     return players.length > 1 && !ids.includes(null) && new Set(ids).size === ids.length;
   }
@@ -38,7 +44,7 @@ export class MatchService {
   /** Lưu ván và cập nhật Elo trong một transaction. Trả điểm thay đổi theo ghế. */
   async record(match: FinishedMatch): Promise<(number | null)[]> {
     const { gameId, players } = match;
-    const rated = MatchService.isRated(players);
+    const rated = MatchService.isRated(match);
 
     return this.db.$transaction(async (tx) => {
       let deltas: (number | null)[] = players.map(() => null);
@@ -130,6 +136,7 @@ export class MatchService {
         select: {
           id: true,
           gameId: true,
+          options: true,
           rated: true,
           startedAt: true,
           endedAt: true,
@@ -149,8 +156,10 @@ export class MatchService {
     ]);
 
     return {
-      items: matches.map(({ players, ...match }) => ({
+      items: matches.map(({ players, options, ...match }) => ({
         ...match,
+        /** Cả phòng cùng phe: mọi người cùng thắng hoặc cùng thua. */
+        isCoop: isGameId(match.gameId) && isCoop(match.gameId, options as Record<string, unknown>),
         // Không lộ id tài khoản của người khác, chỉ đánh dấu đâu là mình.
         players: players.map(({ userId: id, ...player }) => ({ ...player, isYou: id === userId })),
       })),

@@ -8,7 +8,7 @@ import { useCallback, useEffect, useState } from "react";
 import { InviteFriends } from "@/components/friends/invite-friends";
 import { Button } from "@/components/ui/button";
 import { useDialog } from "@/components/ui/dialog";
-import { GAME_CATALOG, type GameId } from "@/games/catalog";
+import { GAME_CATALOG, isCoop, type GameId } from "@/games/catalog";
 import type { RoomSnapshot } from "@/games/protocol";
 import type { WerewolfView } from "@/games/werewolf/game";
 import { deckProblem, rolesOf } from "@/games/werewolf/roles";
@@ -41,6 +41,7 @@ const WIDE_BOARDS: ReadonlySet<string> = new Set<GameId>([
   "football",
   "badminton",
   "shootout",
+  "tanks",
 ]);
 /** Các game khác tự có màn ăn mừng trên bàn. */
 const CONFETTI_GAMES: ReadonlySet<string> = new Set<GameId>([
@@ -344,16 +345,19 @@ function Result({ snapshot }: { snapshot: RoomSnapshot }) {
   const winner = names[places.indexOf(1)] ?? "";
   const place = played ? places[seat]! : null;
   const isParty = GAME_CATALOG[snapshot.gameId].party === true;
+  const isTogether = isCoop(snapshot.gameId, snapshot.options);
 
-  const title = isDraw
-    ? t("draw")
-    : place === 1
-      ? t("win")
-      : isParty
-        ? t(place === null ? "ended" : "teamLost")
-        : place !== null && places.length > 2
-          ? t("place", { place })
-          : t("winner", { name: winner });
+  const title = isTogether
+    ? t(places.includes(1) ? "coopWon" : "coopLost")
+    : isDraw
+      ? t("draw")
+      : place === 1
+        ? t("win")
+        : isParty
+          ? t(place === null ? "ended" : "teamLost")
+          : place !== null && places.length > 2
+            ? t("place", { place })
+            : t("winner", { name: winner });
   const delta = played ? ratingDeltas[seat] : null;
 
   return (
@@ -365,7 +369,7 @@ function Result({ snapshot }: { snapshot: RoomSnapshot }) {
           {t("rating", { delta: format.number(delta, { signDisplay: "exceptZero" }) })}
         </p>
       )}
-      {isParty && !isDraw && (
+      {isParty && !isDraw && !isTogether && (
         <p className="mt-1 text-muted">
           {t("winners", { names: names.filter((_, index) => places[index] === 1).join(", ") })}
         </p>

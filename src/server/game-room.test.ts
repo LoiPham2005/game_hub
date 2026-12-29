@@ -15,6 +15,7 @@ import type { LotoState } from "@/games/loto/logic";
 import type { BrawlView } from "@/games/brawl/game";
 import { ammoOf } from "@/games/shootout/fighter";
 import { readShootout, type ShootoutFrame } from "@/games/shootout/wire";
+import { readTanks, type TanksFrame } from "@/games/tanks/wire";
 import type { SnakeView } from "@/games/snake/game";
 import type { RacingView } from "@/games/racing/game";
 import type { CaroView } from "@/games/caro/game";
@@ -100,8 +101,8 @@ async function join(roomId: string, id: string) {
 }
 
 /** Hai người vào phòng và bắt đầu. */
-async function startGame(gameId = "caro") {
-  const roomId = await createRoom({ gameId, mode: "custom" });
+async function startGame(gameId = "caro", options?: Record<string, string | number>) {
+  const roomId = await createRoom({ gameId, mode: "custom", options });
   const host = await join(roomId, "an");
   const guest = await join(roomId, "binh");
   guest.room.send("ready", { ready: true });
@@ -555,6 +556,36 @@ describe("game room", () => {
     const before = latest().acks[1]!;
     guest.room.connection.close();
     await reach(() => latest().acks[1]! > before + 5, 12_000);
+  }, 30_000);
+
+  it("holds a tank base together: a deserter loses alone and the match goes on", async () => {
+    const { host, guest } = await startGame("tanks", { mode: "defend", minutes: 2 });
+    const frames: TanksFrame[] = [];
+    host.room.onMessage("frame", (frame: TanksFrame) => frames.push(frame));
+    const latest = () => readTanks(frames.at(-1)!);
+    const reach = (check: () => boolean, timeout: number) =>
+      vi.waitFor(() => expect(frames.length > 0 && check()).toBe(true), { timeout, interval: 20 });
+
+    host.move({ type: "pick", kind: "scout" });
+    guest.move({ type: "pick", kind: "heavy" });
+    await reach(() => latest().stage === "play", 7_000);
+    const start = latest().players[0]!.tank;
+    expect(start.kind).toBe("scout");
+    const still = { type: "drive", x: 0, z: 0, aim: 0, fire: false, skill: false };
+    for (let seq = 1; seq <= 8; seq++) host.move({ ...still, seq, z: -1, fire: true });
+    await reach(() => latest().acks[0] === 8, 2_000);
+    const { tank } = latest().players[0]!;
+    expect(Math.hypot(tank.x - start.x, tank.z - start.z)).toBeGreaterThan(0.5);
+    expect(tank.reload).toBeGreaterThan(0);
+    host.move({ ...still, seq: 9, x: 7 });
+    await vi.waitFor(() => expect(host.errors).toContain("invalidMove"));
+
+    // Đồng đội bỏ về thì máy lái thay, ván không kết thúc như đấu tay đôi.
+    const before = latest().acks[1]!;
+    await guest.room.leave();
+    await reach(() => latest().acks[1]! > before + 5, 6_000);
+    expect(host.snapshot).toMatchObject({ status: "playing", result: null });
+    expect(host.snapshot.seats[1]).toMatchObject({ forfeited: true });
   }, 30_000);
 
   it("runs a brawl live: pick, fight on command, and a bot fights for whoever drops", async () => {

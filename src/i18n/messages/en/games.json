@@ -19,7 +19,8 @@
     "claypot": "Đập niêu đất",
     "football": "Football",
     "badminton": "Badminton",
-    "shootout": "Shootout"
+    "shootout": "Shootout",
+    "tanks": "Tank Battle"
   },
   "taglines": {
     "caro": "Five in a row wins",
@@ -41,7 +42,8 @@
     "claypot": "Blindfolded in the village yard, follow the shouting and swing! Someone out there is lying.",
     "football": "Five-a-side with keepers, fire shots and a roaring crowd. Get your friends on the pitch!",
     "badminton": "Thunder smashes, tight net shots and hawk-eye line calls. Singles or doubles!",
-    "shootout": "Five guns, exploding barrels, dodge rolls and a bounty on the leader. A 3D shootout for up to 8!"
+    "shootout": "Five guns, exploding barrels, dodge rolls and a bounty on the leader. A 3D shootout for up to 8!",
+    "tanks": "Blast brick walls, hide in the bushes, call in air strikes. Free for all, two teams, or hold the base together against waves of enemy tanks!"
   },
   "home": {
     "title": "Play with friends, or against the computer",
@@ -129,7 +131,10 @@
       "moon": "Moon Palace",
       "harbor": "Harbor",
       "oldtown": "Old town",
-      "rooftop": "Night rooftop"
+      "rooftop": "Night rooftop",
+      "meadow": "Riverside",
+      "desert": "Desert",
+      "snow": "Frozen lake"
     },
     "cardMode": {
       "label": "Mode",
@@ -226,7 +231,8 @@
     "mode": {
       "label": "Mode",
       "solo": "Free for all",
-      "team": "Two teams"
+      "team": "Two teams",
+      "defend": "Hold the base: everyone together"
     }
   },
   "rules": {
@@ -413,6 +419,17 @@
       "7": "Medkits heal, armor soaks up part of each hit, and the purple orb makes your shots much stronger for 10 seconds. Health comes back by itself after 5 seconds without being hit.",
       "8": "Each takedown gives 1 point and some health. The leader is wanted (★) and worth double. In the last 30 seconds all points double.",
       "9": "With two teams, seats 1, 3, 5, 7 are Red and seats 2, 4, 6, 8 are Blue. You cannot hurt teammates."
+    },
+    "tanks": {
+      "1": "Pick one of three tanks. The Scout is fast and its skill is a ramming dash. The Ranger is balanced and drops mines. The Heavy is tough, hits hard and has a big shell that splashes.",
+      "2": "Free for all: each tank you destroy gives 1 point, and the most points when time runs out wins. You come back a few seconds after blowing up, with a shield for 2 seconds or until you fire.",
+      "3": "Two teams: seats 1, 3, 5, 7 are Red at the bottom and seats 2, 4, 6, 8 are Blue at the top. Destroying the enemy base wins at once; otherwise the team with more points wins when time runs out.",
+      "4": "Hold the base: the whole room is on one side against waves of tanks coming from the top. Lose the base and everyone loses; clear every wave and everyone wins. Choosing 2, 3 or 5 minutes gives 4, 6 or 9 waves, and the last one brings a boss. On harder levels your computer teammates play worse, so more is up to you.",
+      "5": "Brick walls break when shot and grow back after about half a minute. Steel never breaks, and shells bounce off it once. Water stops tanks but not shells.",
+      "6": "Rivals cannot see you in the bushes unless they come close or you have just fired. Tanks slide on ice. Red barrels explode and hurt everything around them.",
+      "7": "Shells from opposite sides destroy each other, so you can shoot down an incoming one. Shells pass through teammates without hurting them.",
+      "8": "Pickups: a star upgrades your gun (level 2 fires two shells, level 3 hits harder and bounces twice), the green box repairs, and there are shields, turbo, air strikes and new walls for the base. You lose one gun level when you blow up.",
+      "9": "In free for all and team games all points double in the last 30 seconds. Your tank slowly repairs itself after 5 seconds without being hit."
     }
   },
   "friends": {
@@ -510,6 +527,8 @@
     "winner": "{name} wins",
     "forfeit": "Opponent gave up",
     "rating": "{delta} points",
+    "coopWon": "The whole team wins!",
+    "coopLost": "The team has fallen",
     "teamLost": "Your side lost",
     "ended": "Game over",
     "winners": "Winners: {names}"
@@ -739,6 +758,7 @@
     "title": "Your games",
     "empty": "You have not played any games yet.",
     "won": "Won",
+    "lost": "Lost",
     "draw": "Draw",
     "place": "Place {place}",
     "rated": "Rated",
@@ -1856,5 +1876,116 @@
     "deaths": "Downs",
     "best": "Streak",
     "keys": "WASD: move · mouse: look, left fires, right aims · Shift: sprint · Space: jump · C: roll · R: reload · G: grenade · Q: switch gun · E: take gun · Tab: scores"
+  },
+  "tanks": {
+    "you": "You",
+    "board": "Tank battlefield",
+    "watching": "You are watching this match",
+    "expand": "Fill the screen",
+    "shrink": "Shrink back",
+    "noWebgl": "This browser cannot draw 3D. Turn on hardware acceleration or open it in Chrome.",
+    "stick": "Move stick",
+    "aimStick": "Aim and fire stick: drag to fire, tap to auto-aim",
+    "modes": {
+      "solo": "Free for all",
+      "team": "Two teams",
+      "defend": "Hold the base"
+    },
+    "goals": {
+      "solo": "Destroy the most tanks to win",
+      "team": {
+        "0": "You are Red. Destroy the base at the top!",
+        "1": "You are Blue. Destroy the base at the bottom!"
+      },
+      "defend": "Do not let them destroy the base!"
+    },
+    "pick": {
+      "title": "Pick your tank",
+      "waiting": "Waiting for the others to pick",
+      "seconds": "{seconds}s left",
+      "speed": "Speed",
+      "armor": "Armor",
+      "power": "Power"
+    },
+    "tanks": {
+      "scout": {
+        "name": "Scout",
+        "skill": "Ram",
+        "about": "Fast, dashes in and knocks rivals away"
+      },
+      "ranger": {
+        "name": "Ranger",
+        "skill": "Mine",
+        "about": "Balanced, lays mines to trap a path"
+      },
+      "heavy": {
+        "name": "Heavy",
+        "skill": "Big shell",
+        "about": "Toughest, fires a big shell that splashes"
+      }
+    },
+    "foes": {
+      "grunt": "Enemy tank",
+      "runner": "Raider",
+      "brute": "Armored tank",
+      "boss": "Boss tank"
+    },
+    "double": "Points ×2",
+    "doubleNow": "Last 30 seconds: double points!",
+    "wave": "Wave {wave}/{waves}",
+    "left": "{count, plural, one {# tank left} other {# tanks left}}",
+    "waveNow": "Wave {wave} is here!",
+    "bossNow": "Wave {wave}: the boss is here!",
+    "cleared": "All clear! The base has been patched up",
+    "rest": "Next wave in {seconds}",
+    "base": "Base",
+    "bases": {
+      "0": "Red base",
+      "1": "Blue base"
+    },
+    "downed": "Destroyed",
+    "streak": "{count} in a row!",
+    "chains": {
+      "2": "Double!",
+      "3": "Triple!",
+      "4": "Quadruple!",
+      "5": "Unstoppable!"
+    },
+    "feats": {
+      "first": "First kill",
+      "revenge": "Revenge",
+      "stopper": "Streak stopper"
+    },
+    "gifts": {
+      "star": "Gun upgraded!",
+      "repair": "Repaired",
+      "shield": "Shield",
+      "turbo": "Turbo",
+      "strike": "Air strike!",
+      "wall": "Walls rebuilt"
+    },
+    "hiding": "Hidden",
+    "shield": "Shield {seconds}",
+    "turbo": "Turbo {seconds}",
+    "downedBy": "<b>{name}</b> destroyed your tank",
+    "backIn": "Back in {seconds}",
+    "buttons": {
+      "skill": "Use skill"
+    },
+    "youWin": "You win!",
+    "wins": "{name} wins!",
+    "draw": "The teams tie",
+    "teamWins": {
+      "0": "Red team wins!",
+      "1": "Blue team wins!"
+    },
+    "defended": "The base is safe!",
+    "overrun": "The base has fallen",
+    "reached": "You held out until wave {wave}/{waves}",
+    "score": "Score",
+    "kills": "Kills",
+    "deaths": "Losses",
+    "best": "Streak",
+    "keys": "WASD: move · mouse: aim, left fires, right uses the skill · without a mouse, Space fires with auto-aim and Shift uses the skill · Tab: scores"
   }
 }

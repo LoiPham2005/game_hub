@@ -36,6 +36,7 @@ export const GAME_LOOKS: Record<GameId, GameLook> = {
   baucua: { color: "#0f7a6b", edge: "#07493f", ink: "#ffffff", Art: BauCuaArt },
   claypot: { color: "#c4477a", edge: "#7d2450", ink: "#ffffff", Art: ClaypotArt },
   shootout: { color: "#e8622c", edge: "#7c2410", ink: "#ffffff", Art: ShootoutArt },
+  tanks: { color: "#4f8f3c", edge: "#254a1c", ink: "#ffffff", Art: TanksArt },
   badminton: { color: "#12805c", edge: "#0a4a35", ink: "#ffffff", Art: BadmintonArt },
   football: { color: "#2f9a45", edge: "#15592a", ink: "#ffffff", Art: FootballArt },
 };
@@ -137,6 +138,83 @@ function ShootoutArt() {
         <path d="M104 58V76M104 108V126M70 92H88M120 92H138" />
       </g>
       <circle cx="104" cy="92" r="4" fill="#ff3b30" />
+    </g>
+  );
+}
+
+function TanksArt() {
+  const bricks = [0, 1, 2, 3, 4, 5];
+  const links = Array.from({ length: 9 }, (_, index) => index);
+  const flames = Array.from({ length: 12 }, (_, index) => index * 30);
+  return (
+    <g>
+      <path d="M0 0H400V300H0Z" fill="#a9e0f7" />
+      <circle cx="78" cy="62" r="30" fill="#fff3b8" />
+      <path d="M0 140Q70 84 150 122T300 104T400 132V200H0Z" fill="#7fc76a" />
+      <path d="M0 176Q110 140 220 166T400 158V300H0Z" fill="#5da84a" />
+      <path d="M0 232Q200 210 400 236V300H0Z" fill="#4a8f3c" />
+      <g>
+        {bricks.map((index) => (
+          <path
+            key={index}
+            d={`M${316 + (index % 2) * 40 - (index > 3 ? 14 : 0)} ${218 - Math.floor(index / 2) * 26}h38v24h-38Z`}
+            fill={index % 3 ? "#cf6540" : "#b9502f"}
+            stroke="#f3cfa8"
+            strokeWidth="4"
+          />
+        ))}
+      </g>
+      <g transform="translate(-6 8)">
+        <path d="M54 216H262L286 188L262 162H84Z" fill="#c22d26" />
+        <path d="M84 162H262L270 172H76Z" fill="#ff7a63" />
+        <path d="M60 194H284L264 220H50Z" fill="#8e1c18" />
+        <path d="M112 160L128 112H214L234 160Z" fill="#e23b32" />
+        <path d="M128 112H214L218 122H125Z" fill="#ff8f78" />
+        <path d="M146 112V100H188V112Z" fill="#8e1c18" />
+        <path d="M222 122H326V142H230Z" fill="#59636f" />
+        <path d="M222 122H326V128H224Z" fill="#8a95a3" />
+        <path d="M314 116H338V148H314Z" fill="#2b313c" />
+        <path
+          d="M171 121L177 133L190 135L180 144L183 157L171 150L159 157L162 144L152 135L165 133Z"
+          fill="#ffd23c"
+        />
+        <path d="M128 112L112 52" stroke="#2b313c" strokeWidth="4" strokeLinecap="round" />
+        <path d="M112 52L84 60L114 72Z" fill="#ffd23c" />
+        <rect x="42" y="204" width="238" height="62" rx="31" fill="#2a2e37" />
+        <rect x="54" y="214" width="214" height="42" rx="21" fill="#4a515e" />
+        {[80, 128, 176, 224].map((x) => (
+          <g key={x}>
+            <circle cx={x + 10} cy="235" r="18" fill="#2a2e37" />
+            <circle cx={x + 10} cy="235" r="11" fill="#e8645a" />
+            <circle cx={x + 10} cy="235" r="4" fill="#2a2e37" />
+          </g>
+        ))}
+        <g fill="#7f8897">
+          {links.map((index) => (
+            <path
+              key={index}
+              d={`M${66 + index * 22} 203h12v7h-12ZM${66 + index * 22} 260h12v7h-12Z`}
+            />
+          ))}
+        </g>
+      </g>
+      <g transform="translate(352 138)">
+        {flames.map((angle) => (
+          <path
+            key={angle}
+            d="M0 -9L46 0L0 9Z"
+            fill={angle % 60 ? "#ffb02e" : "#fff0a8"}
+            transform={`rotate(${angle})`}
+          />
+        ))}
+        <circle r="17" fill="#ffffff" />
+      </g>
+      <path d="M0 274Q100 262 200 274T400 272V300H0Z" fill="#3b7a30" />
+      <g fill="#2f8f3e">
+        <circle cx="22" cy="268" r="26" />
+        <circle cx="54" cy="280" r="22" fill="#46ad4a" />
+        <circle cx="6" cy="284" r="24" fill="#6cc75a" />
+      </g>
     </g>
   );
 }

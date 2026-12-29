@@ -127,7 +127,8 @@ export class Effects {
   private nextSkid = 0;
   private readonly tracks = new Map<string, [number, number, number]>();
 
-  constructor() {
+  /** `track` là màu và độ đậm của vệt bánh in xuống đất. */
+  constructor(track: { color: string; opacity: number } = { color: "#0c0d12", opacity: 0.38 }) {
     const geometry = new BufferGeometry();
     this.skidPositions = new BufferAttribute(new Float32Array(SKIDS * 18), 3);
     this.skidPositions.setUsage(DynamicDrawUsage);
@@ -135,9 +136,8 @@ export class Effects {
     this.skid = new Mesh(
       geometry,
       new MeshBasicMaterial({
-        color: "#0c0d12",
+        ...track,
         transparent: true,
-        opacity: 0.38,
         depthWrite: false,
         side: DoubleSide,
       }),

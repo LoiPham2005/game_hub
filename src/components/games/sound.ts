@@ -73,7 +73,10 @@ type Effect =
   | "takedown"
   | "ping"
   | "heartbeat"
-  | "alarm";
+  | "alarm"
+  | "tankShot"
+  | "crumble"
+  | "horn";
 type Crowd = Exclude<CrowdVoice, "murmur">;
 type Sound = Note | Effect | Crowd;
 
@@ -255,6 +258,49 @@ function refereeBlast(start: number, length: number): Layer[] {
 }
 
 const EFFECTS: Record<Effect, Layer[]> = {
+  tankShot: gunshot(1500, 0.62, 0.26, 92),
+  // Gạch vỡ: một cú nặng rồi mảnh vụn rơi lộp bộp.
+  crumble: [
+    ...[0, 0.05, 0.11, 0.18].map((start, index): Layer => ({
+      source: "noise",
+      pitch: [
+        [start, 1500 - index * 220],
+        [start + 0.07, 380],
+      ],
+      loudness: [
+        [start, 0.42 - index * 0.09],
+        [start + 0.08, 0],
+      ],
+    })),
+    {
+      source: "sine",
+      pitch: [
+        [0, 180],
+        [0.1, 70],
+      ],
+      loudness: [
+        [0, 0.3],
+        [0.12, 0],
+      ],
+    },
+  ],
+  // Tù và báo đợt mới.
+  horn: [147, 220, 294].map((frequency, index) => ({
+    source: "sawtooth",
+    pitch: [
+      [0, frequency * 0.94],
+      [0.14, frequency],
+      [0.95, frequency],
+      [1.25, frequency * 0.9],
+    ],
+    loudness: [
+      [0, 0],
+      [0.12, 0.17 - index * 0.04],
+      [0.9, 0.15 - index * 0.04],
+      [1.25, 0],
+    ],
+    vibrato: [5, 2.5],
+  })),
   racketHit: [
     {
       source: "triangle",

@@ -386,6 +386,9 @@ const matchesResponse = envelope(
         id: z.string(),
         gameId: z.string(),
         rated: z.boolean(),
+        isCoop: z
+          .boolean()
+          .describe("Cả phòng cùng phe: hạng 1 là cùng thắng, hạng 2 là cùng thua."),
         startedAt: z.iso.datetime(),
         endedAt: z.iso.datetime(),
         players: z.array(

@@ -22,6 +22,7 @@ export const GAME_IDS = [
   "football",
   "badminton",
   "shootout",
+  "tanks",
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
@@ -39,6 +40,8 @@ export type GameInfo = {
   defaultPlayers?: number;
   /** Kết quả tính theo phe, không xếp hạng từng người. */
   party?: boolean;
+  /** Chọn đúng giá trị này thì cả phòng cùng một phe: cùng thắng (hạng 1) hoặc cùng thua (hạng 2). */
+  coopWhen?: { key: string; value: string };
   /** Bàn tự vẽ người chơi nên lúc đang chơi không cần danh sách ghế. */
   ownSeats?: boolean;
   minutes: number;
@@ -216,10 +219,31 @@ export const GAME_CATALOG: Record<GameId, GameInfo> = {
       { key: "minutes", values: [2, 3, 5], defaultValue: 3 },
     ],
   },
+  tanks: {
+    id: "tanks",
+    minPlayers: 2,
+    maxPlayers: 8,
+    defaultPlayers: 4,
+    party: true,
+    coopWhen: { key: "mode", value: "defend" },
+    ownSeats: true,
+    minutes: 4,
+    options: [
+      { key: "mode", values: ["solo", "team", "defend"], defaultValue: "solo" },
+      { key: "map", values: ["meadow", "desert", "snow"], defaultValue: "meadow" },
+      { key: "minutes", values: [2, 3, 5], defaultValue: 3 },
+    ],
+  },
 };
 
 export const GAMES: readonly GameInfo[] = GAME_IDS.map((id) => GAME_CATALOG[id]);
 
 export function isGameId(value: unknown): value is GameId {
   return typeof value === "string" && (GAME_IDS as readonly string[]).includes(value);
+}
+
+/** Ván này cả phòng cùng phe chống lại máy. */
+export function isCoop(gameId: GameId, options: Readonly<Record<string, unknown>>): boolean {
+  const { coopWhen } = GAME_CATALOG[gameId];
+  return coopWhen !== undefined && options[coopWhen.key] === coopWhen.value;
 }

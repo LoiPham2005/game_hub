@@ -136,6 +136,8 @@ Mục trong `GAME_CATALOG`:
 - `defaultPlayers`: số người chọn sẵn ở sảnh, không ghi thì lấy tối đa.
 - `ownSeats: true`: bàn tự vẽ người chơi, phòng ẩn danh sách ghế lúc đang chơi.
 - `party: true`: thắng thua theo phe.
+- `coopWhen: { key, value }`: chọn đúng giá trị đó thì cả phòng cùng phe. Trả `places` toàn 1 là cùng thắng, toàn 2 là
+  cùng thua; phòng lo chữ kết quả, tỉ số, người bỏ cuộc và không tính Elo. Mẫu: `tanks`, chế độ `defend`.
 - `minutes`: cho máy đấu nhau để lấy số nước trung vị, nhân với (giây người nghĩ mỗi nước + `settleMs`). Người nghĩ
   khoảng 3–5 giây ở game nhanh, 10–15 giây ở cờ. Game chạy liên tục thì lấy số nhịp × 50 ms.
 - `options`: không có tuỳ chọn thì để `[]` và `optionsSchema` là `z.object({})`. Chỉ thêm tuỳ chọn thật sự đổi cách chơi (bản đồ, độ dài ván).

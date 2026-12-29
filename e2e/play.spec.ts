@@ -401,3 +401,23 @@ test("khách chơi đấu súng với máy: vào trận, chạy, bắn thì hế
   await expect(page.locator(".so-table tbody tr")).toHaveCount(6);
   await page.keyboard.up("Tab");
 });
+
+test("xe tăng: chọn xe, chạy, bắn, xem bảng điểm", async ({ page }) => {
+  await page.goto("/games/tanks");
+  await page.getByText("Dễ", { exact: true }).click();
+  await page.getByRole("button", { name: "Chơi với máy" }).click();
+
+  const stage = page.locator(".tk-stage");
+  await page.getByRole("button", { name: /Trinh Sát/ }).click();
+  await expect(stage).toHaveAttribute("data-stage", "play", { timeout: 25_000 });
+  await expect(page.locator(".tk-rows li")).toHaveCount(3);
+  await expect(page.locator(".tk-health b")).toHaveText("85");
+  await expect(stage).toHaveAttribute("data-skill", "true");
+  await page.keyboard.down("w");
+  await page.keyboard.press("Shift", { delay: 120 });
+  await expect(stage).toHaveAttribute("data-skill", "false");
+  await page.keyboard.up("w");
+  await page.keyboard.down("Tab");
+  await expect(page.locator(".tk-table tbody tr")).toHaveCount(4);
+  await page.keyboard.up("Tab");
+});
