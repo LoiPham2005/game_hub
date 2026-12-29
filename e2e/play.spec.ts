@@ -380,3 +380,24 @@ test("vòng quay may mắn: điền tên, quay ra người trúng, bỏ người
   await expect(page.locator(".lw-slice", { hasText: name })).toHaveCount(0);
   await expect(page.locator(".lw-history")).toContainText(name);
 });
+
+test("khách chơi đấu súng với máy: vào trận, chạy, bắn thì hết đạn dần", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/games/shootout");
+  await page.getByText("Dễ", { exact: true }).click();
+  await page.getByRole("button", { name: "Chơi với máy" }).click();
+
+  const stage = page.locator(".so-stage");
+  await expect(stage).toHaveAttribute("data-stage", "play", { timeout: 25_000 });
+  await expect(page.locator(".so-rows li")).toHaveCount(3);
+  const rounds = page.locator(".so-gun p b");
+  await expect(rounds).toHaveText("30");
+  await page.keyboard.down("w");
+  await page.keyboard.down("j");
+  await expect(rounds).not.toHaveText(/^30$/);
+  await page.keyboard.up("j");
+  await page.keyboard.up("w");
+  await page.keyboard.down("Tab");
+  await expect(page.locator(".so-table tbody tr")).toHaveCount(6);
+  await page.keyboard.up("Tab");
+});

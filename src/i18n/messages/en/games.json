@@ -18,7 +18,8 @@
     "baucua": "Bầu cua",
     "claypot": "Đập niêu đất",
     "football": "Football",
-    "badminton": "Badminton"
+    "badminton": "Badminton",
+    "shootout": "Shootout"
   },
   "taglines": {
     "caro": "Five in a row wins",
@@ -39,7 +40,8 @@
     "baucua": "Deer, gourd, rooster, fish, crab, shrimp: shake, place, reveal!",
     "claypot": "Blindfolded in the village yard, follow the shouting and swing! Someone out there is lying.",
     "football": "Five-a-side with keepers, fire shots and a roaring crowd. Get your friends on the pitch!",
-    "badminton": "Thunder smashes, tight net shots and hawk-eye line calls. Singles or doubles!"
+    "badminton": "Thunder smashes, tight net shots and hawk-eye line calls. Singles or doubles!",
+    "shootout": "Five guns, exploding barrels, dodge rolls and a bounty on the leader. A 3D shootout for up to 8!"
   },
   "home": {
     "title": "Play with friends, or against the computer",
@@ -124,7 +126,10 @@
       "label": "Map",
       "terrace": "Rice Terraces",
       "islands": "Sky Islands",
-      "moon": "Moon Palace"
+      "moon": "Moon Palace",
+      "harbor": "Harbor",
+      "oldtown": "Old town",
+      "rooftop": "Night rooftop"
     },
     "cardMode": {
       "label": "Mode",
@@ -217,6 +222,11 @@
       "5": "5 points",
       "11": "11 points",
       "15": "15 points"
+    },
+    "mode": {
+      "label": "Mode",
+      "solo": "Free for all",
+      "team": "Two teams"
     }
   },
   "rules": {
@@ -392,6 +402,17 @@
       "7": "Perfect hits, smashes and lost points fill the power bar under your name. When it is full your next smash is a thunder smash that is very hard to return.",
       "8": "Whoever wins the point serves next. The three buttons are three serves: fast, high and short. Hold the shuttle for more than 6 seconds and it is served for you.",
       "9": "On a computer: WASD or arrows to run, J or Space to smash, K to clear, L to drop. After 15 idle seconds the computer plays for you until you touch the controls again."
+    },
+    "shootout": {
+      "1": "Move around the arena and take down as many rivals as you can before time runs out. You come back 3 seconds after going down, with a shield for 2 seconds or until you shoot.",
+      "2": "Everyone has a rifle that never runs out. SMGs, shotguns, sniper rifles and rocket launchers lie around: run over one to grab it. If you already carry another, press E (or Take) to swap.",
+      "3": "Shotguns rule up close, SMGs work at short range, rifles at medium range, and a sniper headshot always takes the target down. Rockets splash, so aim at the feet.",
+      "4": "Headshots hurt more. Standing still and aiming keeps shots tight; running, jumping or holding the trigger spreads them. The ring in the middle shows the current spread.",
+      "5": "Roll to dodge: you are low and hard to hit while rolling. Each roll needs about 2 seconds of rest. Jump on crates to reach high ground.",
+      "6": "Red barrels explode when shot and hurt anyone close. Grenades bounce and go off after about 2 seconds.",
+      "7": "Medkits heal, armor soaks up part of each hit, and the purple orb makes your shots much stronger for 10 seconds. Health comes back by itself after 5 seconds without being hit.",
+      "8": "Each takedown gives 1 point and some health. The leader is wanted (★) and worth double. In the last 30 seconds all points double.",
+      "9": "With two teams, seats 1, 3, 5, 7 are Red and seats 2, 4, 6, 8 are Blue. You cannot hurt teammates."
     }
   },
   "friends": {
@@ -1754,5 +1775,86 @@
     "fastest": "Fastest smash",
     "smashes": "Smashes",
     "keys": "WASD or arrows: run, pick a side · J or Space: smash · K: clear · L: drop"
+  },
+  "shootout": {
+    "you": "You",
+    "board": "Shootout arena",
+    "watching": "You are watching this match",
+    "expand": "Fill the screen",
+    "shrink": "Shrink back",
+    "noWebgl": "This browser cannot draw 3D. Turn on hardware acceleration or open it in Chrome.",
+    "stick": "Move stick",
+    "speed": "Look sensitivity",
+    "modes": {
+      "solo": "Free for all",
+      "team": "Two teams"
+    },
+    "soloGoal": "Most takedowns wins",
+    "teamGoal": {
+      "0": "You are on the Red team",
+      "1": "You are on the Blue team"
+    },
+    "double": "Points ×2",
+    "doubleNow": "Last 30 seconds: double points!",
+    "downed": "Took down",
+    "headshot": "Headshot",
+    "streak": "{count} in a row!",
+    "chains": {
+      "2": "Double!",
+      "3": "Triple!",
+      "4": "Quadruple!",
+      "5": "Unstoppable!"
+    },
+    "feats": {
+      "first": "First takedown",
+      "revenge": "Revenge",
+      "stopper": "Streak stopper",
+      "bounty": "Bounty claimed"
+    },
+    "pickups": {
+      "smg": "Submachine gun",
+      "shotgun": "Shotgun",
+      "sniper": "Sniper rifle",
+      "rocket": "Rocket launcher",
+      "medkit": "+60 health",
+      "armor": "Armor",
+      "grenades": "Grenades refilled",
+      "power": "Power! Shots hurt much more"
+    },
+    "guns": {
+      "rifle": "Rifle",
+      "smg": "SMG",
+      "shotgun": "Shotgun",
+      "sniper": "Sniper",
+      "rocket": "Rocket"
+    },
+    "power": "Power {seconds}",
+    "offer": "Press E to swap for {gun}",
+    "downedBy": "<b>{name}</b> took you down",
+    "selfDown": "You blew yourself up",
+    "backIn": "Back in {seconds}",
+    "capture": "Click here to aim with the mouse, Esc to let go",
+    "buttons": {
+      "fire": "Fire",
+      "aim": "Aim",
+      "jump": "Jump",
+      "roll": "Roll",
+      "reload": "Reload",
+      "grenade": "Throw grenade",
+      "swap": "Switch gun",
+      "take": "Take"
+    },
+    "youWin": "You win!",
+    "wins": "{name} wins!",
+    "draw": "The teams tie",
+    "teamWins": {
+      "0": "Red team wins!",
+      "1": "Blue team wins!"
+    },
+    "score": "Score",
+    "kills": "Kills",
+    "deaths": "Downs",
+    "best": "Streak",
+    "keys": "WASD: move · mouse: look, left fires, right aims · Shift: sprint · Space: jump · C: roll · R: reload · G: grenade · Q: switch gun · E: take gun · Tab: scores"
   }
 }

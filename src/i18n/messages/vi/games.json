@@ -18,7 +18,8 @@
     "baucua": "Bầu cua",
     "claypot": "Đập niêu đất",
     "football": "Đá bóng",
-    "badminton": "Cầu lông"
+    "badminton": "Cầu lông",
+    "shootout": "Đấu súng"
   },
   "taglines": {
     "caro": "Năm quân thẳng hàng là thắng",
@@ -39,7 +40,8 @@
     "baucua": "Nai, bầu, gà, cá, cua, tôm: xóc bát, đặt xu, mở!",
     "claypot": "Bịt mắt giữa sân đình, nghe cả làng hò, vung gậy! Nhưng có kẻ hô láo.",
     "football": "Sân 5 người, có thủ môn, có cú sút lửa và khán đài hò hét. Kéo bạn bè vào đá chung!",
-    "badminton": "Đập sấm sét, bỏ nhỏ sát lưới, mắt diều hâu soi vạch. Đánh đơn hoặc đánh đôi!"
+    "badminton": "Đập sấm sét, bỏ nhỏ sát lưới, mắt diều hâu soi vạch. Đánh đơn hoặc đánh đôi!",
+    "shootout": "Năm loại súng, thùng xăng nổ tung, lăn né và truy nã kẻ dẫn đầu. Bắn nhau 3D tới 8 người!"
   },
   "home": {
     "title": "Rủ bạn vào chơi, hoặc đấu với máy",
@@ -124,7 +126,10 @@
       "label": "Bản đồ",
       "terrace": "Ruộng bậc thang",
       "islands": "Đảo bay",
-      "moon": "Cung trăng"
+      "moon": "Cung trăng",
+      "harbor": "Bến cảng",
+      "oldtown": "Phố cổ",
+      "rooftop": "Sân thượng đêm"
     },
     "cardMode": {
       "label": "Kiểu chơi",
@@ -201,7 +206,7 @@
       "beach": "Bãi biển"
     },
     "minutes": {
-      "label": "Thời gian đá",
+      "label": "Thời gian trận",
       "2": "2 phút",
       "3": "3 phút",
       "5": "5 phút"
@@ -217,6 +222,11 @@
       "5": "5 điểm",
       "11": "11 điểm",
       "15": "15 điểm"
+    },
+    "mode": {
+      "label": "Kiểu đấu",
+      "solo": "Mỗi người một phe",
+      "team": "Hai đội"
     }
   },
   "rules": {
@@ -392,6 +402,17 @@
       "7": "Đánh chuẩn, đập và mất điểm đều làm đầy thanh nội lực dưới tên. Đầy rồi thì cú đập kế tiếp là đập sấm sét, rất khó đỡ.",
       "8": "Thắng pha nào giao cầu pha đó. Ba nút là ba kiểu giao: nhanh, cao và ngắn; cầm cầu quá 6 giây thì tự giao.",
       "9": "Trên máy tính: WASD hoặc mũi tên để chạy, J hoặc phím cách là đập, K là cao sâu, L là bỏ nhỏ. Bỏ tay 15 giây thì máy đánh hộ, chạm vào là lấy lại."
+    },
+    "shootout": {
+      "1": "Chạy trong sân, hạ đối thủ càng nhiều càng tốt trước khi hết giờ. Gục thì 3 giây sau sống lại, vừa sống lại được khiên che 2 giây cho tới khi bạn nổ súng.",
+      "2": "Ai cũng có súng trường bắn mãi không hết đạn. Trên sân có tiểu liên, hoa cải, súng ngắm và phóng lựu: chạy qua là nhặt. Đang cầm khẩu khác thì bấm E (hoặc nút Lấy) để đổi.",
+      "3": "Hoa cải mạnh lúc áp sát, tiểu liên hợp tầm gần, súng trường tầm vừa, súng ngắm trúng đầu là gục luôn. Phóng lựu nổ lan, bắn xuống chân đối thủ dễ trúng hơn.",
+      "4": "Trúng đầu đau hơn trúng thân. Đứng yên và ngắm kỹ thì đạn chụm; vừa chạy vừa bắn, nhảy hay giữ cò lâu thì đạn toả rộng. Vòng ở giữa màn hình cho biết đạn đang toả bao nhiêu.",
+      "5": "Lăn người để né: lúc lăn bạn thấp xuống nên khó trúng. Mỗi lần lăn phải chờ khoảng 2 giây. Nhảy lên thùng gỗ để leo chỗ cao.",
+      "6": "Bắn thùng xăng đỏ thì nó nổ, đứng gần là dính. Lựu đạn nảy vài cái rồi nổ sau khoảng 2 giây.",
+      "7": "Hộp cứu thương hồi máu, áo giáp đỡ bớt đạn, quả cầu tím làm súng của bạn mạnh hơn trong 10 giây. Không bị bắn 5 giây thì máu tự hồi.",
+      "8": "Mỗi lần hạ được 1 điểm và hồi một ít máu. Người dẫn đầu bị truy nã (dấu ★), hạ được thì gấp đôi điểm. 30 giây cuối mọi điểm nhân đôi.",
+      "9": "Đấu hai đội thì ghế 1, 3, 5, 7 là đội Đỏ, ghế 2, 4, 6, 8 là đội Xanh; không bắn trúng đồng đội."
     }
   },
   "friends": {
@@ -1754,5 +1775,86 @@
     "fastest": "Cú đập nhanh nhất",
     "smashes": "Số cú đập",
     "keys": "WASD hoặc mũi tên: chạy, chọn bên · J hoặc phím cách: đập · K: cao sâu · L: bỏ nhỏ"
+  },
+  "shootout": {
+    "you": "Bạn",
+    "board": "Sân đấu súng",
+    "watching": "Bạn đang xem trận này",
+    "expand": "Mở to kín màn hình",
+    "shrink": "Thu nhỏ lại",
+    "noWebgl": "Trình duyệt này không vẽ được hình 3D. Hãy bật tăng tốc phần cứng hoặc mở bằng Chrome.",
+    "stick": "Cần chạy",
+    "speed": "Độ nhạy khi xoay",
+    "modes": {
+      "solo": "Mỗi người một phe",
+      "team": "Hai đội"
+    },
+    "soloGoal": "Hạ được nhiều người nhất thì thắng",
+    "teamGoal": {
+      "0": "Bạn ở đội Đỏ",
+      "1": "Bạn ở đội Xanh"
+    },
+    "double": "Điểm ×2",
+    "doubleNow": "30 giây cuối: điểm nhân đôi!",
+    "downed": "Hạ gục",
+    "headshot": "Trúng đầu",
+    "streak": "Chuỗi {count}!",
+    "chains": {
+      "2": "Hạ đôi!",
+      "3": "Hạ ba!",
+      "4": "Hạ bốn!",
+      "5": "Không ai cản nổi!"
+    },
+    "feats": {
+      "first": "Phát súng mở màn",
+      "revenge": "Trả thù",
+      "stopper": "Chặn chuỗi",
+      "bounty": "Lĩnh thưởng truy nã"
+    },
+    "pickups": {
+      "smg": "Tiểu liên",
+      "shotgun": "Súng hoa cải",
+      "sniper": "Súng ngắm",
+      "rocket": "Súng phóng lựu",
+      "medkit": "+60 máu",
+      "armor": "Áo giáp",
+      "grenades": "Đầy lựu đạn",
+      "power": "Sức mạnh! Bắn đau hơn hẳn"
+    },
+    "guns": {
+      "rifle": "Súng trường",
+      "smg": "Tiểu liên",
+      "shotgun": "Hoa cải",
+      "sniper": "Súng ngắm",
+      "rocket": "Phóng lựu"
+    },
+    "power": "Sức mạnh {seconds}",
+    "offer": "Bấm E để đổi lấy {gun}",
+    "downedBy": "<b>{name}</b> hạ gục bạn",
+    "selfDown": "Bạn tự làm nổ mình",
+    "backIn": "Sống lại sau {seconds}",
+    "capture": "Bấm vào đây để ngắm bằng chuột, Esc để nhả chuột",
+    "buttons": {
+      "fire": "Bắn",
+      "aim": "Ngắm",
+      "jump": "Nhảy",
+      "roll": "Lăn",
+      "reload": "Nạp đạn",
+      "grenade": "Ném lựu đạn",
+      "swap": "Đổi súng",
+      "take": "Lấy"
+    },
+    "youWin": "Bạn thắng!",
+    "wins": "{name} thắng!",
+    "draw": "Hai đội hoà nhau",
+    "teamWins": {
+      "0": "Đội Đỏ thắng!",
+      "1": "Đội Xanh thắng!"
+    },
+    "score": "Điểm",
+    "kills": "Hạ",
+    "deaths": "Gục",
+    "best": "Chuỗi",
+    "keys": "WASD: chạy · chuột: ngắm, trái bắn, phải ngắm kỹ · Shift: chạy nhanh · phím cách: nhảy · C: lăn · R: nạp đạn · G: lựu đạn · Q: đổi súng · E: lấy súng · Tab: bảng điểm"
   }
 }

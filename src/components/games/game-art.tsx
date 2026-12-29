@@ -35,6 +35,7 @@ export const GAME_LOOKS: Record<GameId, GameLook> = {
   loto: { color: "#e2571f", edge: "#9a2f0c", ink: "#ffffff", Art: LotoArt },
   baucua: { color: "#0f7a6b", edge: "#07493f", ink: "#ffffff", Art: BauCuaArt },
   claypot: { color: "#c4477a", edge: "#7d2450", ink: "#ffffff", Art: ClaypotArt },
+  shootout: { color: "#e8622c", edge: "#7c2410", ink: "#ffffff", Art: ShootoutArt },
   badminton: { color: "#12805c", edge: "#0a4a35", ink: "#ffffff", Art: BadmintonArt },
   football: { color: "#2f9a45", edge: "#15592a", ink: "#ffffff", Art: FootballArt },
 };
@@ -70,6 +71,76 @@ export function GameThumb({ gameId, className }: { gameId: GameId; className?: s
 }
 
 /** Bật nhảy đập cầu cắm qua lưới. */
+function ShootoutArt() {
+  const rays = Array.from({ length: 12 }, (_, index) => index * 30);
+  return (
+    <g>
+      <path d="M0 0H400V300H0Z" fill="#ffb14a" />
+      <path d="M0 96H400V300H0Z" fill="#ff8a3c" />
+      <circle cx="292" cy="112" r="62" fill="#ffe08a" />
+      <circle cx="292" cy="112" r="46" fill="#fff3c4" />
+      <path d="M36 214V44H52V214ZM30 52L132 74V84L30 64ZM116 82H120V120H116Z" fill="#a83a1e" />
+      <path d="M0 150H116V206H0Z" fill="#2f78c4" />
+      <path d="M0 200H146V262H0Z" fill="#d9482f" />
+      <path d="M262 176H400V238H262Z" fill="#3b9a5f" />
+      <g stroke="#1b1f2a" strokeOpacity="0.28" strokeWidth="4">
+        <path d="M14 154V202M32 154V202M50 154V202M68 154V202M86 154V202M104 154V202" />
+        <path d="M14 206V258M34 206V258M54 206V258M74 206V258M94 206V258M114 206V258M134 206V258" />
+        <path d="M276 180V234M296 180V234M316 180V234M336 180V234M356 180V234M376 180V234" />
+      </g>
+      <path d="M0 240H400V300H0Z" fill="#6d3a24" />
+      <path d="M0 240H400V250H0Z" fill="#8a4c2e" />
+      <g fill="#d9322b">
+        <path d="M334 206H378V270H334Z" />
+        <path d="M330 206H382V214H330ZM330 234H382V242H330ZM330 264H382V272H330Z" fill="#8f1d1a" />
+        <path d="M356 218L364 232L356 246L348 232Z" fill="#ffd23c" />
+      </g>
+      <g strokeLinecap="round" strokeLinejoin="round" fill="none">
+        <path d="M186 206L172 246L180 284" stroke="#3a4250" strokeWidth="24" />
+        <path d="M202 206L226 240L220 284" stroke="#4a5361" strokeWidth="24" />
+        <path d="M178 286H190M218 286H232" stroke="#1b1f2a" strokeWidth="16" />
+        <path d="M192 142L194 196" stroke="#1d57b8" strokeWidth="54" />
+        <path d="M192 146L194 188" stroke="#39414d" strokeWidth="38" />
+        <path d="M156 146L158 192" stroke="#143f86" strokeWidth="20" />
+      </g>
+      <circle cx="196" cy="96" r="29" fill="#f3c49b" />
+      <path d="M163 98A33 33 0 0 1 229 92L228 99L172 104Z" fill="#2b72dd" />
+      <path d="M196 82H232V96H198Z" fill="#15181e" />
+      <path d="M204 85H229V93H205Z" fill="#5fe0ff" />
+      <path
+        d="M182 150H290V166H262L258 176H238L232 198H218L222 176H204L196 194H180L186 168H166V152Z"
+        fill="#20252e"
+      />
+      <path d="M232 144H258V151H232ZM290 154H314V161H290Z" fill="#59636f" />
+      <path
+        d="M176 146L186 172L206 172M210 144L238 176"
+        fill="none"
+        stroke="#1d57b8"
+        strokeWidth="17"
+        strokeLinecap="round"
+      />
+      <circle cx="208" cy="172" r="9" fill="#2a303a" />
+      <circle cx="240" cy="176" r="9" fill="#2a303a" />
+      <g transform="translate(330 157)">
+        {rays.map((angle) => (
+          <path
+            key={angle}
+            d="M0 -6L34 0L0 6Z"
+            fill={angle % 60 ? "#ffd23c" : "#ffffff"}
+            transform={`rotate(${angle})`}
+          />
+        ))}
+        <circle r="12" fill="#ffffff" />
+      </g>
+      <g fill="none" stroke="#ffffff" strokeWidth="5" strokeLinecap="round">
+        <circle cx="104" cy="92" r="24" />
+        <path d="M104 58V76M104 108V126M70 92H88M120 92H138" />
+      </g>
+      <circle cx="104" cy="92" r="4" fill="#ff3b30" />
+    </g>
+  );
+}
+
 function BadmintonArt() {
   const columns = Array.from({ length: 34 }, (_, index) => index);
   return (

@@ -40,6 +40,7 @@ export const GAME_BOARDS: Record<GameId, AnyBoard> = {
   badminton: erase(
     dynamic(() => import("./badminton/badminton-board").then((m) => m.BadmintonBoard)),
   ),
+  shootout: erase(dynamic(() => import("./shootout/shootout-board").then((m) => m.ShootoutBoard))),
   loto: erase(dynamic(() => import("./loto/loto-board").then((m) => m.LotoBoard))),
   snake: erase(dynamic(() => import("./snake/snake-board").then((m) => m.SnakeBoard))),
 };

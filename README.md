@@ -2,7 +2,7 @@
 
 Web chơi game nhiều người: **caro**, **cờ vua**, **cờ tướng**, **bida 8 bi** (2 người), **cờ cá ngựa**,
 **tiến lên miền Nam**, **đặt bom**, **cờ tỷ phú**, **bắn tọa độ** (2–4 người),
-**đua xe**, **bài màu** (2–6 người), **rắn săn mồi**, **bầu cua** (2–8 người), **lô tô** (2–12 người), **đập niêu đất** (2–8 người), **đá bóng** (2–8 người), **cầu lông** (2–4 người), **đối kháng** (2 người) và **ma sói** (5–12 người).
+**đua xe**, **bài màu** (2–6 người), **rắn săn mồi**, **bầu cua** (2–8 người), **lô tô** (2–12 người), **đập niêu đất** (2–8 người), **đá bóng** (2–8 người), **cầu lông** (2–4 người), **đấu súng** (2–8 người), **đối kháng** (2 người) và **ma sói** (5–12 người).
 Chơi với người, với máy ba mức, hoặc trộn cả hai trong một phòng. Khách vào chơi không cần tài
 khoản; ván giữa các tài khoản đã đăng nhập thì tính điểm xếp hạng.
 
@@ -196,6 +196,12 @@ Cầu lông: game `realtime`, đánh đơn hoặc đôi, thiếu người thì m
 tính đường cầu có lực cản lớn, `loft` và `strike` giải ngược để cầu rơi đúng chỗ ngắm. Bấm nút là mở `SWING_WINDOW` nhịp chờ
 cầu vào tầm; đúng lúc và đứng gần thì `quality` cao, đánh nhanh và sát vạch hơn (`strokes.ts`). Đổi tốc độ hay tầm với thì
 chạy lại cho máy đấu nhau: pha cầu trung bình nên khoảng 5–12 chạm, mức khó phải thắng mức dễ.
+
+Đấu súng: game `realtime` góc nhìn sau lưng, đấu lẻ hoặc hai đội. `shootout/fighter.ts` tính một nhịp chạy, nhảy, lăn; server và
+`boards/shootout/tracker.ts` chạy chung nên bấm là thấy ngay. Người khác vẽ trễ hai nhịp, nên lệnh bắn gửi kèm `at` (nhịp đang
+thấy) và server lùi `history` về đúng lúc đó để xét trúng. Số liệu súng ở `guns.ts`, sân và chỗ nhặt đồ ở `maps.ts`, máy chơi ở
+`brain.ts`, tìm đường ở `navigation.ts`, gói khung hình cho nhẹ ở `wire.ts`. Sửa súng hay sân thì cho máy đấu nhau lại: ba phút
+sáu người nên khoảng 70–100 lần hạ, mức khó phải thắng mức dễ.
 
 Âm thanh: không có giọng đọc, không có tệp thu sẵn; mọi tiếng dựng bằng WebAudio trong `components/games/sound.ts`. Tiếng
 khán đài (`cheer` reo, `aww` ồ tiếc, `ooh` trầm trồ, `applause` vỗ tay, `murmur` rì rầm nền) ở `crowd-voices.ts`, dựng một

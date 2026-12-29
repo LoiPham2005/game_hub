@@ -40,6 +40,7 @@ const WIDE_BOARDS: ReadonlySet<string> = new Set<GameId>([
   "claypot",
   "football",
   "badminton",
+  "shootout",
 ]);
 /** Các game khác tự có màn ăn mừng trên bàn. */
 const CONFETTI_GAMES: ReadonlySet<string> = new Set<GameId>([

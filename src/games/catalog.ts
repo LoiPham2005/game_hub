@@ -21,6 +21,7 @@ export const GAME_IDS = [
   "claypot",
   "football",
   "badminton",
+  "shootout",
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
@@ -199,6 +200,20 @@ export const GAME_CATALOG: Record<GameId, GameInfo> = {
     options: [
       { key: "venue", values: ["arena", "park", "rooftop"], defaultValue: "arena" },
       { key: "points", values: [5, 11, 15], defaultValue: 11 },
+    ],
+  },
+  shootout: {
+    id: "shootout",
+    minPlayers: 2,
+    maxPlayers: 8,
+    defaultPlayers: 6,
+    party: true,
+    ownSeats: true,
+    minutes: 4,
+    options: [
+      { key: "map", values: ["harbor", "oldtown", "rooftop"], defaultValue: "harbor" },
+      { key: "mode", values: ["solo", "team"], defaultValue: "solo" },
+      { key: "minutes", values: [2, 3, 5], defaultValue: 3 },
     ],
   },
 };

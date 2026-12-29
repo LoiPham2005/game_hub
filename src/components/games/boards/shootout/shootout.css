@@ -1,0 +1,888 @@
+/* Đấu súng. Cảnh vẽ bằng WebGL; ở đây là khung, bảng điểm, tin hạ gục, máu đạn và nút bấm. */
+
+.so-game {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+}
+.so-stage {
+  --glass: rgb(10 14 26 / 0.66);
+  --red: #ef3b32;
+  --blue: #3f8bff;
+  --edge-top: max(0.6rem, env(safe-area-inset-top));
+  --edge-right: max(0.6rem, env(safe-area-inset-right));
+  --edge-bottom: max(0.6rem, env(safe-area-inset-bottom));
+  --edge-left: max(0.6rem, env(safe-area-inset-left));
+  position: relative;
+  overflow: hidden;
+  width: min(100%, max(22rem, calc((100dvh - 10rem) * 16 / 9)));
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-lg);
+  background: #28344a;
+  color: #ffffff;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.so-stage > canvas:first-child,
+.so-overlay {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.so-overlay {
+  z-index: 1;
+  pointer-events: none;
+}
+.so-stage[data-alive="true"] {
+  cursor: crosshair;
+}
+.so-stage [data-team="0"] {
+  --team: var(--red);
+}
+.so-stage [data-team="1"] {
+  --team: var(--blue);
+}
+@media (max-width: 640px) {
+  .so-stage {
+    aspect-ratio: 4 / 5.6;
+  }
+}
+.so-full .so-stage {
+  position: fixed;
+  z-index: 45;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  aspect-ratio: auto;
+  border-radius: 0;
+  touch-action: none;
+}
+.so-broken {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  background: #28344a;
+  text-align: center;
+}
+.so-keys {
+  max-width: 60rem;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+@media (pointer: coarse) {
+  .so-keys,
+  .so-capture {
+    display: none !important;
+  }
+}
+
+/* Viền đỏ khi sắp gục. */
+.so-hurt {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(ellipse at center, transparent 52%, rgb(210 20 20 / 0.75));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.so-stage[data-dying="true"] .so-hurt {
+  opacity: 1;
+  animation: so-beat 0.85s infinite;
+}
+
+/* Đồng hồ và tỉ số hai đội. */
+.so-head {
+  position: absolute;
+  top: var(--edge-top);
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: 800;
+  line-height: 1;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.so-head p {
+  min-width: 4.4rem;
+  padding: 0.5rem 0.8rem;
+  border-radius: 0.5rem;
+  background: var(--glass);
+  font-size: 1.3rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.so-head p[data-low="true"] {
+  background: #e5352c;
+  animation: so-pop 1s infinite;
+}
+.so-head b {
+  min-width: 2.6rem;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  background: var(--team);
+  font-size: 1.3rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.so-head span {
+  position: absolute;
+  top: calc(100% + 0.3rem);
+  left: 50%;
+  padding: 0.25rem 0.7rem;
+  border-radius: 99px;
+  background: linear-gradient(#ffe27a, #ffb21f);
+  color: #4a2600;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+/* Bản đồ nhỏ và ba người đầu bảng. */
+.so-left {
+  position: absolute;
+  top: var(--edge-top);
+  left: var(--edge-left);
+  z-index: 3;
+  display: grid;
+  gap: 0.45rem;
+  pointer-events: none;
+}
+.so-radar {
+  width: 8.4rem;
+  height: 8.4rem;
+  border: 2px solid rgb(255 255 255 / 0.4);
+  border-radius: 50%;
+}
+.so-rows {
+  display: grid;
+  gap: 0.15rem;
+  width: 10.4rem;
+  font-size: 0.8rem;
+}
+.so-rows li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.5rem;
+  border-left: 4px solid var(--seat);
+  border-radius: 0.25rem;
+  background: var(--glass);
+}
+.so-rows li[data-self="true"] {
+  background: rgb(255 240 74 / 0.9);
+  color: #1c1a08;
+}
+.so-rows span {
+  opacity: 0.7;
+}
+.so-rows em {
+  flex: 1;
+  overflow: hidden;
+  font-style: normal;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.so-rows b {
+  font-variant-numeric: tabular-nums;
+}
+
+.so-tools {
+  position: absolute;
+  top: var(--edge-top);
+  right: var(--edge-right);
+  z-index: 7;
+  display: flex;
+  gap: 0.4rem;
+}
+.so-tools button,
+.so-tools summary {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 0.6rem;
+  background: var(--glass);
+  color: #ffffff;
+  cursor: pointer;
+  list-style: none;
+}
+.so-tools summary::-webkit-details-marker {
+  display: none;
+}
+.so-tools button[hidden] {
+  display: none;
+}
+.so-tools svg {
+  width: 1.2rem;
+}
+.so-settings {
+  position: relative;
+}
+.so-settings label {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  display: grid;
+  gap: 0.5rem;
+  width: 12rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: 0.6rem;
+  background: rgb(10 14 26 / 0.92);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.so-settings input {
+  height: 2.5rem;
+  accent-color: #ffd23c;
+}
+
+/* Tin hạ gục. */
+.so-feed {
+  position: absolute;
+  top: calc(var(--edge-top) + 3.1rem);
+  right: var(--edge-right);
+  z-index: 3;
+  display: grid;
+  justify-items: end;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+  pointer-events: none;
+}
+.so-feed li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: 0.3rem;
+  background: var(--glass);
+  animation: so-slide 0.25s;
+}
+.so-feed li[data-mine="true"] {
+  background: rgb(10 14 26 / 0.86);
+  box-shadow: inset 0 0 0 1.5px #ffd23c;
+}
+.so-feed b {
+  overflow: hidden;
+  max-width: 7rem;
+  padding-left: 0.4rem;
+  border-left: 4px solid var(--seat);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.so-feed svg {
+  width: 2rem;
+  height: 0.95rem;
+}
+.so-feed svg:not([viewBox="0 0 50 22"]) {
+  width: 0.95rem;
+  color: #ffd23c;
+}
+
+/* Đếm ngược. */
+.so-intro {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.4rem;
+  font-weight: 800;
+  text-shadow: 0 3px 12px rgb(0 0 0 / 0.7);
+  pointer-events: none;
+}
+.so-intro p {
+  padding: 0.35rem 1.1rem;
+  border-radius: 99px;
+  background: var(--glass);
+  font-size: 1.05rem;
+}
+.so-intro strong {
+  font-size: clamp(5rem, 16vmin, 9rem);
+  line-height: 1;
+  animation: so-count 1s;
+}
+.so-intro span {
+  font-size: 1.15rem;
+}
+
+/* Chữ báo giữa màn hình. */
+.so-alert {
+  position: absolute;
+  top: 24%;
+  left: 0;
+  z-index: 4;
+  width: 100%;
+  padding: 0.6rem;
+  background: linear-gradient(90deg, transparent, rgb(255 150 20 / 0.92) 25% 75%, transparent);
+  font-size: clamp(1.1rem, 3.6vmin, 1.8rem);
+  font-weight: 900;
+  text-align: center;
+  text-shadow: 0 2px 6px rgb(90 30 0 / 0.7);
+  animation: so-pop 0.5s;
+  pointer-events: none;
+}
+.so-moment {
+  position: absolute;
+  bottom: 24%;
+  left: 50%;
+  z-index: 4;
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  width: max-content;
+  max-width: 92%;
+  font-weight: 800;
+  text-shadow: 0 2px 6px rgb(0 0 0 / 0.85);
+  transform: translateX(-50%);
+  animation: so-rise 0.3s;
+  pointer-events: none;
+}
+.so-moment strong {
+  color: #ffd23c;
+  font-size: clamp(1.5rem, 5.4vmin, 2.6rem);
+  font-weight: 900;
+  line-height: 1.1;
+  -webkit-text-stroke: 1.5px #6a2a00;
+  paint-order: stroke fill;
+}
+.so-moment b {
+  padding: 0.05rem 0.45rem;
+  border-radius: 0.3rem;
+  background: var(--seat);
+}
+.so-moment i {
+  margin-left: 0.45rem;
+  color: #ffd23c;
+  font-style: normal;
+}
+.so-moment small {
+  display: flex;
+  gap: 0.35rem;
+}
+.so-moment small span {
+  padding: 0.15rem 0.55rem;
+  border-radius: 99px;
+  background: var(--glass);
+  color: #ffe9a8;
+}
+.so-toast {
+  position: absolute;
+  bottom: 17%;
+  left: 50%;
+  z-index: 3;
+  padding: 0.35rem 0.9rem;
+  border-radius: 99px;
+  background: var(--glass);
+  font-size: 0.95rem;
+  font-weight: 800;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  animation: so-rise 0.25s;
+  pointer-events: none;
+}
+.so-toast[data-kind="power"] {
+  background: linear-gradient(90deg, #7a2cff, #c04bff);
+}
+.so-offer,
+.so-capture {
+  position: absolute;
+  bottom: 10%;
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: max-content;
+  max-width: 60%;
+  padding: 0.4rem 0.9rem;
+  border-radius: 99px;
+  background: #ffd23c;
+  color: #2a1c00;
+  font-size: 0.9rem;
+  font-weight: 800;
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.so-capture {
+  bottom: calc(var(--edge-bottom) + 3.4rem);
+}
+.so-capture svg {
+  width: 1.2rem;
+  flex: none;
+}
+.so-death {
+  position: absolute;
+  bottom: 16%;
+  left: 50%;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem 0.7rem;
+  width: max-content;
+  max-width: 92%;
+  padding: 0.7rem 1.2rem;
+  border-radius: 0.8rem;
+  background: rgb(10 14 26 / 0.85);
+  box-shadow: inset 0 0 0 2px rgb(255 80 70 / 0.8);
+  font-weight: 700;
+  transform: translateX(-50%);
+  animation: so-rise 0.3s;
+  pointer-events: none;
+}
+.so-death svg {
+  width: 1.4rem;
+  color: #ff6a5f;
+}
+.so-death svg[viewBox="0 0 50 22"] {
+  width: 3rem;
+  color: #ffffff;
+}
+.so-death b {
+  padding: 0.05rem 0.45rem;
+  border-radius: 0.3rem;
+  background: var(--seat);
+}
+.so-death span {
+  flex-basis: 100%;
+  color: #ffd23c;
+  text-align: center;
+}
+
+/* Máu và giáp. */
+.so-health {
+  position: absolute;
+  bottom: var(--edge-bottom);
+  left: var(--edge-left);
+  z-index: 3;
+  width: min(15rem, 34%);
+  height: 2.5rem;
+  pointer-events: none;
+}
+.so-health i {
+  position: absolute;
+  left: 0;
+  overflow: hidden;
+  width: 100%;
+  border-radius: 0.3rem;
+  background: var(--glass);
+}
+.so-health i::after {
+  position: absolute;
+  inset: 0;
+  background: var(--fill);
+  content: "";
+  transform: scaleX(var(--part, 0));
+  transform-origin: left;
+  transition: transform 0.18s;
+}
+.so-armor {
+  --fill: linear-gradient(#a9d2ff, #4f94ff);
+  --part: var(--armor);
+  top: 0;
+  height: 0.55rem;
+}
+.so-blood {
+  --fill: linear-gradient(#8df0a6, #35b85d);
+  --part: var(--health);
+  top: 0.75rem;
+  height: 1.75rem;
+}
+.so-stage[data-dying="true"] .so-blood {
+  --fill: linear-gradient(#ff9a8f, #e5352c);
+}
+.so-health b {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.7rem;
+  font-size: 1.15rem;
+  font-weight: 900;
+  line-height: 1.75rem;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.7);
+}
+.so-health span {
+  position: absolute;
+  bottom: calc(100% + 0.4rem);
+  left: 0;
+  padding: 0.2rem 0.7rem;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #7a2cff, #c04bff);
+  font-size: 0.85rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* Đạn, súng đang cầm và khẩu còn lại. */
+.so-gun {
+  position: absolute;
+  right: var(--edge-right);
+  bottom: var(--edge-bottom);
+  z-index: 3;
+  display: grid;
+  justify-items: end;
+  gap: 0.2rem;
+  padding: 0.5rem 0.8rem;
+  border-radius: 0.6rem;
+  background: var(--glass);
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+}
+.so-gun p b {
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+}
+.so-stage[data-low="true"] .so-gun p b {
+  color: #ff6a5f;
+}
+.so-gun p small {
+  color: rgb(255 255 255 / 0.75);
+  font-size: 1rem;
+}
+.so-gun > span {
+  display: none;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+}
+.so-gun > span svg {
+  width: 3.4rem;
+}
+.so-gun em {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: #d7ee72;
+  font-style: normal;
+}
+.so-gun em svg {
+  width: 1rem;
+}
+.so-stage[data-gun="rifle"] .so-gun > [data-gun="rifle"],
+.so-stage[data-gun="smg"] .so-gun > [data-gun="smg"],
+.so-stage[data-gun="shotgun"] .so-gun > [data-gun="shotgun"],
+.so-stage[data-gun="sniper"] .so-gun > [data-gun="sniper"],
+.so-stage[data-gun="rocket"] .so-gun > [data-gun="rocket"] {
+  display: flex;
+}
+.so-stage[data-extra="rifle"] .so-gun > [data-gun="rifle"],
+.so-stage[data-extra="smg"] .so-gun > [data-gun="smg"],
+.so-stage[data-extra="shotgun"] .so-gun > [data-gun="shotgun"],
+.so-stage[data-extra="sniper"] .so-gun > [data-gun="sniper"],
+.so-stage[data-extra="rocket"] .so-gun > [data-gun="rocket"] {
+  display: flex;
+  order: 1;
+  opacity: 0.5;
+  transform: scale(0.82);
+  transform-origin: right;
+}
+
+/* Bảng điểm đầy đủ. */
+.so-table {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 6;
+  width: min(32rem, 94%);
+  max-height: 88%;
+  overflow: auto;
+  padding: 0.8rem 1rem;
+  border-radius: 0.9rem;
+  background: rgb(10 14 26 / 0.88);
+  transform: translate(-50%, -50%);
+}
+.so-table[data-over="true"] {
+  top: auto;
+  bottom: var(--edge-bottom);
+  max-height: 58%;
+  transform: translateX(-50%);
+  animation: so-rise 0.5s 0.8s backwards;
+}
+/* Màn hình ngang: bảng nép sang phải, chừa giữa cho người thắng ăn mừng. */
+@media (orientation: landscape) and (min-width: 641px) {
+  .so-table[data-over="true"] {
+    right: var(--edge-right);
+    left: auto;
+    width: min(26rem, 42%);
+    max-height: calc(100% - 5rem);
+    padding: 0.6rem 0.7rem;
+    transform: none;
+  }
+}
+.so-stage[data-stage="over"] :is(.so-rows, .so-feed, .so-gun, .so-health) {
+  display: none;
+}
+.so-table > p {
+  color: #ffd23c;
+  font-size: clamp(1.3rem, 4.6vmin, 2rem);
+  font-weight: 900;
+  text-align: center;
+}
+.so-table h3 {
+  font-size: 1.6rem;
+  font-weight: 900;
+  text-align: center;
+}
+.so-table h3 b {
+  color: var(--team);
+}
+.so-table table {
+  width: 100%;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.so-table thead th {
+  color: rgb(255 255 255 / 0.65);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.so-table td {
+  padding: 0.2rem 0.3rem;
+  font-weight: 700;
+  text-align: center;
+}
+.so-table tbody th {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.2rem 0.4rem;
+  border-left: 5px solid var(--seat);
+  text-align: left;
+}
+.so-table tbody th span {
+  overflow: hidden;
+  max-width: 9rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.so-table tr[data-self="true"] {
+  background: rgb(255 240 74 / 0.2);
+}
+
+/* Nút cảm ứng. */
+.so-touch {
+  display: none;
+}
+@media (pointer: coarse) {
+  .so-touch {
+    display: contents;
+  }
+  .so-stage:not([data-alive="true"]) .so-touch {
+    display: none;
+  }
+}
+.so-look {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  touch-action: none;
+}
+.so-touch button {
+  position: absolute;
+  right: calc(var(--edge-right) + var(--x));
+  bottom: calc(var(--edge-bottom) + var(--y));
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: var(--size, 3.2rem);
+  height: var(--size, 3.2rem);
+  border: 2px solid rgb(255 255 255 / 0.55);
+  border-radius: 50%;
+  background: rgb(10 14 26 / 0.42);
+  color: #ffffff;
+  touch-action: none;
+}
+.so-touch button svg {
+  width: 45%;
+  height: 45%;
+}
+.so-touch button:active,
+.so-touch button[data-on="true"] {
+  background: rgb(255 210 60 / 0.8);
+  color: #2a1c00;
+}
+.so-touch [data-button="fire"] {
+  --size: 5.4rem;
+  --x: 3.6rem;
+  --y: 2.6rem;
+  border-color: #ffb0a8;
+  background: rgb(229 53 44 / 0.72);
+}
+.so-touch [data-button="aim"] {
+  --size: 3.6rem;
+  --x: 0rem;
+  --y: 7.4rem;
+}
+.so-touch [data-button="jump"] {
+  --x: 0rem;
+  --y: 3.4rem;
+}
+.so-touch [data-button="roll"] {
+  --x: 0rem;
+  --y: 0rem;
+}
+.so-touch [data-button="reload"] {
+  --x: 9.6rem;
+  --y: 2.2rem;
+}
+.so-touch [data-button="grenade"] {
+  --x: 8.4rem;
+  --y: 6.2rem;
+}
+.so-touch [data-button="swap"] {
+  --x: 4.4rem;
+  --y: 8.4rem;
+}
+.so-touch [data-button="take"] {
+  --x: 8.4rem;
+  --y: 10rem;
+  border-color: #ffd23c;
+  background: #ffd23c;
+  color: #2a1c00;
+  font-size: 0.85rem;
+}
+@media (pointer: coarse) {
+  /* Góc phải dưới là chỗ của nút bấm, nên máu đạn dời vào giữa. */
+  .so-health {
+    left: 50%;
+    width: min(11rem, 40%);
+    height: 2rem;
+    transform: translateX(-50%);
+  }
+  .so-health span {
+    bottom: calc(100% + 3rem);
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .so-blood {
+    top: 0.6rem;
+    height: 1.35rem;
+  }
+  .so-armor {
+    height: 0.42rem;
+  }
+  .so-health b {
+    top: 0.6rem;
+    font-size: 0.95rem;
+    line-height: 1.35rem;
+  }
+  .so-gun {
+    right: 50%;
+    bottom: calc(var(--edge-bottom) + 2.4rem);
+    grid-auto-flow: column;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.3rem 0.7rem;
+    transform: translateX(50%);
+  }
+  .so-gun p b {
+    font-size: 1.2rem;
+  }
+  .so-gun > span {
+    font-size: 0;
+    gap: 0;
+  }
+  .so-gun > span svg {
+    width: 2.4rem;
+  }
+  .so-offer {
+    display: none;
+  }
+  .so-radar {
+    width: 5.6rem;
+    height: 5.6rem;
+  }
+  .so-rows {
+    width: 7.6rem;
+    font-size: 0.7rem;
+  }
+  .so-toast {
+    bottom: 27%;
+  }
+  .so-moment {
+    bottom: 34%;
+  }
+  .so-death {
+    bottom: 30%;
+  }
+}
+@media (pointer: coarse) and (orientation: portrait) {
+  .so-gun {
+    bottom: 15.6rem;
+  }
+  .so-health {
+    bottom: 13.2rem;
+  }
+  .so-toast {
+    bottom: 38%;
+  }
+}
+
+/* Màn hình dọc hẹp: ba nút công cụ chiếm hết bên phải nên tỉ số xuống hàng dưới. */
+@media (max-width: 640px) {
+  .so-head {
+    top: calc(var(--edge-top) + 3rem);
+  }
+  .so-feed {
+    top: calc(var(--edge-top) + 7.2rem);
+  }
+}
+
+@keyframes so-beat {
+  50% {
+    opacity: 0.55;
+  }
+}
+@keyframes so-pop {
+  0% {
+    scale: 1.18;
+  }
+  30% {
+    scale: 1;
+  }
+}
+@keyframes so-slide {
+  from {
+    opacity: 0;
+    transform: translateX(1.5rem);
+  }
+}
+@keyframes so-rise {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+}
+@keyframes so-count {
+  0% {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0.2;
+    transform: scale(0.85);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .so-stage * {
+    animation: none !important;
+  }
+}

@@ -13,6 +13,8 @@ import type { FootballView } from "@/games/football/game";
 import type { LotoView } from "@/games/loto/game";
 import type { LotoState } from "@/games/loto/logic";
 import type { BrawlView } from "@/games/brawl/game";
+import { ammoOf } from "@/games/shootout/fighter";
+import { readShootout, type ShootoutFrame } from "@/games/shootout/wire";
 import type { SnakeView } from "@/games/snake/game";
 import type { RacingView } from "@/games/racing/game";
 import type { CaroView } from "@/games/caro/game";
@@ -513,6 +515,46 @@ describe("game room", () => {
     guest.room.connection.close();
     const before = latest().seats[1]!.ack;
     await reach(() => latest().seats[1]!.ack > before + 5, 12_000);
+  }, 30_000);
+
+  it("runs a shootout live: move and fire on command, and a bot plays for whoever drops", async () => {
+    const { host, guest } = await startGame("shootout");
+    const frames: ShootoutFrame[] = [];
+    host.room.onMessage("frame", (frame: ShootoutFrame) => frames.push(frame));
+    const latest = () => readShootout(frames.at(-1)!);
+    const reach = (check: () => boolean, timeout: number) =>
+      vi.waitFor(() => expect(frames.length > 0 && check()).toBe(true), { timeout, interval: 20 });
+
+    await reach(() => latest().stage === "play", 7_000);
+    const start = latest().soldiers[0]!.body;
+    const still = {
+      at: latest().tick,
+      x: 0,
+      y: 0,
+      yaw: start.yaw,
+      pitch: 0,
+      fire: false,
+      aim: false,
+      sprint: false,
+      jump: false,
+      roll: false,
+      reload: false,
+      grenade: false,
+      swap: false,
+      take: false,
+    };
+    for (let seq = 1; seq <= 8; seq++) host.move({ ...still, seq, y: 1, fire: true });
+    await reach(() => latest().acks[0] === 8, 2_000);
+    const { body } = latest().soldiers[0]!;
+    expect(Math.hypot(body.x - start.x, body.z - start.z)).toBeGreaterThan(0.5);
+    expect(ammoOf(body)).toBeLessThan(ammoOf(start));
+    expect(frames.at(-1)).not.toHaveProperty("history");
+    host.move({ ...still, seq: 9, x: 7 });
+    await vi.waitFor(() => expect(host.errors).toContain("invalidMove"));
+
+    const before = latest().acks[1]!;
+    guest.room.connection.close();
+    await reach(() => latest().acks[1]! > before + 5, 12_000);
   }, 30_000);
 
   it("runs a brawl live: pick, fight on command, and a bot fights for whoever drops", async () => {

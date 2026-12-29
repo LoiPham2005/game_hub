@@ -52,12 +52,12 @@ export function ExampleBoard({
 
 ## Chọn cách vẽ
 
-| Cách             | Dùng khi                                            | Mẫu                           |
-| ---------------- | --------------------------------------------------- | ----------------------------- |
-| Nút HTML + SVG   | Bàn cờ, bài, ô; ít vật chuyển động                  | `caro-board`, `tienlen-table` |
-| SVG lớn + CSS    | Bàn nhiều hình trang trí                            | `ludo-board`, `tycoon`        |
-| Canvas 2D        | Nhiều vật chạy liên tục nhìn từ trên hoặc ngang     | `bomber`                      |
-| three.js (WebGL) | Cần chiều sâu thật: đua, bay, bắn góc nhìn sau lưng | `football`, `badminton`       |
+| Cách             | Dùng khi                                            | Mẫu                                 |
+| ---------------- | --------------------------------------------------- | ----------------------------------- |
+| Nút HTML + SVG   | Bàn cờ, bài, ô; ít vật chuyển động                  | `caro-board`, `tienlen-table`       |
+| SVG lớn + CSS    | Bàn nhiều hình trang trí                            | `ludo-board`, `tycoon`              |
+| Canvas 2D        | Nhiều vật chạy liên tục nhìn từ trên hoặc ngang     | `bomber`                            |
+| three.js (WebGL) | Cần chiều sâu thật: đua, bay, bắn góc nhìn sau lưng | `football`, `badminton`, `shootout` |
 
 Chọn cách đơn giản nhất mà vẫn đẹp. Với canvas và 3D, tách `engine.ts` (vòng vẽ, không dính React) khỏi component
 (khung, chữ, nút). Component chỉ render lại khi phần chữ thật sự đổi; số nhảy liên tục thì ghi thẳng vào DOM qua ref.

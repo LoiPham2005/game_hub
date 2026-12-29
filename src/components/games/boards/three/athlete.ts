@@ -5,6 +5,7 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshLambertMaterial,
+  type Object3D,
   PlaneGeometry,
   Skeleton,
   SkinnedMesh,
@@ -124,9 +125,13 @@ export type Kit = {
   hairColor: string;
   hair: Hair;
   gloves?: string;
+  /** Quần dài: màu phần chân dưới quần đùi, bỏ trống thì để lộ da. */
+  legs?: string;
 };
 
 const HIP = 0.92;
+const CHEST = 1.02;
+const NECK = 1.52;
 const SHOULDER = 1.42;
 const THIGH = 0.42;
 const UPPER_ARM = 0.27;
@@ -187,7 +192,7 @@ function hairParts(hair: Hair, color: string, trim: string): BufferGeometry[] {
 }
 
 function bodyGeometry(kit: Kit): BufferGeometry {
-  const { shirt, trim, shorts, socks, shoes, skin } = kit;
+  const { shirt, trim, shorts, socks, shoes, skin, legs = skin } = kit;
   const parts: BufferGeometry[] = [];
   const add = (bone: BoneName, ...geometries: BufferGeometry[]) =>
     parts.push(...geometries.map((geometry) => pin(geometry, bone)));
@@ -251,12 +256,12 @@ function bodyGeometry(kit: Kit): BufferGeometry {
     add(
       `${side}Leg`,
       tube(0.098, 0.108, 0.24, shorts, 12).translate(legX, HIP - 0.13, 0),
-      tube(0.07, 0.055, 0.24, skin, 10).translate(legX, HIP - 0.31, 0),
-      ball(0.056, skin, 1).translate(legX, HIP - THIGH, 0),
+      tube(0.07, 0.055, 0.24, legs, 10).translate(legX, HIP - 0.31, 0),
+      ball(0.056, legs, 1).translate(legX, HIP - THIGH, 0),
     );
     add(
       `${side}Shin`,
-      tube(0.057, 0.062, 0.12, skin, 10).translate(legX, HIP - THIGH - 0.06, 0),
+      tube(0.057, 0.062, 0.12, legs, 10).translate(legX, HIP - THIGH - 0.06, 0),
       tube(0.064, 0.044, 0.28, socks, 10).translate(legX, HIP - THIGH - 0.24, 0),
       tube(0.067, 0.067, 0.03, trim, 10).translate(legX, HIP - THIGH - 0.11, 0),
       box(0.086, 0.07, 0.24, shoes).translate(legX, 0.045, 0.045),
@@ -279,8 +284,8 @@ export class Athlete {
   constructor(kit: Kit) {
     const at: Record<BoneName, [BoneName | null, number, number]> = {
       hips: [null, 0, HIP],
-      chest: ["hips", 0, 1.02],
-      head: ["chest", 0, 1.52],
+      chest: ["hips", 0, CHEST],
+      head: ["chest", 0, NECK],
       leftArm: ["chest", 0.235, SHOULDER],
       leftFore: ["leftArm", 0.235, SHOULDER - UPPER_ARM],
       rightArm: ["chest", -0.235, SHOULDER],
@@ -320,6 +325,14 @@ export class Athlete {
     plate.rotation.y = Math.PI;
     plate.position.set(0, 0.24, -0.152);
     this.bones.chest.add(plate);
+  }
+
+  /** Gắn thêm đồ vào một xương. Vật vẫn đặt theo toạ độ lúc đứng thẳng, gốc ở giữa hai bàn chân. */
+  attach(name: "chest" | "head", item: Object3D): void {
+    const holder = new Group();
+    holder.position.set(0, name === "chest" ? -CHEST : -NECK, 0);
+    holder.add(item);
+    this.bones[name].add(holder);
   }
 
   /** `ease` từ 0 tới 1: phần dịch về dáng mới ở khung hình này. */

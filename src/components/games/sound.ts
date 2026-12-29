@@ -61,7 +61,19 @@ type Effect =
   | "bootKick"
   | "referee"
   | "fullTime"
-  | "netHit";
+  | "netHit"
+  | "rifleShot"
+  | "smgShot"
+  | "shotgunShot"
+  | "sniperShot"
+  | "rocketShot"
+  | "reload"
+  | "hitMark"
+  | "headshot"
+  | "takedown"
+  | "ping"
+  | "heartbeat"
+  | "alarm";
 type Crowd = Exclude<CrowdVoice, "murmur">;
 type Sound = Note | Effect | Crowd;
 
@@ -159,6 +171,69 @@ function drumbeat(start: number, loudness: number): Layer[] {
       loudness: [
         [start, loudness * 0.5],
         [start + 0.05, 0],
+      ],
+    },
+  ];
+}
+
+/** Tiếng súng: tiếng nổ chói, tiếng đanh ở giữa và tiếng trầm dội lại. */
+function gunshot(bright: number, loudness: number, length: number, low: number): Layer[] {
+  return [
+    {
+      source: "noise",
+      pitch: [
+        [0, bright * 2.4],
+        [length * 0.3, bright * 0.6],
+        [length, 180],
+      ],
+      loudness: [
+        [0, loudness],
+        [length * 0.25, loudness * 0.4],
+        [length, 0],
+      ],
+    },
+    {
+      source: "square",
+      pitch: [
+        [0, low * 4],
+        [0.03, low],
+      ],
+      loudness: [
+        [0, loudness * 0.28],
+        [0.045, 0],
+      ],
+    },
+    {
+      source: "sine",
+      pitch: [
+        [0, low * 1.6],
+        [length, low * 0.4],
+      ],
+      loudness: [
+        [0, loudness * 0.7],
+        [length * 0.9, 0],
+      ],
+    },
+  ];
+}
+
+/** Tiếng lách cách của khoá nòng, băng đạn. */
+function click(start: number, frequency: number): Layer[] {
+  return [
+    {
+      source: "noise",
+      pitch: [[start, frequency * 2]],
+      loudness: [
+        [start, 0.24],
+        [start + 0.03, 0],
+      ],
+    },
+    {
+      source: "square",
+      pitch: [[start, frequency]],
+      loudness: [
+        [start, 0.045],
+        [start + 0.025, 0],
       ],
     },
   ];
@@ -496,6 +571,105 @@ const EFFECTS: Record<Effect, Layer[]> = {
       ],
     },
   ],
+  rifleShot: gunshot(2600, 0.5, 0.17, 150),
+  smgShot: gunshot(3400, 0.36, 0.11, 190),
+  shotgunShot: gunshot(1700, 0.85, 0.36, 95),
+  sniperShot: [
+    ...gunshot(2100, 0.9, 0.3, 80),
+    // Tiếng vọng dài phía sau.
+    {
+      source: "noise",
+      pitch: [
+        [0.08, 900],
+        [1, 160],
+      ],
+      loudness: [
+        [0.08, 0.2],
+        [1.05, 0],
+      ],
+    },
+  ],
+  rocketShot: [
+    ...gunshot(900, 0.6, 0.2, 110),
+    {
+      source: "noise",
+      pitch: [
+        [0, 500],
+        [0.15, 2400],
+        [0.6, 700],
+      ],
+      loudness: [
+        [0, 0],
+        [0.1, 0.34],
+        [0.62, 0],
+      ],
+    },
+  ],
+  reload: [...click(0, 1500), ...click(0.13, 900), ...click(0.24, 2100)],
+  hitMark: [
+    {
+      source: "square",
+      pitch: [
+        [0, 1500],
+        [0.04, 1100],
+      ],
+      loudness: [
+        [0, 0.085],
+        [0.05, 0],
+      ],
+    },
+  ],
+  headshot: [1760, 2640].map((frequency, index) => ({
+    source: "triangle" as const,
+    pitch: [[index * 0.03, frequency]] as [number, number][],
+    loudness: [
+      [index * 0.03, 0.16],
+      [0.32, 0],
+    ] as [number, number][],
+  })),
+  takedown: [392, 587, 784].map((frequency, index) => ({
+    source: "triangle" as const,
+    pitch: [[index * 0.06, frequency]] as [number, number][],
+    loudness: [
+      [index * 0.06, 0.17],
+      [index * 0.06 + 0.22, 0],
+    ] as [number, number][],
+  })),
+  ping: [
+    {
+      source: "triangle",
+      pitch: [
+        [0, 2300],
+        [0.09, 1900],
+      ],
+      loudness: [
+        [0, 0.12],
+        [0.12, 0],
+      ],
+    },
+  ],
+  heartbeat: [0, 0.17].map((start) => ({
+    source: "sine" as const,
+    pitch: [
+      [start, 75],
+      [start + 0.1, 45],
+    ] as [number, number][],
+    loudness: [
+      [start, 0.4],
+      [start + 0.13, 0],
+    ] as [number, number][],
+  })),
+  alarm: [0, 0.22, 0.44].map((start) => ({
+    source: "square" as const,
+    pitch: [
+      [start, 740],
+      [start + 0.16, 990],
+    ] as [number, number][],
+    loudness: [
+      [start, 0.07],
+      [start + 0.18, 0],
+    ] as [number, number][],
+  })),
   footstep: [
     {
       source: "noise",
@@ -1067,14 +1241,14 @@ function follow(param: AudioParam, points: [number, number][], now: number, scal
   });
 }
 
-function playLayer(audio: AudioContext, layer: Layer, volume: number): void {
+function playLayer(audio: AudioContext, layer: Layer, volume: number, out: AudioNode): void {
   const now = audio.currentTime;
   const start = now + layer.loudness[0]![0];
   const end = now + layer.loudness.at(-1)![0];
   const gain = audio.createGain();
   gain.gain.value = 0;
   follow(gain.gain, layer.loudness, now, volume);
-  gain.connect(audio.destination);
+  gain.connect(out);
 
   let source: OscillatorNode | AudioBufferSourceNode;
   let pitch: AudioParam;
@@ -1129,8 +1303,27 @@ async function playCrowd(audio: AudioContext, kind: Crowd, volume: number): Prom
   source.start();
 }
 
-/** `volume`: 0 tới 1. */
-export function playSound(sound: Sound, volume = 1): void {
+let limiter: AudioNode | null = null;
+
+/**
+ * Nhiều tiếng nổ chồng lên nhau thì tổng vượt ngưỡng loa và bị rè, nên ép phần vượt xuống. Tiếng
+ * dưới ngưỡng giữ nguyên: bộ nén của trình duyệt tự nâng âm lượng, `gain` ở đây hạ lại đúng bằng đó.
+ */
+function effectsOut(audio: AudioContext): AudioNode {
+  if (limiter) return limiter;
+  limiter = new DynamicsCompressorNode(audio, {
+    threshold: -6,
+    knee: 0,
+    ratio: 20,
+    attack: 0.001,
+    release: 0.12,
+  });
+  limiter.connect(new GainNode(audio, { gain: 0.675 })).connect(audio.destination);
+  return limiter;
+}
+
+/** `volume`: 0 tới 1. `pan` từ -1 (bên trái) tới 1 (bên phải), để nghe ra tiếng tới từ phía nào. */
+export function playSound(sound: Sound, volume = 1, pan = 0): void {
   if (isMuted()) return;
   context ??= new AudioContext();
   // Trình duyệt chỉ cho phát sau khi người dùng đã chạm vào trang.
@@ -1142,7 +1335,12 @@ export function playSound(sound: Sound, volume = 1): void {
     return;
   }
   if (sound in EFFECTS) {
-    for (const layer of EFFECTS[sound as Effect]) playLayer(context, layer, volume);
+    let out = effectsOut(context);
+    if (pan !== 0) {
+      out = new StereoPannerNode(context, { pan });
+      out.connect(effectsOut(context));
+    }
+    for (const layer of EFFECTS[sound as Effect]) playLayer(context, layer, volume, out);
     return;
   }
   for (const [frequency, start, length] of NOTES[sound as Note]) {

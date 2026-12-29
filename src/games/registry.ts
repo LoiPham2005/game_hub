@@ -9,6 +9,7 @@ import { chess } from "./chess/game";
 import { claypot } from "./claypot/game";
 import { badminton } from "./badminton/game";
 import { football } from "./football/game";
+import { shootout } from "./shootout/game";
 import { colorcards } from "./colorcards/game";
 import { loto } from "./loto/game";
 import { ludo } from "./ludo/game";
@@ -48,4 +49,5 @@ export const GAME_REGISTRY: Record<GameId, AnyGame> = {
   claypot: erase(claypot),
   football: erase(football),
   badminton: erase(badminton),
+  shootout: erase(shootout),
 };
