@@ -20,7 +20,8 @@
     "football": "Football",
     "badminton": "Badminton",
     "shootout": "Shootout",
-    "tanks": "Tank Battle"
+    "tanks": "Tank Battle",
+    "prophunt": "3D Prop Hunt"
   },
   "taglines": {
     "caro": "Five in a row wins",
@@ -43,7 +44,8 @@
     "football": "Five-a-side with keepers, fire shots and a roaring crowd. Get your friends on the pitch!",
     "badminton": "Thunder smashes, tight net shots and hawk-eye line calls. Singles or doubles!",
     "shootout": "Five guns, exploding barrels, dodge rolls and a bounty on the leader. A 3D shootout for up to 8!",
-    "tanks": "Blast brick walls, hide in the bushes, call in air strikes. Free for all, two teams, or hold the base together against waves of enemy tanks!"
+    "tanks": "Blast brick walls, hide in the bushes, call in air strikes. Free for all, two teams, or hold the base together against waves of enemy tanks!",
+    "prophunt": "Did that chair just move? Blend into the village market, drop a decoy and lose the hunters."
   },
   "home": {
     "title": "Play with friends, or against the computer",
@@ -233,6 +235,11 @@
       "solo": "Free for all",
       "team": "Two teams",
       "defend": "Hold the base: everyone together"
+    },
+    "firstRole": {
+      "label": "Host’s first role",
+      "hide": "Hide",
+      "seek": "Seek"
     }
   },
   "rules": {
@@ -430,6 +437,15 @@
       "7": "Shells from opposite sides destroy each other, so you can shoot down an incoming one. Shells pass through teammates without hurting them.",
       "8": "Pickups: a star upgrades your gun (level 2 fires two shells, level 3 hits harder and bounces twice), the green box repairs, and there are shields, turbo, air strikes and new walls for the base. You lose one gun level when you blow up.",
       "9": "In free for all and team games all points double in the last 30 seconds. Your tank slowly repairs itself after 5 seconds without being hit."
+    },
+    "prophunt": {
+      "1": "Hiders get 12 seconds to hide. Hunters have 90 seconds to catch everyone. One survivor wins for all hiders. Roles rotate on rematches.",
+      "2": "Follow your yellow arrow. Tap or click a destination, or use WASD or arrow keys. Props and stalls block movement.",
+      "3": "Hide • Change (Space) cycles through a flowerpot, crate, watermelon, drum, chair and pumpkin. Green rings mark fellow hiders.",
+      "4": "Use Decoy (E) and move immediately. Become invisible and faster for 2.4 seconds and leave a copy for 7 seconds. Recharges in 28 seconds.",
+      "5": "Seek • Check (Space) the four adjacent tiles. Ticks mark recently checked tiles. Missing costs extra cooldown.",
+      "6": "Radar (E) reports the nearest hider’s distance and recharges in 12 seconds. Every 20 seconds a whistle and orange zones hint at hider locations.",
+      "7": "Watch your team after getting caught. A bot takes over on disconnect or when a hunter idles too long. Hiders can stay still."
     }
   },
   "friends": {
@@ -1987,5 +2003,33 @@
     "deaths": "Losses",
     "best": "Streak",
     "keys": "WASD: move · mouse: aim, left fires, right uses the skill · without a mouse, Space fires with auto-aim and Shift uses the skill · Tab: scores"
+  },
+  "prophunt": {
+    "seek": "Hunter",
+    "hide": "Hider",
+    "caught": "Caught",
+    "watch": "Spectator",
+    "hideWin": "Hiders win!",
+    "seekWin": "Hunters win!",
+    "wait": "Waiting for hiders…",
+    "invisible": "Invisible • Run now!",
+    "prepare": "Tap to move • Find a spot under your yellow arrow",
+    "hunt": "Tap to move • Check the four adjacent tiles",
+    "survive": "Stay still to blend in • Use Decoy to escape",
+    "observe": "Watching the hunt",
+    "hit": "{name} caught a hider!",
+    "miss": "Missed!",
+    "hot": "Very close • Within 3 tiles",
+    "scan": "4–6 tiles away",
+    "cold": "Over 6 tiles away",
+    "smoke": "Decoy deployed!",
+    "ping": "Whistle • Watch the orange zones",
+    "shrink": "Shrink",
+    "expand": "Full screen",
+    "failed": "Enable WebGL to play in 3D.",
+    "check": "Check",
+    "change": "Change",
+    "radar": "Radar",
+    "clone": "Decoy"
   }
 }

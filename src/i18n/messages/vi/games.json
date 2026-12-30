@@ -20,7 +20,8 @@
     "football": "Đá bóng",
     "badminton": "Cầu lông",
     "shootout": "Đấu súng",
-    "tanks": "Đại chiến xe tăng"
+    "tanks": "Đại chiến xe tăng",
+    "prophunt": "Trốn tìm biến hình 3D"
   },
   "taglines": {
     "caro": "Năm quân thẳng hàng là thắng",
@@ -43,7 +44,8 @@
     "football": "Sân 5 người, có thủ môn, có cú sút lửa và khán đài hò hét. Kéo bạn bè vào đá chung!",
     "badminton": "Đập sấm sét, bỏ nhỏ sát lưới, mắt diều hâu soi vạch. Đánh đơn hoặc đánh đôi!",
     "shootout": "Năm loại súng, thùng xăng nổ tung, lăn né và truy nã kẻ dẫn đầu. Bắn nhau 3D tới 8 người!",
-    "tanks": "Bắn vỡ tường gạch, nấp bụi, gọi máy bay ném bom. Đấu lẻ, đấu đội hoặc cả nhóm cùng giữ căn cứ trước từng đợt xe địch!"
+    "tanks": "Bắn vỡ tường gạch, nấp bụi, gọi máy bay ném bom. Đấu lẻ, đấu đội hoặc cả nhóm cùng giữ căn cứ trước từng đợt xe địch!",
+    "prophunt": "Chiếc ghế vừa chạy kìa! Hóa thành đồ vật, thả bóng giả và trốn giữa phiên chợ quê."
   },
   "home": {
     "title": "Rủ bạn vào chơi, hoặc đấu với máy",
@@ -233,6 +235,11 @@
       "solo": "Mỗi người một phe",
       "team": "Hai đội",
       "defend": "Giữ căn cứ: cả phòng cùng phe"
+    },
+    "firstRole": {
+      "label": "Phe chủ phòng ở ván đầu",
+      "hide": "Đi trốn",
+      "seek": "Đi tìm"
     }
   },
   "rules": {
@@ -430,6 +437,15 @@
       "7": "Đạn hai bên chạm nhau thì cùng nổ, nên bắn chặn được đạn địch. Đạn đi xuyên qua đồng đội mà không làm đau họ.",
       "8": "Quà trên sân: sao nâng bậc súng (bậc 2 bắn hai viên, bậc 3 mạnh hơn và nảy hai lần), hộp xanh lá vá xe, khiên, tăng tốc, máy bay ném bom và tường gạch cho căn cứ. Nổ xe thì tụt một bậc súng.",
       "9": "Đấu lẻ và đấu đội: 30 giây cuối mọi điểm nhân đôi. Không bị bắn 5 giây thì xe tự vá dần."
+    },
+    "prophunt": {
+      "1": "Phe trốn có 12 giây ẩn mình. Phe tìm có 90 giây bắt hết. Chỉ cần một người thoát, cả phe trốn thắng. Ghế đi tìm luân phiên khi đấu lại.",
+      "2": "Bạn có mũi tên vàng. Chạm hoặc bấm vào ô muốn đến, hoặc dùng WASD và phím mũi tên. Các quầy hàng và đồ vật chắn lối.",
+      "3": "Đi trốn • Bấm Đổi hình (Space) để chuyển giữa chậu hoa, thùng gỗ, dưa hấu, thùng nước, ghế và bí ngô. Vòng xanh là đồng đội.",
+      "4": "Khi bị đuổi, bấm Phân thân (E) rồi di chuyển ngay. Bạn vô hình và chạy nhanh trong 2,4 giây, để lại bóng giả 7 giây. Hồi sau 28 giây.",
+      "5": "Đi tìm • Đứng sát vật khả nghi rồi Kiểm tra (Space) cả bốn ô cạnh bên. Dấu tích là ô đã kiểm tra gần đây. Đoán sai phải chờ lâu hơn.",
+      "6": "Máy dò (E) báo khoảng cách tới người trốn gần nhất, hồi sau 12 giây. Cứ 20 giây, tiếng huýt sáo và vùng cam hé lộ khu vực của người trốn.",
+      "7": "Bị bắt thì theo dõi đồng đội. Máy chơi hộ khi mất kết nối hoặc khi người tìm đứng yên quá lâu. Người trốn có thể nấp yên."
     }
   },
   "friends": {
@@ -1987,5 +2003,33 @@
     "deaths": "Nổ xe",
     "best": "Chuỗi",
     "keys": "WASD: chạy · chuột: ngắm, trái bắn, phải dùng chiêu · không dùng chuột thì phím cách bắn (tự ngắm), Shift dùng chiêu · Tab: bảng điểm"
+  },
+  "prophunt": {
+    "seek": "Đi tìm",
+    "hide": "Đi trốn",
+    "caught": "Đã bị bắt",
+    "watch": "Khán giả",
+    "hideWin": "Phe trốn thắng!",
+    "seekWin": "Phe tìm thắng!",
+    "wait": "Chờ mọi người trốn…",
+    "invisible": "Đang vô hình • Chạy ngay!",
+    "prepare": "Chạm để đi • Chọn chỗ nấp dưới mũi tên vàng",
+    "hunt": "Chạm để đi • Kiểm tra 4 ô sát bên",
+    "survive": "Đứng yên để ẩn mình • Phân thân khi bị đuổi",
+    "observe": "Theo dõi cuộc săn",
+    "hit": "{name} vừa bắt được người trốn!",
+    "miss": "Trượt rồi!",
+    "hot": "Rất gần • Trong 3 ô",
+    "scan": "Cách 4–6 ô",
+    "cold": "Xa hơn 6 ô",
+    "smoke": "Có bóng giả!",
+    "ping": "Huýt sáo • Chú ý vùng cam",
+    "shrink": "Thu nhỏ",
+    "expand": "Toàn màn hình",
+    "failed": "Hãy bật WebGL để chơi game 3D.",
+    "check": "Kiểm tra",
+    "change": "Đổi hình",
+    "radar": "Máy dò",
+    "clone": "Phân thân"
   }
 }

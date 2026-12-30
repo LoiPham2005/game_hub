@@ -2,7 +2,7 @@
 
 Web chơi game nhiều người: **caro**, **cờ vua**, **cờ tướng**, **bida 8 bi** (2 người), **cờ cá ngựa**,
 **tiến lên miền Nam**, **đặt bom**, **cờ tỷ phú**, **bắn tọa độ** (2–4 người),
-**đua xe**, **bài màu** (2–6 người), **rắn săn mồi**, **bầu cua** (2–8 người), **lô tô** (2–12 người), **đập niêu đất** (2–8 người), **đá bóng** (2–8 người), **cầu lông** (2–4 người), **đấu súng** (2–8 người), **xe tăng** (2–8 người), **đối kháng** (2 người) và **ma sói** (5–12 người).
+**đua xe**, **bài màu** (2–6 người), **rắn săn mồi**, **bầu cua** (2–8 người), **lô tô** (2–12 người), **đập niêu đất** (2–8 người), **đá bóng** (2–8 người), **cầu lông** (2–4 người), **đấu súng** (2–8 người), **xe tăng** (2–8 người), **trốn tìm biến hình 3D** (2–12 người), **đối kháng** (2 người) và **ma sói** (5–12 người).
 Chơi với người, với máy ba mức, hoặc trộn cả hai trong một phòng. Khách vào chơi không cần tài
 khoản; ván giữa các tài khoản đã đăng nhập thì tính điểm xếp hạng.
 
@@ -87,6 +87,8 @@ game_hub/
 ---
 
 ## Kiến trúc game
+
+Trốn tìm biến hình (`prophunt`) gửi khung hình riêng từng ghế. Trong 12 giây đầu, phe tìm và khán giả chưa nhận bản đồ đồ vật. Sau đó máy chủ gộp người trốn và đạo cụ thành cùng một mảng ô. Không gửi vị trí gốc của đạo cụ hoặc mã ghế của người trốn cho đối thủ.
 
 Một dự án, hai tiến trình dùng chung `src/games`, `src/services` và database:
 

@@ -36,6 +36,7 @@ export const GAME_LOOKS: Record<GameId, GameLook> = {
   baucua: { color: "#0f7a6b", edge: "#07493f", ink: "#ffffff", Art: BauCuaArt },
   claypot: { color: "#c4477a", edge: "#7d2450", ink: "#ffffff", Art: ClaypotArt },
   shootout: { color: "#e8622c", edge: "#7c2410", ink: "#ffffff", Art: ShootoutArt },
+  prophunt: { color: "#087c83", edge: "#06404e", ink: "#ffffff", Art: PropHuntArt },
   tanks: { color: "#4f8f3c", edge: "#254a1c", ink: "#ffffff", Art: TanksArt },
   badminton: { color: "#12805c", edge: "#0a4a35", ink: "#ffffff", Art: BadmintonArt },
   football: { color: "#2f9a45", edge: "#15592a", ink: "#ffffff", Art: FootballArt },
@@ -1365,5 +1366,65 @@ function ClaypotArt() {
       />
       <path d="M112 176Q132 190 148 172Q142 194 126 192Q114 190 112 176Z" fill="#8e1a1a" />
     </>
+  );
+}
+
+function PropHuntArt() {
+  return (
+    <g strokeLinejoin="round">
+      <ellipse cx="194" cy="256" rx="148" ry="18" fill="#034451" />
+      <path
+        d="M55 214Q14 130 102 190Q42 88 160 151M313 233Q388 206 337 190Q385 104 289 183"
+        fill="#76cc54"
+      />
+      <g transform="rotate(-8 175 173)" stroke="#582d29" strokeWidth="7">
+        <rect x="89" y="121" width="160" height="126" rx="7" fill="#c77131" />
+        <path d="M92 136H245M92 230H245M95 202L246 202" stroke="#ffbf57" strokeWidth="19" />
+        <path d="M88 146H248V185H88Z" fill="#2c2033" />
+        {[141, 185].map((i) => (
+          <g key={i} stroke="none">
+            <ellipse cx={i} cy="164" rx="20" ry="25" fill="white" />
+            <ellipse cx={i + 7} cy="162" rx="10" ry="15" fill="#211931" />
+            <circle cx={i + 10} cy="156" r="4" fill="white" />
+          </g>
+        ))}
+        <path d="M83 115L244 96L251 121L85 144Z" fill="#ffcd62" />
+      </g>
+      <g transform="rotate(35 267 107)">
+        <rect
+          x="252"
+          y="154"
+          width="30"
+          height="97"
+          rx="13"
+          fill="#ff7146"
+          stroke="#432a39"
+          strokeWidth="8"
+        />
+        <circle
+          cx="267"
+          cy="105"
+          r="59"
+          fill="#7ce7e6"
+          fillOpacity=".83"
+          stroke="#27304e"
+          strokeWidth="16"
+        />
+        <circle cx="267" cy="105" r="61" fill="none" stroke="#ffdb67" strokeWidth="8" />
+        <path
+          d="M231 102Q231 77 258 70"
+          fill="none"
+          stroke="white"
+          strokeWidth="10"
+          strokeLinecap="round"
+        />
+      </g>
+      <path
+        d="M87 86L66 59M110 73L107 40M64 106L38 95"
+        stroke="#ffea78"
+        strokeWidth="10"
+        strokeLinecap="round"
+      />
+    </g>
   );
 }

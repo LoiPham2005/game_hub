@@ -23,6 +23,7 @@ export const GAME_IDS = [
   "badminton",
   "shootout",
   "tanks",
+  "prophunt",
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
@@ -218,6 +219,15 @@ export const GAME_CATALOG: Record<GameId, GameInfo> = {
       { key: "mode", values: ["solo", "team"], defaultValue: "solo" },
       { key: "minutes", values: [2, 3, 5], defaultValue: 3 },
     ],
+  },
+  prophunt: {
+    id: "prophunt",
+    minPlayers: 2,
+    maxPlayers: 12,
+    defaultPlayers: 4,
+    minutes: 2,
+    party: true,
+    options: [{ key: "firstRole", values: ["hide", "seek"], defaultValue: "hide" }],
   },
   tanks: {
     id: "tanks",

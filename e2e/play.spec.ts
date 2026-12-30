@@ -421,3 +421,16 @@ test("xe tăng: chọn xe, chạy, bắn, xem bảng điểm", async ({ page }) 
   await expect(page.locator(".tk-table tbody tr")).toHaveCount(4);
   await page.keyboard.up("Tab");
 });
+
+test("trốn tìm biến hình: đổi hình rồi phân thân khi bắt đầu săn", async ({ page }) => {
+  await page.goto("/games/prophunt");
+  await page.getByRole("button", { name: "Chơi với máy" }).click();
+  const stage = page.locator(".ph-stage");
+  await expect(stage).toHaveAttribute("data-role", "hide", { timeout: 15000 });
+  const form = await stage.getAttribute("data-form");
+  await page.keyboard.press("Space");
+  await expect(stage).not.toHaveAttribute("data-form", form!);
+  await expect(stage).toHaveAttribute("data-prep", "false", { timeout: 15000 });
+  await page.keyboard.press("e");
+  await expect(stage.getByText(/Đang vô hình/)).toBeVisible();
+});

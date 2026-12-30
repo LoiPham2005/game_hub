@@ -15,6 +15,7 @@ import type { LotoState } from "@/games/loto/logic";
 import type { BrawlView } from "@/games/brawl/game";
 import { ammoOf } from "@/games/shootout/fighter";
 import { readShootout, type ShootoutFrame } from "@/games/shootout/wire";
+import type { Frame as HuntFrame } from "@/games/prophunt/logic";
 import { readTanks, type TanksFrame } from "@/games/tanks/wire";
 import type { SnakeView } from "@/games/snake/game";
 import type { RacingView } from "@/games/racing/game";
@@ -557,6 +558,20 @@ describe("game room", () => {
     guest.room.connection.close();
     await reach(() => latest().acks[1]! > before + 5, 12_000);
   }, 30_000);
+
+  it("sends a private market to the hider and blinds the hunter", async () => {
+    const { host, guest } = await startGame("prophunt");
+    const hidden: HuntFrame[] = [],
+      blind: HuntFrame[] = [];
+    host.room.onMessage("frame", (f: HuntFrame) => hidden.push(f));
+    guest.room.onMessage("frame", (f: HuntFrame) => blind.push(f));
+    await vi.waitFor(() => expect(hidden.length && blind.length).toBeTruthy());
+    expect(hidden[0]!.board).toHaveLength(165);
+    expect(blind[0]!.board).toEqual([]);
+    host.move({ action: "main" });
+    await vi.waitFor(() => expect(hidden.at(-1)!.me!.form).not.toBe(hidden[0]!.me!.form));
+    expect(blind.at(-1)!.allies).toEqual([]);
+  });
 
   it("holds a tank base together: a deserter loses alone and the match goes on", async () => {
     const { host, guest } = await startGame("tanks", { mode: "defend", minutes: 2 });

@@ -1,0 +1,233 @@
+.ph-stage {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  isolation: isolate;
+  background: #103740;
+  color: #fff;
+  width: 100%;
+  height: clamp(420px, 78dvh, 890px);
+  overflow: hidden;
+  border-radius: 20px;
+  user-select: none;
+  container-type: inline-size;
+}
+.ph-stage[data-full="true"] {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  width: 100vw;
+  height: 100dvh;
+  border-radius: 0;
+  touch-action: none;
+}
+.ph-map {
+  flex: 1;
+  position: relative;
+  cursor: crosshair;
+  touch-action: none;
+  min-height: 0;
+}
+.ph-map canvas,
+.ph-mask {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ph-mask {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  background: radial-gradient(#206367, #0d3039);
+  text-align: center;
+  pointer-events: none;
+  z-index: 1;
+}
+.ph-mask strong {
+  font-size: 56px;
+  color: #ffd358;
+}
+.ph-top,
+.ph-actions,
+.ph-bottom,
+.ph-stage button,
+.ph-top b {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.ph-top,
+.ph-bottom {
+  padding: 8px 12px;
+  z-index: 2;
+  background: #103740;
+  font-size: 14px;
+  font-weight: 750;
+}
+.ph-top {
+  padding-top: max(8px, env(safe-area-inset-top));
+}
+.ph-top span {
+  flex: 1;
+  color: #75efcf;
+}
+.ph-stage[data-role="seek"] .ph-top span {
+  color: #ffbb6b;
+}
+.ph-top b {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.ph-top b:first-child {
+  color: #ffe585;
+}
+.ph-stage button {
+  cursor: pointer;
+  background: #235159;
+  color: white;
+  border-radius: 12px;
+  padding: 8px;
+  touch-action: manipulation;
+  font-weight: 800;
+}
+.ph-stage svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+.ph-bottom {
+  justify-content: space-between;
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
+}
+.ph-actions button {
+  white-space: nowrap;
+  color: #38250f;
+  background: #ffcb50;
+  box-shadow: 0 3px #c47921;
+  padding: 11px 15px;
+}
+.ph-actions button + button {
+  color: #073b3f;
+  background: #62e5ce;
+  box-shadow: 0 3px #198c83;
+}
+.ph-stage button:disabled {
+  opacity: 0.54;
+  cursor: default;
+}
+.ph-stage button:active {
+  transform: translateY(2px);
+}
+.ph-stage kbd {
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  padding: 0 5px;
+  font-size: 12px;
+}
+.ph-note {
+  flex: 1;
+  text-align: center;
+  text-wrap: balance;
+  line-height: 1.3;
+}
+@container (max-width:720px) {
+  .ph-bottom {
+    flex-direction: column;
+  }
+  .ph-actions {
+    width: 100%;
+  }
+  .ph-actions button {
+    flex: 1;
+    padding: 12px 6px;
+  }
+  .ph-stage kbd {
+    display: none;
+  }
+  .ph-top,
+  .ph-bottom {
+    font-size: 13px;
+    padding-inline: 6px;
+  }
+  .ph-top {
+    gap: 6px;
+  }
+  .ph-top b {
+    font-size: 15px;
+  }
+  .ph-note {
+    min-height: 32px;
+    display: grid;
+    align-items: center;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .ph-stage[data-full="true"] .ph-top,
+  .ph-stage[data-full="true"] .ph-bottom {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 16%;
+    padding: 4px;
+    flex-direction: column;
+    font-size: 12px;
+  }
+  .ph-stage[data-full="true"] .ph-map {
+    margin-inline: 16%;
+  }
+  .ph-top span,
+  .ph-note {
+    flex: initial;
+  }
+  .ph-bottom {
+    right: 0;
+    justify-content: center;
+  }
+  .ph-actions {
+    flex-direction: column;
+  }
+  .ph-actions button {
+    flex-direction: column;
+    white-space: normal;
+    padding: 8px;
+    line-height: 1.1;
+    width: 100%;
+  }
+  .ph-stage kbd {
+    display: none;
+  }
+}
+.ph-whistle {
+  color: #ffbf69;
+  min-width: 45px;
+}
+.ph-result {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-3deg);
+  padding: 14px 24px;
+  background: #103740;
+  color: #ffda60;
+  border: 3px solid;
+  border-radius: 20px;
+  box-shadow: 0 7px #08242b;
+  font-size: clamp(18px, 4cqw, 36px);
+  font-weight: 900;
+  white-space: nowrap;
+}
+@container (max-width:360px) {
+  .ph-top b {
+    gap: 3px;
+    font-size: 13px;
+  }
+  .ph-top {
+    font-size: 12px;
+  }
+  .ph-top button {
+    padding: 6px;
+  }
+}
