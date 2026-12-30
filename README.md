@@ -2,7 +2,7 @@
 
 Web chơi game nhiều người: **caro**, **cờ vua**, **cờ tướng**, **bida 8 bi** (2 người), **cờ cá ngựa**,
 **tiến lên miền Nam**, **đặt bom**, **cờ tỷ phú**, **bắn tọa độ** (2–4 người),
-**đua xe**, **bài màu** (2–6 người), **rắn săn mồi**, **bầu cua** (2–8 người), **lô tô** (2–12 người), **đập niêu đất** (2–8 người), **đá bóng** (2–8 người), **cầu lông** (2–4 người), **đấu súng** (2–8 người), **xe tăng** (2–8 người), **trốn tìm biến hình 3D** (2–12 người), **đối kháng** (2 người) và **ma sói** (5–12 người).
+**đua xe**, **bài màu** (2–6 người), **rắn săn mồi**, **bầu cua** (2–8 người), **lô tô** (2–12 người), **đập niêu đất** (2–8 người), **đá bóng** (2–8 người), **cầu lông** (2–4 người), **đấu súng** (2–8 người), **xe tăng** (2–8 người), **trốn tìm biến hình 3D** (2–12 người), **sinh tồn zombie** (1–8 người), **câu cá tranh tài**, **bắn cung 3D** (2–4 người), **xếp gạch đối kháng**, **đối kháng** (2 người) và **ma sói** (5–12 người).
 Chơi với người, với máy ba mức, hoặc trộn cả hai trong một phòng. Khách vào chơi không cần tài
 khoản; ván giữa các tài khoản đã đăng nhập thì tính điểm xếp hạng.
 
@@ -87,6 +87,10 @@ game_hub/
 ---
 
 ## Kiến trúc game
+
+Câu cá, bắn cung và xếp gạch chạy 20 nhịp/giây. Chỉ gửi `frame` cho phòng, giữ kín thời điểm cá cắn và kho gạch phía máy chủ. Bắn cung tính bia tại thời điểm tên đến. Xếp gạch xử lý xong cả hai bàn rồi mới bù trừ đá gửi nhau.
+
+Sinh tồn zombie cho phép một người chơi một mình. Khi tạo phòng, số ghế vẫn phải nằm trong giới hạn của từng game. Game luôn chơi chung một đội, cả đội cùng thắng hoặc thua và không tính Elo. Máy chủ xử lý bắn tự động, hồi sinh và thời điểm đòn đánh trúng đích.
 
 Trốn tìm biến hình (`prophunt`) gửi khung hình riêng từng ghế. Trong 12 giây đầu, phe tìm và khán giả chưa nhận bản đồ đồ vật. Sau đó máy chủ gộp người trốn và đạo cụ thành cùng một mảng ô. Không gửi vị trí gốc của đạo cụ hoặc mã ghế của người trốn cho đối thủ.
 

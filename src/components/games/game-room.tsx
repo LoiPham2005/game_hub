@@ -33,6 +33,9 @@ const WIDE_BOARDS: ReadonlySet<string> = new Set<GameId>([
   "chess",
   "xiangqi",
   "caro",
+  "fishing",
+  "archery",
+  "blocks",
   "billiards",
   "ludo",
   "loto",
@@ -42,6 +45,7 @@ const WIDE_BOARDS: ReadonlySet<string> = new Set<GameId>([
   "badminton",
   "shootout",
   "tanks",
+  "zombie",
   "prophunt",
 ]);
 /** Các game khác tự có màn ăn mừng trên bàn. */
@@ -49,6 +53,9 @@ const CONFETTI_GAMES: ReadonlySet<string> = new Set<GameId>([
   "chess",
   "xiangqi",
   "caro",
+  "fishing",
+  "archery",
+  "blocks",
   "billiards",
   "ludo",
   "tienlen",

@@ -11,7 +11,7 @@ import {
   movablePieces,
   type LudoState,
 } from "./ludo/logic";
-import { GAME_CATALOG, GAME_IDS } from "./catalog";
+import { GAME_CATALOG, GAME_IDS, isCoop } from "./catalog";
 import { GAME_REGISTRY } from "./registry";
 import { seededRng } from "./rng";
 import { tienlen } from "./tienlen/game";
@@ -86,7 +86,10 @@ describe("every game", () => {
       }
       const { places } = game.result(state)!;
       expect(places).toHaveLength(playerCount);
-      expect(Math.min(...places)).toBe(1);
+      if (isCoop(id, options as Record<string, unknown>)) {
+        expect(new Set(places).size).toBe(1);
+        expect([1, 2]).toContain(places[0]);
+      } else expect(Math.min(...places)).toBe(1);
     }
   });
 });

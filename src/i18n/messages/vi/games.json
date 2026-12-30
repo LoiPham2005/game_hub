@@ -21,7 +21,11 @@
     "badminton": "Cầu lông",
     "shootout": "Đấu súng",
     "tanks": "Đại chiến xe tăng",
-    "prophunt": "Trốn tìm biến hình 3D"
+    "prophunt": "Trốn tìm biến hình 3D",
+    "zombie": "Sinh tồn zombie",
+    "fishing": "Câu cá tranh tài",
+    "archery": "Bắn cung 3D",
+    "blocks": "Xếp gạch đối kháng"
   },
   "taglines": {
     "caro": "Năm quân thẳng hàng là thắng",
@@ -45,7 +49,11 @@
     "badminton": "Đập sấm sét, bỏ nhỏ sát lưới, mắt diều hâu soi vạch. Đánh đơn hoặc đánh đôi!",
     "shootout": "Năm loại súng, thùng xăng nổ tung, lăn né và truy nã kẻ dẫn đầu. Bắn nhau 3D tới 8 người!",
     "tanks": "Bắn vỡ tường gạch, nấp bụi, gọi máy bay ném bom. Đấu lẻ, đấu đội hoặc cả nhóm cùng giữ căn cứ trước từng đợt xe địch!",
-    "prophunt": "Chiếc ghế vừa chạy kìa! Hóa thành đồ vật, thả bóng giả và trốn giữa phiên chợ quê."
+    "prophunt": "Chiếc ghế vừa chạy kìa! Hóa thành đồ vật, thả bóng giả và trốn giữa phiên chợ quê.",
+    "zombie": "Giữ sân đáp giữa thành phố mất điện. Dựng rào, cứu bạn, hạ trùm trước khi chuyến bay cuối cùng rời đi!",
+    "fishing": "Thả câu cùng mèo thuyền trưởng, săn cá mặt trời và giữ dây thật khéo!",
+    "archery": "Kéo dây, đọc gió, đón đường bia. Mũi tên cuối quyết định tất cả!",
+    "blocks": "Xếp ngọc, nối combo, phản đòn đá và phá vỡ phòng tuyến đối thủ."
   },
   "home": {
     "title": "Rủ bạn vào chơi, hoặc đấu với máy",
@@ -240,6 +248,36 @@
       "label": "Phe chủ phòng ở ván đầu",
       "hide": "Đi trốn",
       "seek": "Đi tìm"
+    },
+    "waves": {
+      "label": "Số đợt tấn công",
+      "5": "5 đợt",
+      "10": "10 đợt"
+    },
+    "water": {
+      "label": "Ngư trường",
+      "bay": "Vịnh bình minh",
+      "reef": "Rạn san hô đêm"
+    },
+    "duration": {
+      "label": "Giờ câu",
+      "90": "90 giây",
+      "150": "150 giây"
+    },
+    "range": {
+      "label": "Trường bắn",
+      "valley": "Thung lũng",
+      "storm": "Đèo gió"
+    },
+    "arrows": {
+      "label": "Số tên",
+      "8": "8 mũi",
+      "12": "12 mũi"
+    },
+    "pace": {
+      "label": "Tốc độ",
+      "classic": "Tiêu chuẩn · 150 giây",
+      "blitz": "Siêu tốc · 90 giây"
     }
   },
   "rules": {
@@ -446,6 +484,37 @@
       "5": "Đi tìm • Đứng sát vật khả nghi rồi Kiểm tra (Space) cả bốn ô cạnh bên. Dấu tích là ô đã kiểm tra gần đây. Đoán sai phải chờ lâu hơn.",
       "6": "Máy dò (E) báo khoảng cách tới người trốn gần nhất, hồi sau 12 giây. Cứ 20 giây, tiếng huýt sáo và vùng cam hé lộ khu vực của người trốn.",
       "7": "Bị bắt thì theo dõi đồng đội. Máy chơi hộ khi mất kết nối hoặc khi người tìm đứng yên quá lâu. Người trốn có thể nấp yên."
+    },
+    "zombie": {
+      "1": "Một mình hoặc cùng đồng đội dọn sạch 5 hoặc 10 đợt zombie. Mỗi đợt có 5 giây chuẩn bị và 50 giây chiến đấu. Hết giờ hoặc cả đội gục là thua. Không tính Elo.",
+      "2": "Di chuyển bằng WASD, phím mũi tên hoặc kéo cần trái trên điện thoại. Súng tự bắn kẻ địch gần nhất. Trên ra-đa, bạn là chấm trắng, zombie màu đỏ và túi máu màu xanh lá.",
+      "3": "Bấm nút tên súng hoặc Q để đổi miễn phí. Súng trường bắn nhanh, shotgun quét hình quạt tầm gần, súng điện xuyên hàng ở tầm xa. Mỗi lần hạ địch cả đội đều có tiền. Bấm Nâng (R) để tăng 30% sát thương gốc mỗi cấp, tối đa cấp 5 cho mọi súng.",
+      "4": "Lựu đạn (Space) nổ vào cụm đông nhất, hồi sau 10,5 giây. Dựng rào (E) trước mặt để cản zombie, hồi sau 13 giây. Mỗi người giữ được một rào. Đồng đội và đạn đi xuyên rào.",
+      "5": "Né kẻ chạy nhanh áo đỏ, giáp nặng vai gai và vùng axit xanh của zombie phun độc. Cứ đợt thứ 5 có trùm sừng vàng. Ra khỏi vòng đỏ trước khi trùm giáng đòn.",
+      "6": "Nhặt túi cứu thương để hồi 35 máu. Đứng sát bạn bị hạ liên tục 1,5 giây để cứu. Qua đợt, cả đội hồi máu và người gục đứng dậy. Máy chơi thay khi bạn vắng mặt hoặc mất kết nối."
+    },
+    "fishing": {
+      "1": "Chạm vào cá hoặc nhấn 1–5 từ trên xuống để thả câu. Mỗi người có một dây riêng. Người nhiều điểm nhất khi hết giờ thắng.",
+      "2": "Đợi báo cá cắn rồi chạm Giật ngay hoặc nhấn Space. Giật sớm hay trễ đều mất cá.",
+      "3": "Giữ để kéo kim sang phải, nhả để kim lùi. Giữ kim trong vùng xanh tới khi kéo đủ. Để lệch lâu hoặc kéo quá 13 giây thì tuột cá.",
+      "4": "Dùng Sóng êm (E) khi kéo để mở rộng và giữ yên vùng xanh trong 3,5 giây. Hồi sau 21 giây. Sau khi bắt cá, điểm câu đó cần nghỉ 7,5 giây.",
+      "5": "Cá sâu khó hơn và đáng giá hơn. Cá mặt trời vàng xuất hiện 7 giây mỗi 20 giây. Mỗi kg thêm 5 điểm. Mỗi lần bắt liên tiếp cộng 10% tới 50%. Rạn đêm có dòng chảy mạnh và thưởng 15%.",
+      "6": "Bằng điểm thì đồng hạng. Nếu mất kết nối hoặc bỏ máy 15 giây, máy chơi hộ đến khi bạn điều khiển lại."
+    },
+    "archery": {
+      "1": "Mỗi người bắn một mũi trong 13 giây mỗi lượt. Vòng trong cùng được 10 điểm, ra ngoài giảm dần tới 1. Trượt hoặc quá giờ được 0. Tên cuối nhân đôi. Tổng cao nhất thắng.",
+      "2": "Giữ chuột hoặc chạm giữ trên sân, rê để ngắm rồi thả để bắn. Trên điện thoại, chạm dưới bia và kéo tương đối. Dùng phím mũi tên để ngắm, giữ và nhả Space để bắn. Esc hủy kéo.",
+      "3": "Ngắm cao để bù độ rơi và lệch ngược chiều gió. Dấu nhỏ chỉ điểm rơi dự kiến. Kéo đủ lực sau 1,15 giây, giữ quá 3,4 giây tay sẽ rung hơn.",
+      "4": "Bia được tính ở lúc tên chạm đích. Đèo gió có gió mạnh và bia luôn di chuyển hai chiều. Tập trung (E) hai lần mỗi ván để loại gió và rung tay cho mũi này.",
+      "5": "Bằng điểm thì đồng hạng. Nếu mất kết nối hoặc bỏ máy 15 giây, máy chơi hộ đến khi bạn điều khiển lại."
+    },
+    "blocks": {
+      "1": "Hai bên nhận cùng thứ tự khối ngọc trên bàn 9 × 17. Ai tràn trước thua. Nếu cùng tràn hoặc hết giờ, điểm cao hơn thắng. Ngọc rơi nhanh dần theo thời gian.",
+      "2": "Dùng ← → để dịch, ↓ để hạ, ↑ hoặc X để xoay, Z xoay ngược, Space thả nhanh. Trên điện thoại dùng các nút tương ứng. Bóng mờ chỉ vị trí đáp.",
+      "3": "Giữ khối (C) để cất hoặc đổi với khối đã lưu, một lần mỗi khối rơi. Đặt được 5 điểm. Xóa cùng lúc n hàng được 100 × n × n điểm, cộng 50 mỗi bậc chuỗi liên tiếp sau lần đầu.",
+      "4": "Xóa 1/2/3/4 hàng gửi 1/3/4/6 hàng đá, thêm 1 khi nối chuỗi. Tự khử đá đang tới trước, rồi hai bên bù trừ đòn cùng lúc. Tối đa 6 hàng chờ, có hai lần đặt khối để phản đòn.",
+      "5": "Khiên (E) tốn 3 năng lượng để chặn tới 3 hàng đang chờ. Khởi đầu có 2, mỗi hàng xóa thêm 1, tối đa 6. Siêu tốc rơi nhanh hơn và chỉ kéo dài 90 giây.",
+      "6": "Bằng điểm thì đồng hạng. Nếu mất kết nối hoặc bỏ máy 15 giây, máy chơi hộ đến khi bạn điều khiển lại."
     }
   },
   "friends": {
@@ -2031,5 +2100,90 @@
     "change": "Đổi hình",
     "radar": "Máy dò",
     "clone": "Phân thân"
+  },
+  "zombie": {
+    "wave": "Đợt {n}/{total}",
+    "win": "Sân đáp an toàn!",
+    "lose": "Đội đã thất thủ",
+    "watch": "Đang quan sát",
+    "down": "Chờ cứu • {progress}%",
+    "bossSoon": "Trùm sắp đến • {n}",
+    "ready": "Chuẩn bị • {n}",
+    "rescue": "Đứng gần để cứu đồng đội",
+    "boss": "Trùm • Né vòng đỏ!",
+    "hurry": "Sắp hết giờ!",
+    "small": "Thu nhỏ",
+    "full": "Toàn màn hình",
+    "failed": "Bật WebGL để chơi game 3D.",
+    "move": "Di chuyển",
+    "rifle": "Súng trường",
+    "shotgun": "Shotgun",
+    "rail": "Súng điện",
+    "max": "Tối đa",
+    "upgrade": "Nâng · {n}",
+    "wall": "Dựng rào",
+    "grenade": "Lựu đạn"
+  },
+  "contest": {
+    "you": "Bạn",
+    "full": "Toàn màn hình",
+    "small": "Thu nhỏ",
+    "draw": "Hòa nhau!",
+    "end": "Hết giờ",
+    "place": "Hạng {n}"
+  },
+  "fishing": {
+    "ready": "Chạm vào cá để thả câu",
+    "wait": "Đợi cá cắn…",
+    "bite": "Cá cắn rồi! Giật ngay!",
+    "reel": "Giữ / nhả để kim ở vùng xanh",
+    "lost": "Cá tuột rồi!",
+    "caught": "{name} · {kg} kg · +{n}",
+    "hook": "Giật ngay",
+    "pull": "Giữ kéo",
+    "calm": "Sóng êm",
+    "best": "Kỷ lục",
+    "clown": "Cá hề",
+    "tuna": "Cá ngừ",
+    "puffer": "Cá nóc",
+    "koi": "Cá chép",
+    "marlin": "Cá kiếm",
+    "sunfish": "Cá mặt trời",
+    "watch": "Đang xem cần câu số 1",
+    "cast": "Thả câu"
+  },
+  "archery": {
+    "draw": "Giữ để kéo dây · Rê ngắm · Thả bắn",
+    "touch": "Chạm giữ dưới bia, rê ngắm rồi thả",
+    "focus": "Tập trung",
+    "steady": "Đã tập trung",
+    "full": "Đủ lực · Thả để bắn",
+    "aim": "Ngắm chấm sáng vào tâm bia",
+    "flying": "Tên đang bay",
+    "miss": "Trượt bia",
+    "bull": "Hồng tâm!",
+    "round": "Mũi {n}/{total}",
+    "watch": "Đang xem cung thủ số 1",
+    "failed": "Không thể mở WebGL. Hãy bật tăng tốc đồ họa rồi tải lại trang.",
+    "moving": "Bia chạy",
+    "double": "×2 điểm"
+  },
+  "blocks": {
+    "left": "Trái",
+    "right": "Phải",
+    "down": "Hạ",
+    "turn": "Xoay",
+    "back": "Xoay ngược",
+    "drop": "Thả",
+    "hold": "Giữ",
+    "guard": "Khiên",
+    "next": "Kế tiếp",
+    "lines": "Hàng",
+    "rival": "Đối thủ",
+    "combo": "Chuỗi",
+    "incoming": "Đá tới",
+    "you": "Bàn của bạn",
+    "hint": "← → Dịch  ·  ↑ Xoay  ·  Space Thả",
+    "watch": "Đang xem trận đấu"
   }
 }

@@ -21,7 +21,11 @@
     "badminton": "Badminton",
     "shootout": "Shootout",
     "tanks": "Tank Battle",
-    "prophunt": "3D Prop Hunt"
+    "prophunt": "3D Prop Hunt",
+    "zombie": "Zombie Survival",
+    "fishing": "Fishing Cup",
+    "archery": "3D Archery",
+    "blocks": "Gem Stack Duel"
   },
   "taglines": {
     "caro": "Five in a row wins",
@@ -45,7 +49,11 @@
     "badminton": "Thunder smashes, tight net shots and hawk-eye line calls. Singles or doubles!",
     "shootout": "Five guns, exploding barrels, dodge rolls and a bounty on the leader. A 3D shootout for up to 8!",
     "tanks": "Blast brick walls, hide in the bushes, call in air strikes. Free for all, two teams, or hold the base together against waves of enemy tanks!",
-    "prophunt": "Did that chair just move? Blend into the village market, drop a decoy and lose the hunters."
+    "prophunt": "Did that chair just move? Blend into the village market, drop a decoy and lose the hunters.",
+    "zombie": "Hold the rooftop through a citywide blackout. Barricade, revive your crew and beat the boss before the last flight out!",
+    "fishing": "Sail with Captain Cat, chase the sunfish and tame a fighting line.",
+    "archery": "Draw, read the wind and lead the target. Double points on the final shot!",
+    "blocks": "Stack gems, chain clears and counter incoming rubble in a head-to-head duel."
   },
   "home": {
     "title": "Play with friends, or against the computer",
@@ -240,6 +248,36 @@
       "label": "Host’s first role",
       "hide": "Hide",
       "seek": "Seek"
+    },
+    "waves": {
+      "label": "Waves",
+      "5": "5 waves",
+      "10": "10 waves"
+    },
+    "water": {
+      "label": "Fishing spot",
+      "bay": "Sunrise Bay",
+      "reef": "Moon Reef"
+    },
+    "duration": {
+      "label": "Time limit",
+      "90": "90 seconds",
+      "150": "150 seconds"
+    },
+    "range": {
+      "label": "Course",
+      "valley": "Valley",
+      "storm": "Windy Pass"
+    },
+    "arrows": {
+      "label": "Quiver",
+      "8": "8 arrows",
+      "12": "12 arrows"
+    },
+    "pace": {
+      "label": "Speed",
+      "classic": "Classic · 150s",
+      "blitz": "Blitz · 90s"
     }
   },
   "rules": {
@@ -446,6 +484,37 @@
       "5": "Seek • Check (Space) the four adjacent tiles. Ticks mark recently checked tiles. Missing costs extra cooldown.",
       "6": "Radar (E) reports the nearest hider’s distance and recharges in 12 seconds. Every 20 seconds a whistle and orange zones hint at hider locations.",
       "7": "Watch your team after getting caught. A bot takes over on disconnect or when a hunter idles too long. Hiders can stay still."
+    },
+    "zombie": {
+      "1": "Clear 5 or 10 waves solo or together. Each wave allows 5 seconds to prepare and 50 to fight. Lose if time expires or everyone falls. Unrated.",
+      "2": "Use WASD, arrows or the left touch stick. You fire automatically at the nearest enemy. Radar shows you in white, enemies in red and medkits in green.",
+      "3": "Tap the weapon or press Q to switch for free. Rifle fires fast, shotgun sweeps a close cone and railgun pierces a long line. Each kill pays everyone. Upgrade (R) adds 30% of base damage per level to all weapons, up to level 5.",
+      "4": "Grenade (Space) hits the densest group every 10.5 seconds. Wall (E) blocks zombies in front of you every 13 seconds. Each survivor can maintain one wall. Allies and bullets pass through.",
+      "5": "Watch for red runners, spiked tanks and green acid from spitters. Every fifth wave brings a horned boss. Escape red circles before impact.",
+      "6": "Medkits restore 35 HP. Stay close to a fallen ally for 1.5 seconds to revive them. Everyone heals and gets up between waves. A bot takes over if you idle or disconnect."
+    },
+    "fishing": {
+      "1": "Tap a fish or press 1–5 from the top to cast. Everyone gets a line. Highest score when time runs out wins.",
+      "2": "Wait for a bite, then tap Hook now or press Space. Too early or late loses the fish.",
+      "3": "Hold to move the needle right, release to move left. Keep it in the green to land your fish. Stay outside too long or take over 13 seconds and it escapes.",
+      "4": "Use Calm (E) while reeling to widen and steady the zone for 3.5 seconds. Recharges in 21 seconds. A caught lane rests for 7.5 seconds.",
+      "5": "Deeper fish are harder but worth more. The golden sunfish visits for 7 seconds every 20 seconds. Each kg adds 5 points. Streaks add 10% per catch up to 50%. Moon Reef has stronger currents and a 15% bonus.",
+      "6": "Equal scores share a place. A bot takes over on disconnect or after 15 idle seconds, until you act again."
+    },
+    "archery": {
+      "1": "One arrow each per 13-second round. Rings score 10 at the centre down to 1 at the edge. A miss or timeout scores zero. Your last arrow scores double. Highest total wins.",
+      "2": "Press and hold on the range, drag to aim, release to shoot. On touchscreens start below the target and drag relative to it. Or aim with arrow keys, hold and release Space to shoot. Esc cancels a draw.",
+      "3": "Aim high to offset drop and against the wind. The small dot estimates landing. Full draw takes 1.15 seconds. Holding over 3.4 seconds increases sway.",
+      "4": "The target is scored at impact. Windy Pass has stronger gusts and targets moving on two axes. Focus (E) twice per match to cancel wind and sway for that round.",
+      "5": "Equal scores share a place. A bot takes over on disconnect or after 15 idle seconds, until you act again."
+    },
+    "blocks": {
+      "1": "Both wells get the same gems in order on a 9 × 17 board. Top out first and lose. On simultaneous top-out or timeout the highest score wins. Gravity speeds up over time.",
+      "2": "Move with ← →, lower with ↓, rotate with ↑ or X, reverse with Z and drop with Space. Use the matching touch buttons on mobile. The shadow marks the landing.",
+      "3": "Hold (C) stores or swaps once per drop. Placing earns 5. Clearing n rows at once earns 100 × n × n plus 50 per consecutive combo step after the first.",
+      "4": "Clear 1/2/3/4 rows to send 1/3/4/6 rubble rows, plus 1 on a chain. Attacks cancel pending rows first, then simultaneous attacks offset. Up to 6 rows wait for two placements.",
+      "5": "Shield (E) spends 3 energy to block up to 3 pending rows. Start with 2 and gain 1 per clear up to 6. Blitz falls faster and lasts 90 seconds.",
+      "6": "Equal scores share a place. A bot takes over on disconnect or after 15 idle seconds, until you act again."
     }
   },
   "friends": {
@@ -2031,5 +2100,90 @@
     "change": "Change",
     "radar": "Radar",
     "clone": "Decoy"
+  },
+  "zombie": {
+    "wave": "Wave {n}/{total}",
+    "win": "Rooftop secured!",
+    "lose": "Team overrun",
+    "watch": "Spectating",
+    "down": "Reviving • {progress}%",
+    "bossSoon": "Boss incoming • {n}",
+    "ready": "Get ready • {n}",
+    "rescue": "Stand by a fallen ally to revive",
+    "boss": "Boss • Dodge red circles!",
+    "hurry": "Time running out!",
+    "small": "Shrink",
+    "full": "Full screen",
+    "failed": "Enable WebGL to play in 3D.",
+    "move": "Move",
+    "rifle": "Rifle",
+    "shotgun": "Shotgun",
+    "rail": "Railgun",
+    "max": "Max",
+    "upgrade": "Upgrade · {n}",
+    "wall": "Wall",
+    "grenade": "Grenade"
+  },
+  "contest": {
+    "you": "You",
+    "full": "Full screen",
+    "small": "Exit full screen",
+    "draw": "Draw!",
+    "end": "Game over",
+    "place": "Rank {n}"
+  },
+  "fishing": {
+    "ready": "Tap a fish to cast",
+    "wait": "Wait for a bite…",
+    "bite": "Bite! Hook now!",
+    "reel": "Hold / release to stay in green",
+    "lost": "It got away!",
+    "caught": "{name} · {kg} kg · +{n}",
+    "hook": "Hook now",
+    "pull": "Hold to reel",
+    "calm": "Calm",
+    "best": "Best",
+    "clown": "Clownfish",
+    "tuna": "Tuna",
+    "puffer": "Pufferfish",
+    "koi": "Koi",
+    "marlin": "Marlin",
+    "sunfish": "Sunfish",
+    "watch": "Watching line 1",
+    "cast": "Cast"
+  },
+  "archery": {
+    "draw": "Hold to draw · Drag to aim · Release",
+    "touch": "Hold below the target, drag and release",
+    "focus": "Focus",
+    "steady": "Steady",
+    "full": "Full draw · Release to shoot",
+    "aim": "Aim the bright dot at the centre",
+    "flying": "In flight",
+    "miss": "Miss",
+    "bull": "Bullseye!",
+    "round": "Shot {n}/{total}",
+    "watch": "Watching archer 1",
+    "failed": "WebGL unavailable. Enable hardware acceleration and reload.",
+    "moving": "Moving",
+    "double": "×2 score"
+  },
+  "blocks": {
+    "left": "Left",
+    "right": "Right",
+    "down": "Lower",
+    "turn": "Rotate",
+    "back": "Reverse",
+    "drop": "Drop",
+    "hold": "Hold",
+    "guard": "Shield",
+    "next": "Next",
+    "lines": "Lines",
+    "rival": "Rival",
+    "combo": "Chain",
+    "incoming": "Incoming",
+    "you": "Your well",
+    "hint": "← → Move  ·  ↑ Rotate  ·  Space Drop",
+    "watch": "Watching duel"
   }
 }

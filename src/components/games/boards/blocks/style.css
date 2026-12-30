@@ -1,0 +1,78 @@
+.gc-blocks {
+  --deep: #151531;
+  --light: #323063;
+}
+.gx-meta,
+.gx-meta span {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+.gx-meta {
+  font-size: 13px;
+  line-height: 26px;
+  color: #dcd8ff;
+}
+.gx-meta span:last-child {
+  color: var(--bright);
+  gap: 4px;
+}
+.gx-meta strong {
+  color: #ffab8a;
+}
+.gc-blocks footer {
+  gap: 5px;
+}
+.gc-blocks footer button {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 3px;
+  white-space: nowrap;
+}
+.gc-blocks footer button svg {
+  height: 21px;
+  width: 21px;
+}
+.gc-blocks footer button[data-block="guard"] {
+  background: #195671;
+}
+@container (max-width:1020px) {
+  .gc-blocks footer button span {
+    display: none;
+  }
+}
+@container (max-width:600px) {
+  .gc-blocks footer {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .gc-blocks footer button span {
+    display: inline;
+  }
+  .gx-meta {
+    font-size: 11px;
+    gap: 6px;
+  }
+  .gc-blocks footer button {
+    font-size: 11px;
+    gap: 3px;
+  }
+}
+@container (max-width:350px) {
+  .gc-blocks footer button span {
+    display: none;
+  }
+}
+@media (max-height: 460px) {
+  .gc-blocks .gx-meta {
+    font-size: 11px;
+    line-height: 19px;
+  }
+}
+
+@container (max-width:430px) {
+  .gc-blocks footer button[data-block="back"] span {
+    display: none;
+  }
+}

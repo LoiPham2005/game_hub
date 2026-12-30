@@ -10,7 +10,7 @@ export const createRoomSchema = z
   .object({
     gameId: gameIdSchema,
     mode: z.enum(["quick", "custom", "solo"]),
-    capacity: z.number().int().min(2).max(12).optional(),
+    capacity: z.number().int().min(1).max(12).optional(),
     visibility: z.enum(["public", "private"]).default("public"),
     botLevel: z.enum(BOT_LEVELS).default("medium"),
     /** Tuỳ chọn riêng của từng game, xem `GET /games`. */

@@ -2,98 +2,96 @@ import type { BufferGeometry } from "three";
 import { seededRng } from "@/games/rng";
 import { cells, walls, x, z } from "@/games/prophunt/logic";
 import { ball, box, cone, merge, round, tube } from "../three/shapes";
+import { bevel, gradient, oval, rim, Sculpt } from "../three/sculpt";
 
 const wood = "#864132",
   cream = "#fff2c3",
   gold = "#ffbc26",
-  leaf = "#339548",
-  dark = "#39283c";
+  leaf = "#339548";
+const sides = [-1, 1];
+
 export function model(kind: number) {
-  const a: BufferGeometry[] = [];
-  const cube = (w: number, h: number, d: number, color: string, y: number) =>
-    a.push(box(w, h, d, color).translate(0, y, 0));
+  const a = new Sculpt();
   if (kind === 1) {
-    a.push(
-      tube(0.32, 0.2, 0.41, "#ef6941").translate(0, 0.22, 0),
-      tube(0.35, 0.35, 0.1, cream).translate(0, 0.42, 0),
-    );
-    for (let i = 0; i < 6; i++)
-      a.push(
-        ball(0.17, i % 2 ? "#4ab73a" : "#197e56")
-          .scale(0.65, 1.55, 0.65)
-          .rotateZ(0.85)
-          .translate(0.17, 0.61, 0)
-          .rotateY(i * 1.047),
-      );
-    a.push(ball(0.17, "#ff4881").translate(0, 0.83, 0), ball(0.09, gold).translate(0, 0.93, 0.1));
-  } else if (kind === 2) {
-    cube(0.69, 0.64, 0.69, wood, 0.34);
-    for (const v of [-1, 1]) {
-      for (const y of [0.1, 0.6]) a.push(box(0.77, 0.13, 0.77, "#f3ad53").translate(0, y, 0));
-      a.push(
-        box(0.1, 0.63, 0.76, "#cf7336").translate(v * 0.31, 0.35, 0),
-        box(0.11, 0.72, 0.09, "#ffc76e")
-          .rotateZ(v * 0.8)
-          .translate(0, 0.34, 0.35),
-        box(0.1, 0.06, 0.85, "#ffdf89")
-          .rotateY(v * 0.8)
-          .translate(0, 0.68, 0),
+    a.add(gradient(tube(0.318, 0.209, 0.421, "#ee6142", 16), "#bf3b25", "#ff8754"), 0, 0.222, 0);
+    a.add(tube(0.347, 0.347, 0.096, cream, 18), 0, 0.415, 0);
+    a.add(tube(0.307, 0.307, 0.022, wood, 18), 0, 0.472, 0);
+    for (let i = 0; i < 7; i++) {
+      const angle = (i * 2 * Math.PI) / 7;
+      a.add(
+        oval(0.105, 0.098, 0.207, i % 2 ? "#68c830" : "#198353", 8)
+          .rotateX(-0.38)
+          .translate(0, 0.564, 0.173)
+          .rotateY(angle),
       );
     }
+    for (let i = 0; i < 6; i++) {
+      a.add(
+        oval(0.103, 0.083, 0.151, i % 2 ? "#ff5086" : "#ff7c98", 8)
+          .translate(0, 0.802, 0.13)
+          .rotateY((i * Math.PI) / 3),
+      );
+    }
+    a.add(oval(0.132, 0.108, 0.135, "#ffd330", 12), 0, 0.854, 0);
+  } else if (kind === 2) {
+    a.add(bevel(0.695, 0.61, 0.695, 0.042, wood), 0, 0.341, 0);
+    for (const s of sides) {
+      a.add(bevel(0.764, 0.096, 0.764, 0.023, "#fabc62"), 0, 0.35 + s * 0.284, 0);
+      a.add(bevel(0.091, 0.563, 0.744, 0.015, "#d8883f"), s * 0.317, 0.345, 0);
+      for (const j of sides) {
+        a.add(box(0.084, 0.678, 0.043, "#f0953e").rotateZ(s * 0.817), 0, 0.35, j * 0.352);
+        a.add(oval(0.029, 0.018, 0.029, wood, 7), s * 0.295, 0.693, j * 0.294);
+      }
+    }
+    for (let i = -1; i <= 1; i++) a.add(box(0.182, 0.03, 0.569, "#c16d2c"), i * 0.192, 0.679, 0);
+    for (const s of sides)
+      a.add(bevel(0.087, 0.031, 0.711, 0.009, "#ffcb76").rotateY(s * 0.785), 0, 0.707, 0);
   } else if (kind === 3 || kind === 6) {
     const pumpkin = kind === 6;
-    for (let i = 0; i < 10; i++)
-      a.push(
-        round(0.245, pumpkin ? (i % 2 ? "#ff9811" : "#ff6918") : i % 2 ? "#128850" : "#7dcd3e", 9)
-          .scale(0.86, pumpkin ? 1.23 : 1.6, 0.84)
-          .translate(0.2, pumpkin ? 0.31 : 0.4, 0)
-          .rotateY(i * 0.628),
-      );
-    a.push(
-      tube(0.05, 0.065, 0.26, wood)
-        .rotateZ(-0.3)
-        .translate(0, pumpkin ? 0.66 : 0.77, 0),
-      ball(0.1, leaf)
-        .scale(1.5, 0.42, 0.92)
-        .translate(0.13, pumpkin ? 0.64 : 0.77, 0),
-    );
-  } else if (kind === 4) {
-    a.push(tube(0.32, 0.36, 0.73, "#3085bc", 12).translate(0, 0.38, 0));
-    for (const y of [0.09, 0.57, 0.75])
-      a.push(tube(0.36, 0.36, 0.065, "#15446a", 12).translate(0, y, 0));
-    a.push(
-      tube(0.31, 0.31, 0.035, "#67d5eb").translate(0, 0.79, 0),
-      tube(0.075, 0.08, 0.05, cream).translate(0.14, 0.82, 0),
-    );
-  } else if (kind === 5) {
-    cube(0.68, 0.12, 0.62, "#ff4c42", 0.44);
-    for (const u of [-0.26, 0.26])
-      for (const v of [-0.24, 0.24])
-        a.push(box(0.09, v < 0 ? 1 : 0.44, 0.09, "#a62a32").translate(u, v < 0 ? 0.5 : 0.22, v));
-    a.push(box(0.7, 0.24, 0.1, "#ff5141").translate(0, 0.9, -0.25));
-  } else {
-    // Người tìm đội mũ và đeo kính.
-    for (const u of [-0.15, 0.15]) {
-      a.push(
-        ball(0.15, dark).scale(0.85, 0.9, 1.3).translate(u, 0.14, 0.05),
-        round(0.125, "#ffbc87").translate(u * 2, 0.42, 0.1),
-      );
+    if (pumpkin) {
+      for (let j = 0; j < 9; j++)
+        a.add(
+          oval(0.176, 0.323, 0.151, j % 2 ? "#ff761c" : "#ff9917", 10)
+            .translate(0, 0.333, 0.266)
+            .rotateY((j * 2 * Math.PI) / 9),
+        );
+    } else {
+      const g = oval(0.399, 0.401, 0.415, leaf, 24);
+      const pos = g.getAttribute("position"),
+        colors = g.getAttribute("color");
+      for (let i = 0; i < pos.count; i++) {
+        const angle = Math.atan2(pos.getX(i), pos.getZ(i));
+        const stripe = Math.cos(8 * angle) > 0.1;
+        colors.setXYZ(i, stripe ? 0.259 : 0.018, stripe ? 0.727 : 0.25, stripe ? 0.053 : 0.067);
+      }
+      a.add(g, 0, 0.404, 0);
     }
-    a.push(
-      tube(0.23, 0.29, 0.43, "#2064bf").translate(0, 0.42, 0),
-      round(0.355, "#ffb77f").translate(0, 0.85, 0),
-      tube(0.4, 0.43, 0.09, gold, 16).translate(0, 1, 0),
-      round(0.35, "#ff8624").scale(1, 0.65, 1).translate(0, 1.03, 0),
-    );
-    for (const u of [-0.145, 0.145])
-      a.push(
-        round(0.15, dark).scale(1, 1, 0.52).translate(u, 0.85, 0.32),
-        round(0.105, "#73efff").scale(1, 1, 0.5).translate(u, 0.86, 0.36),
-        round(0.04, cream).translate(u - 0.035, 0.9, 0.395),
-      );
-    a.push(box(0.5, 0.11, 0.46, "#e62e41").translate(0, 0.61, 0));
+    const y = pumpkin ? 0.66 : 0.82;
+    a.add(tube(0.044, 0.069, 0.246, wood).rotateZ(-0.34), 0, y - 0.029, 0);
+    a.add(oval(0.158, 0.043, 0.095, "#69b72b").rotateZ(0.35), 0.128, y, 0.015);
+  } else if (kind === 4) {
+    a.add(gradient(tube(0.345, 0.348, 0.714, "#2081d6", 20), "#1f528c", "#39a5ea"), 0, 0.38, 0);
+    for (const y of [0.069, 0.248, 0.576, 0.741])
+      a.add(rim(0.345, 0.027, "#143f72").rotateX(-Math.PI / 2), 0, y, 0);
+    a.add(tube(0.325, 0.325, 0.029, "#62cdee", 20), 0, 0.748, 0);
+    a.add(tube(0.068, 0.081, 0.05, cream, 12), 0.142, 0.784, -0.103);
+    a.add(tube(0.036, 0.036, 0.02, "#23558d"), 0.142, 0.813, -0.103);
+  } else {
+    a.add(bevel(0.719, 0.133, 0.639, 0.052, "#ff4542"), 0, 0.437, 0);
+    for (const u of sides) {
+      for (const v of sides)
+        a.add(
+          bevel(0.092, v < 0 ? 0.984 : 0.44, 0.093, 0.028, "#bd2537"),
+          u * 0.26,
+          v < 0 ? 0.495 : 0.22,
+          v * 0.241,
+        );
+      a.add(bevel(0.13, 0.093, 0.66, 0.042, "#ef3645"), u * 0.284, 0.409, 0);
+    }
+    a.add(bevel(0.711, 0.275, 0.11, 0.05, "#ff5941"), 0, 0.884, -0.25);
+    a.add(bevel(0.247, 0.061, 0.028, 0.015, cream), 0, 0.908, -0.186);
   }
-  return merge(a);
+  return a.build();
 }
 export function market() {
   const rng = seededRng(817),

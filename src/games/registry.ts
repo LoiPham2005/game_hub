@@ -15,6 +15,10 @@ import { loto } from "./loto/game";
 import { ludo } from "./ludo/game";
 import { racing } from "./racing/game";
 import { tanks } from "./tanks/game";
+import { fishing } from "./fishing/game";
+import { archery } from "./archery/game";
+import { blocks } from "./blocks/game";
+import { zombie } from "./zombie/game";
 import { prophunt } from "./prophunt/game";
 import { snake } from "./snake/game";
 import { tienlen } from "./tienlen/game";
@@ -52,6 +56,10 @@ export const GAME_REGISTRY: Record<GameId, AnyGame> = {
   football: erase(football),
   badminton: erase(badminton),
   shootout: erase(shootout),
+  fishing: erase(fishing),
+  archery: erase(archery),
+  blocks: erase(blocks),
+  zombie: erase(zombie),
   prophunt: erase(prophunt),
   tanks: erase(tanks),
 };

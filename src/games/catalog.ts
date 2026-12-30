@@ -23,7 +23,11 @@ export const GAME_IDS = [
   "badminton",
   "shootout",
   "tanks",
+  "zombie",
   "prophunt",
+  "fishing",
+  "archery",
+  "blocks",
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
@@ -41,8 +45,8 @@ export type GameInfo = {
   defaultPlayers?: number;
   /** Kết quả tính theo phe, không xếp hạng từng người. */
   party?: boolean;
-  /** Chọn đúng giá trị này thì cả phòng cùng một phe: cùng thắng (hạng 1) hoặc cùng thua (hạng 2). */
-  coopWhen?: { key: string; value: string };
+  /** Cả phòng cùng một phe nếu là true hoặc khớp tuỳ chọn. Cùng thắng (hạng 1) hoặc cùng thua (hạng 2). */
+  coopWhen?: true | { key: string; value: string };
   /** Bàn tự vẽ người chơi nên lúc đang chơi không cần danh sách ghế. */
   ownSeats?: boolean;
   minutes: number;
@@ -220,6 +224,46 @@ export const GAME_CATALOG: Record<GameId, GameInfo> = {
       { key: "minutes", values: [2, 3, 5], defaultValue: 3 },
     ],
   },
+  fishing: {
+    id: "fishing",
+    minPlayers: 2,
+    maxPlayers: 4,
+    ownSeats: true,
+    minutes: 2,
+    options: [
+      { key: "water", values: ["bay", "reef"], defaultValue: "bay" },
+      { key: "duration", values: [90, 150], defaultValue: 90 },
+    ],
+  },
+  archery: {
+    id: "archery",
+    minPlayers: 2,
+    maxPlayers: 4,
+    ownSeats: true,
+    minutes: 2,
+    options: [
+      { key: "range", values: ["valley", "storm"], defaultValue: "valley" },
+      { key: "arrows", values: [8, 12], defaultValue: 8 },
+    ],
+  },
+  blocks: {
+    id: "blocks",
+    minPlayers: 2,
+    maxPlayers: 2,
+    ownSeats: true,
+    minutes: 2,
+    options: [{ key: "pace", values: ["classic", "blitz"], defaultValue: "classic" }],
+  },
+  zombie: {
+    id: "zombie",
+    minPlayers: 1,
+    maxPlayers: 8,
+    defaultPlayers: 3,
+    party: true,
+    coopWhen: true,
+    minutes: 2,
+    options: [{ key: "waves", values: [5, 10], defaultValue: 5 }],
+  },
   prophunt: {
     id: "prophunt",
     minPlayers: 2,
@@ -255,5 +299,5 @@ export function isGameId(value: unknown): value is GameId {
 /** Ván này cả phòng cùng phe chống lại máy. */
 export function isCoop(gameId: GameId, options: Readonly<Record<string, unknown>>): boolean {
   const { coopWhen } = GAME_CATALOG[gameId];
-  return coopWhen !== undefined && options[coopWhen.key] === coopWhen.value;
+  return coopWhen === true || (coopWhen !== undefined && options[coopWhen.key] === coopWhen.value);
 }

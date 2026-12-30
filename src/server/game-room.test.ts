@@ -15,6 +15,10 @@ import type { LotoState } from "@/games/loto/logic";
 import type { BrawlView } from "@/games/brawl/game";
 import { ammoOf } from "@/games/shootout/fighter";
 import { readShootout, type ShootoutFrame } from "@/games/shootout/wire";
+import type { Frame as ArcheryFrame } from "@/games/archery/logic";
+import type { Frame as FishingFrame } from "@/games/fishing/logic";
+import type { Frame as BlocksFrame } from "@/games/blocks/logic";
+import type { Frame as ZombieFrame } from "@/games/zombie/logic";
 import type { Frame as HuntFrame } from "@/games/prophunt/logic";
 import { readTanks, type TanksFrame } from "@/games/tanks/wire";
 import type { SnakeView } from "@/games/snake/game";
@@ -558,6 +562,54 @@ describe("game room", () => {
     guest.room.connection.close();
     await reach(() => latest().acks[1]! > before + 5, 12_000);
   }, 30_000);
+
+  it("broadcasts the cast without revealing the bite clock", async () => {
+    const { host, guest } = await startGame("fishing", { water: "reef", duration: 150 });
+    const frames: FishingFrame[] = [];
+    guest.room.onMessage("frame", (f: FishingFrame) => frames.push(f));
+    await vi.waitFor(() => expect(frames.at(-1)?.time).toBeGreaterThanOrEqual(0), {
+      timeout: 5500,
+    });
+    host.move({ cast: 3 });
+    await vi.waitFor(() => expect(frames.at(-1)?.players[0]?.phase).toBe("wait"));
+    expect(frames.at(-1)).toMatchObject({ reef: true, end: 3000 });
+    expect(frames.at(-1)).not.toHaveProperty("bites");
+  }, 10000);
+  it("synchronizes a single draw and release in the archery room", async () => {
+    const { host, guest } = await startGame("archery");
+    const frames: ArcheryFrame[] = [];
+    guest.room.onMessage("frame", (f: ArcheryFrame) => frames.push(f));
+    await vi.waitFor(() => expect(frames.at(-1)?.time).toBeGreaterThanOrEqual(0), {
+      timeout: 5500,
+    });
+    for (const action of ["draw", "release"]) host.move({ round: 1, action, x: 0, y: 0.8 });
+    await vi.waitFor(() => expect(frames.at(-1)?.players[0]?.history).toHaveLength(1), {
+      timeout: 2500,
+    });
+    expect(frames.at(-1)?.players[1]?.shot).toBeNull();
+  }, 10000);
+  it("shows the opponent's well but never exposes future bags", async () => {
+    const { host, guest } = await startGame("blocks", { pace: "blitz" });
+    const frames: BlocksFrame[] = [];
+    guest.room.onMessage("frame", (f: BlocksFrame) => frames.push(f));
+    await vi.waitFor(() => expect(frames.at(-1)?.time).toBeGreaterThanOrEqual(0), {
+      timeout: 5500,
+    });
+    host.move({ action: "drop" });
+    await vi.waitFor(() => expect(frames.at(-1)?.players[0]?.score).toBe(5));
+    expect(frames.at(-1)).not.toHaveProperty("stock");
+    expect(frames.at(-1)?.players[0]?.next).toHaveLength(3);
+  }, 10000);
+
+  it("synchronizes weapons and movement across a zombie squad", async () => {
+    const { host, guest } = await startGame("zombie");
+    const frames: ZombieFrame[] = [];
+    guest.room.onMessage("frame", (f: ZombieFrame) => frames.push(f));
+    host.move({ x: 1, z: 0, action: "switch" });
+    await vi.waitFor(() => expect(frames.at(-1)?.players[0]?.gun).toBe(1), { timeout: 2500 });
+    expect(frames.at(-1)!.players[0]!.x).toBeGreaterThan(0);
+    expect(frames.at(-1)!.waves).toBe(5);
+  });
 
   it("sends a private market to the hider and blinds the hunter", async () => {
     const { host, guest } = await startGame("prophunt");

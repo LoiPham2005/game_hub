@@ -12,7 +12,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-**game_hub** — web chơi caro / cờ vua / cờ tướng / bida / ma sói / đặt bom / cờ tỷ phú / đua xe / bắn tọa độ / bài màu / rắn săn mồi / đối kháng / lô tô / bầu cua / đập niêu đất / đá bóng / cầu lông / đấu súng / xe tăng / trốn tìm biến hình 3D / cờ cá ngựa / tiến lên, dựng từ `nextjs_base` (v2). Hai tiến trình:
+**game_hub** — web chơi caro / cờ vua / cờ tướng / bida / ma sói / đặt bom / cờ tỷ phú / đua xe / bắn tọa độ / bài màu / rắn săn mồi / đối kháng / lô tô / bầu cua / đập niêu đất / đá bóng / cầu lông / đấu súng / xe tăng / trốn tìm biến hình 3D / sinh tồn zombie / câu cá tranh tài / bắn cung 3D / xếp gạch đối kháng / cờ cá ngựa / tiến lên, dựng từ `nextjs_base` (v2). Hai tiến trình:
 web Next.js và game server Colyseus (`src/server/index.ts`). Phần dưới từ "Kiến trúc" trở đi là của bộ
 khung nền, vẫn đúng.
 

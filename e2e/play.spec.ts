@@ -434,3 +434,60 @@ test("trốn tìm biến hình: đổi hình rồi phân thân khi bắt đầu 
   await page.keyboard.press("e");
   await expect(stage.getByText(/Đang vô hình/)).toBeVisible();
 });
+
+test("sinh tồn zombie: chơi một mình, đổi súng, dựng rào và ném lựu đạn", async ({ page }) => {
+  await page.goto("/games/zombie");
+  await page.locator("input[name=capacity]").first().locator("..").click();
+  await page.getByRole("button", { name: "Chơi với máy" }).click();
+  const stage = page.locator(".zb");
+  await expect(stage).toHaveAttribute("data-gun", "rifle", { timeout: 15000 });
+  await expect(stage).toHaveAttribute("data-count", "1");
+  await page.keyboard.press("q");
+  await expect(stage).toHaveAttribute("data-gun", "shotgun");
+  await page.keyboard.press("e");
+  await expect(stage.locator(".zb-actions button").nth(2)).toBeDisabled();
+  await expect(stage).toHaveAttribute("data-ready", "true", { timeout: 8000 });
+  await stage.locator(".zb-actions button").last().click();
+  await expect(stage.locator(".zb-actions button").last()).toBeDisabled();
+});
+
+test("câu cá tranh tài: thả câu, đợi cá cắn và giật cần", async ({ page }) => {
+  await page.goto("/games/fishing");
+  await page.getByRole("button", { name: "Chơi với máy" }).click();
+  const stage = page.locator(".gc-fishing");
+  await expect(stage).toHaveAttribute("data-ready", "true", { timeout: 16000 });
+  await page.keyboard.press("1");
+  const field = stage.locator(".gc-field");
+  await expect(field).toHaveAttribute("data-phase", "bite", { timeout: 6500 });
+  await page.keyboard.press("Space");
+  await expect(field).toHaveAttribute("data-phase", "reel");
+  await expect(stage.locator(".gc-scores strong").nth(1)).not.toHaveText("0", { timeout: 16000 });
+});
+
+test("bắn cung 3D: dùng tập trung rồi bắn trúng bia", async ({ page }) => {
+  await page.goto("/games/archery");
+  await page.getByRole("button", { name: "Chơi với máy" }).click();
+  const stage = page.locator(".gc-archery");
+  await expect(stage).toHaveAttribute("data-ready", "true", { timeout: 16000 });
+  await page.keyboard.press("e");
+  await expect(stage.locator(".gc-field")).toHaveAttribute("data-focus", "true");
+  await page.keyboard.down("Space");
+  await expect(stage.getByText(/Đủ lực/)).toBeVisible();
+  await page.keyboard.up("Space");
+  await expect(stage.locator(".gc-scores strong").first()).toHaveText("10");
+  await expect(stage.locator(".gc-field")).toHaveAttribute("data-rival", "1", { timeout: 11000 });
+});
+
+test("xếp gạch đối kháng: đổi khối và thả nhanh", async ({ page }) => {
+  await page.goto("/games/blocks");
+  await page.getByRole("button", { name: "Chơi với máy" }).click();
+  const stage = page.locator(".gc-blocks");
+  await expect(stage).toHaveAttribute("data-ready", "true", { timeout: 16000 });
+  await page.keyboard.press("c");
+  await expect(stage.locator(".gc-field")).toHaveAttribute("data-swapped", "true");
+  await stage.locator("[data-block=drop]").click();
+  await expect(stage.locator(".gc-field")).toHaveAttribute("data-index", "3");
+  await expect(stage.locator(".gc-field")).not.toHaveAttribute("data-rival", "1", {
+    timeout: 8500,
+  });
+});

@@ -36,6 +36,10 @@ export const GAME_LOOKS: Record<GameId, GameLook> = {
   baucua: { color: "#0f7a6b", edge: "#07493f", ink: "#ffffff", Art: BauCuaArt },
   claypot: { color: "#c4477a", edge: "#7d2450", ink: "#ffffff", Art: ClaypotArt },
   shootout: { color: "#e8622c", edge: "#7c2410", ink: "#ffffff", Art: ShootoutArt },
+  fishing: { color: "#037ea4", edge: "#045071", ink: "#ffffff", Art: FishingArt },
+  archery: { color: "#ab4a28", edge: "#733518", ink: "#ffffff", Art: ArcheryArt },
+  blocks: { color: "#352a73", edge: "#201c4b", ink: "#ffffff", Art: BlocksArt },
+  zombie: { color: "#46315d", edge: "#211730", ink: "#ffffff", Art: ZombieArt },
   prophunt: { color: "#087c83", edge: "#06404e", ink: "#ffffff", Art: PropHuntArt },
   tanks: { color: "#4f8f3c", edge: "#254a1c", ink: "#ffffff", Art: TanksArt },
   badminton: { color: "#12805c", edge: "#0a4a35", ink: "#ffffff", Art: BadmintonArt },
@@ -1425,6 +1429,162 @@ function PropHuntArt() {
         strokeWidth="10"
         strokeLinecap="round"
       />
+    </g>
+  );
+}
+
+function ZombieArt() {
+  return (
+    <g strokeLinejoin="round">
+      <circle cx="212" cy="142" r="123" fill="#ffc561" />
+      <path
+        d="M0 200V90H34V135H55V74H81V118H108V196H292V109H320V79H360V124H400V300H0Z"
+        fill="#281f42"
+      />
+      <path
+        d="M45 300L95 212L192 174L298 207L352 300"
+        fill="#8558bc"
+        stroke="#191835"
+        strokeWidth="10"
+      />
+      <g transform="rotate(9 200 148)" stroke="#1d2334" strokeWidth="8">
+        <path d="M107 68L246 51L283 84L298 170L265 222L153 231L108 191Z" fill="#91d358" />
+        <path
+          d="M104 121L90 64L131 75L117 41L184 50L215 22L235 48L279 36L290 99L239 80L214 106L175 80Z"
+          fill="#204344"
+        />
+        <path d="M143 117L194 139Q158 188 143 117M267 109L217 139Q268 178 267 109" fill="#ff435e" />
+        <path d="M158 203L163 172L247 165L254 198Z" fill="#392334" />
+        <path d="M175 173V186H189V172M222 198V184H236V197" fill="#fff0c2" strokeWidth="4" />
+      </g>
+      {[0, 1].map((i) => (
+        <g
+          key={i}
+          transform={i ? "translate(400 0) scale(-1 1)" : ""}
+          fill="#9bdb69"
+          stroke="#1b2036"
+          strokeWidth="7"
+        >
+          <path d="M70 290L42 210L54 169L75 175L82 205L113 156L135 173L122 215L153 208L166 232L127 280Z" />
+          <path d="M65 245L90 220L117 237" fill="none" />
+        </g>
+      ))}
+      <path d="M0 260L400 238V300H0Z" fill="#151b30" />
+      {Array.from({ length: 10 }, (_, i) => (
+        <path
+          key={i}
+          transform={`translate(${40 * i} ${-i * 2})`}
+          d="M0 272H24L5 300H-19Z"
+          fill="#fdb338"
+        />
+      ))}
+    </g>
+  );
+}
+
+function FishingArt() {
+  return (
+    <g>
+      <path fill="#35cdd1" d="M0 0H400V130Q300 178 200 130T0 130Z" />
+      <path fill="#ffc76a" d="M0 0H400V76Q310 98 210 75T0 68Z" />
+      <circle cx="120" cy="51" r="42" fill="#fff0b2" />
+      <path fill="#065a89" d="M0 218Q90 176 202 225T400 216V300H0Z" />
+      <path d="M310 0Q309 57 271 80T255 143" fill="none" stroke="white" strokeWidth="5" />
+      <g transform="rotate(-28 202 155)" stroke="#133457" strokeWidth="8" strokeLinejoin="round">
+        <path
+          d="M130 155Q80 94 55 107L68 153L54 191Q88 208 130 155M147 117Q151 60 210 74L229 108M140 192L190 233L206 179"
+          fill="#ff743e"
+        />
+        <path d="M108 153C170 54 302 81 304 149C294 220 186 244 108 153Z" fill="#ff9e27" />
+        <path
+          d="M165 110Q148 153 177 197L202 206Q176 147 200 98ZM225 94Q203 156 250 204L271 191Q234 148 251 98Z"
+          fill="#fff5dc"
+          strokeWidth="5"
+        />
+        <circle cx="273" cy="137" r="17" fill="#ffffff" />
+        <circle cx="278" cy="137" r="6" fill="#133457" />
+        <path d="M212 168Q160 146 169 174T212 168" fill="#f76a34" strokeWidth="5" />
+      </g>
+      <g fill="none" stroke="#b3fffc" strokeWidth="5">
+        <circle cx="311" cy="191" r="11" />
+        <circle cx="330" cy="155" r="6" />
+        <circle cx="84" cy="123" r="10" />
+      </g>
+      <path d="M41 257Q111 230 172 256T333 241" stroke="#46e6ec" strokeWidth="10" fill="none" />
+    </g>
+  );
+}
+function ArcheryArt() {
+  return (
+    <g>
+      <path fill="#ffb55d" d="M0 0H400V300H0Z" />
+      <circle cx="278" cy="89" r="72" fill="#fff3aa" />
+      <path fill="#dc6e3c" d="M0 169L64 81L130 154L232 47L400 191V300H0Z" />
+      <path fill="#672c3c" d="M0 192Q122 164 211 204T400 182V300H0Z" />
+      <path stroke="#371f36" strokeWidth="21" d="M180 151L110 308M190 151L260 308" />
+      {["#432636", "#fff4d8", "#242f4d", "#45c9fc", "#ed5145", "#ffd853"].map((fill, i) => (
+        <circle key={fill} cx="181" cy="154" r={112 - i * 18} fill={fill} />
+      ))}
+      <path stroke="#271f39" strokeWidth="13" strokeLinecap="round" d="M182 154L343 37" />
+      <path stroke="#ffbd63" strokeWidth="5" d="M181 152L343 35" />
+      <path
+        fill="#11cbbd"
+        stroke="#20283b"
+        strokeWidth="5"
+        d="M281 81L282 54L336 14L334 42L360 50L306 88Z"
+      />
+      <path fill="#fff" d="M71 20L76 38L92 43L76 48L71 66L65 48L49 43L65 38Z" />
+    </g>
+  );
+}
+function BlocksArt() {
+  const tiles = ["...44..", "...4...", ".......", ".2...55", "22.6.55", "2116633", "7776883"];
+  const colors = [
+    "",
+    "#35e4ee",
+    "#ff6e66",
+    "#5edc7d",
+    "#ffcf44",
+    "#ee70b2",
+    "#9e8fff",
+    "#5a9cfc",
+    "#f98833",
+  ];
+  return (
+    <g>
+      <path fill="#191840" d="M0 0H400V300H0Z" />
+      <circle cx="80" cy="85" r="51" fill="#544298" />
+      <ellipse
+        cx="80"
+        cy="85"
+        rx="73"
+        ry="12"
+        transform="rotate(-30 80 85)"
+        fill="#c9abff"
+        opacity=".55"
+      />
+      {tiles.map((row, y) =>
+        [...row].map((v, x) =>
+          v === "." ? null : (
+            <g
+              key={x + "-" + y}
+              transform={"translate(" + (67 + x * 38) + " " + (23 + y * 38) + ")"}
+            >
+              <rect width="36" height="36" rx="6" fill={colors[Number(v)]} />
+              <path d="M4 4H32L25 11H11Z" fill="#fff" opacity=".7" />
+              <path d="M4 32L11 24H24L32 6V32Z" fill="#110c45" opacity=".32" />
+            </g>
+          ),
+        ),
+      )}
+      <path
+        d="M195 76V132M228 74V117"
+        stroke="#ffe67d"
+        opacity=".6"
+        strokeWidth="6"
+        strokeLinecap="round"
+      />
+      <path d="M314 24L320 47L340 54L320 61L314 84L307 61L287 54L307 47Z" fill="#fff" />
     </g>
   );
 }
